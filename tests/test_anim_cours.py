@@ -1089,3 +1089,249 @@ def test_newton_interface(app_qt):
     assert not a.image(900, 560).isNull()
     a.montage.setCurrentIndex(a.montage.findData('interferometre'))
     assert 'Interfrange λ / B' in ' '.join(k for k, _ in a.valeurs()) or len(a.valeurs()) > 4
+
+
+# ---------------------------------------------------------------- synthèse d'ouverture (interférométrie radio)
+def test_synthese_uv_et_hauteur():
+    from coupole.modules.anim import synthese as S
+    s = sage('synthese')
+    assert s['u_identique'] and s['v_identique'] and s['sin_h_identique'] and s['ellipse_identique']
+    for c in s['uv']:
+        X, Y, Z = S.xyz(c['e'], c['n'], c['lat'])
+        u, v = S.uv(X, Y, Z, c['h'], c['dec'])
+        assert S.kilo_lambda(u, c['lam']) == pytest.approx(c['u'], abs=1e-9), c
+        assert S.kilo_lambda(v, c['lam']) == pytest.approx(c['v'], abs=1e-9), c
+        assert S.sin_hauteur(c['lat'], c['dec'], c['h']) == pytest.approx(c['sin_h'], abs=1e-12), c
+        U, V, M, _ = S.echantillons([(0.0, 0.0), (c['e'], c['n'])], c['lat'], c['dec'], c['h'], c['h'], c['lam'])
+        assert U[0, 0] == pytest.approx(c['u'], abs=1e-9) and V[0, 0] == pytest.approx(c['v'], abs=1e-9)
+        assert bool(M[0, 0]) == (c['sin_h'] > 0)
+
+
+def test_synthese_ellipse_de_la_rotation():
+    """Au fil de l'angle horaire, chaque base décrit l'ellipse u² + ((v − Z cos δ)/sin δ)² = X² + Y² (en kλ)."""
+    from coupole.modules.anim import synthese as S
+    lat, dec, lam = 34.0, 50.0, 60.0
+    ant = S.reseau('trois')
+    U, V, M, ts = S.echantillons(ant, lat, dec, -6.0, 6.0, lam)
+    for i, (e, n) in enumerate(S.bases(ant)):
+        X, Y, Z = (S.kilo_lambda(w, lam) for w in S.xyz(e, n, lat))
+        d = math.radians(dec)
+        for k in range(len(ts)):
+            g = U[i, k] ** 2 + ((V[i, k] - Z * math.cos(d)) / math.sin(d)) ** 2
+            assert g == pytest.approx(X * X + Y * Y, rel=1e-12)
+
+
+def test_synthese_nombres_du_cours():
+    from coupole.modules.anim import synthese as S
+    from coupole.modules.anim.diffraction import FWHM_AIRY
+    s = sage('synthese')
+    assert S.kilo_lambda(1.0, 106.5) == pytest.approx(s['u_1km_106'], rel=1e-13)
+    assert S.periode_franges(1.0 / S.kilo_lambda(1.0, 106.5) / 1000.0 * 206264.80624709636, 1, 0) == \
+        pytest.approx(s['interfrange_1km_106_sec'], rel=1e-12)
+    for n, b in s['bases'].items():
+        assert S.n_bases(int(n)) == b
+    assert S.n_bases(5) == s['ping_pong_5'] == 10
+    bmin, bmax = S.longueurs(S.reseau('trois'))
+    assert [bmin, bmax] == pytest.approx(s['trois_bmin_bmax'], rel=1e-14)
+    assert S.resolution_sec(bmax, 100.0) == pytest.approx(s['trois_res_100mm_sec'], rel=1e-12)
+    assert S.resolution_sec(bmin, 100.0) == pytest.approx(s['trois_echelle_100mm_sec'], rel=1e-12)
+    assert FWHM_AIRY == pytest.approx(s['fwhm_airy'], rel=1e-12)
+    assert S.champ_primaire_sec(25.0, 100.0) == pytest.approx(s['primaire_25m_100mm_sec'], rel=1e-12)
+    assert S.champ_primaire_sec(25.0, 210.0) / 60 == pytest.approx(s['primaire_25m_210mm_min'], rel=1e-12)
+    for cfg, v in s['y'].items():
+        ant = S.reseau(cfg)
+        assert len(ant) == 27 and len(S.bases(ant)) == v['n'] == 351
+        bmin, bmax = S.longueurs(ant)
+        assert bmin == pytest.approx(v['bmin'], rel=1e-12) and bmax == pytest.approx(v['bmax'], rel=1e-12), cfg
+        assert S.resolution_sec(bmax, 210.0) == pytest.approx(v['res_210mm_sec'], rel=1e-12)
+    assert S.resolution_sec(36.4, 210.0) == pytest.approx(s['vla_a_210mm_sec'], rel=1e-12)
+    assert S.resolution_sec(12742.0, 1.3) * 1e6 == pytest.approx(s['vlbi_1300um_terre_microsec'], rel=1e-12)
+
+
+def test_synthese_faisceau_par_somme_directe():
+    """Le dirty beam (FFT) = la somme de Fourier directe de Sage sur les cases mesurées (instantané et 8 h)."""
+    from coupole.modules.anim import synthese as S
+    s = sage('synthese')['faisceau']
+    ant = S.reseau('trois')
+    c = S.N_GRILLE // 2
+    for cle, (h0, h1) in (('instantane', (0.0, 0.0)), ('huit_heures', (-4.0, 4.0))):
+        U, V, M, _ = S.echantillons(ant, 45.0, 45.0, h0, h1, 100.0)
+        C, hors = S.couverture(U, V, M, 100.0)
+        assert hors == 0
+        B = S.faisceau(S.poids(C, 'naturelle'))
+        for (yy, xx), v in zip(s['pixels'], s[cle]):
+            assert B[c + int(yy), c + int(xx)] == pytest.approx(v, abs=1e-12), (cle, yy, xx)
+        if cle == 'instantane':
+            occ = sorted([p - c, q - c, int(C[p, q])] for p, q in zip(*C.nonzero()))
+            assert occ == s['cases_instantane']
+        else:
+            assert int((C > 0).sum()) == s['n_cases_8h'] and int(C.sum()) == s['somme_8h']
+
+
+def test_synthese_ponderation_robuste():
+    import numpy as np
+    from coupole.modules.anim import synthese as S
+    s = sage('synthese')['briggs']
+    C = np.array([[float(x) for x in s['n']]])
+    for R, cle in ((0.0, 'R0'), (-2.0, 'Rm2'), (2.0, 'Rp2')):
+        assert list(S.poids(C, 'robuste', R)[0]) == pytest.approx(s[cle], rel=1e-12)
+    assert list(S.poids(C, 'uniforme')[0]) == [1.0] * 4
+    assert list(S.poids(C, 'naturelle')[0]) == s['n']
+
+
+def test_synthese_image_sale_et_clean():
+    """Une source ponctuelle donne le dirty beam décalé à sa place (pic de 1 Jy/faisceau) ; CLEAN la retrouve."""
+    import numpy as np
+    from coupole.modules.anim import synthese as S
+    c = S.N_GRILLE // 2
+    m = S.modele('point')
+    assert m.sum() == pytest.approx(1.0) and m[c + 12, c - 12] == 1.0
+    U, V, M, _ = S.echantillons(S.reseau('y_d'), 34.0, 45.0, -4.0, 4.0, 60.0)
+    C, _ = S.couverture(U, V, M, 100.0)
+    W = S.poids(C, 'naturelle')
+    B = S.faisceau(W)
+    D = S.image_sale(W, S.tf(m))
+    assert B[c, c] == pytest.approx(1.0) and np.allclose(D, np.roll(B, (12, -12), axis=(0, 1)), atol=1e-12)
+    i, j = np.unravel_index(np.argmax(D), D.shape)
+    assert (i - c, j - c) == (12, -12)
+    comp, R, k = S.clean(D, B, 0.1, 200)
+    assert k == 200 and comp[c + 12, c - 12] == pytest.approx(1.0, abs=1e-6)
+    assert np.abs(R).max() < 1e-6
+    masque, borne, second, fwhm = S.lobe_principal(B)
+    assert borne and 0 < second < 0.5 and fwhm > 1.0
+    # deux antennes, un instant : des franges, lobe principal non borné, lobe secondaire ≈ 100 %
+    U, V, M, _ = S.echantillons(S.reseau('deux'), 45.0, 45.0, 0.0, 0.0, 100.0)
+    C, _ = S.couverture(U, V, M, 100.0)
+    _, borne, second, _ = S.lobe_principal(S.faisceau(S.poids(C, 'naturelle')))
+    assert not borne and second > 0.99
+    # tous les modèles : 1 Jy, finis
+    for cle in S.MODELES:
+        assert S.modele(cle).sum() == pytest.approx(1.0) and np.isfinite(S.modele(cle)).all()
+
+
+def test_synthese_source_couchee_et_grille():
+    from coupole.modules.anim import synthese as S
+    # δ = −60° depuis 45° N : jamais levée
+    U, V, M, ts = S.echantillons(S.reseau('trois'), 45.0, -60.0, -6.0, 6.0, 100.0)
+    assert not M.any() and S.heures_levee(45.0, -60.0, -6.0, 6.0) == 0.0
+    C, hors = S.couverture(U, V, M, 100.0)
+    assert C.sum() == 0 and hors == 0 and S.faisceau(C).max() == 0.0
+    assert S.instants(1.0, 1.0) == [1.0] and len(S.instants(-4.0, 4.0)) == 81
+    # λ deux fois plus courte : les points (u, v) doublent (homothétie)
+    U1, V1, _, _ = S.echantillons(S.reseau('anneau'), 45.0, 30.0, -2.0, 2.0, 100.0)
+    U2, V2, _, _ = S.echantillons(S.reseau('anneau'), 45.0, 30.0, -2.0, 2.0, 50.0)
+    assert (U2 == pytest.approx(2 * U1)) and (V2 == pytest.approx(2 * V1))
+    # Y configuration A à 60 mm dans un champ de 100″ : les plus longues bases tombent hors de la grille
+    U, V, M, _ = S.echantillons(S.reseau('y_a'), 34.0, 45.0, -4.0, 4.0, 60.0)
+    _, hors = S.couverture(U, V, M, 100.0)
+    assert hors > 0
+
+
+def test_synthese_optique_de_fourier():
+    import numpy as np
+    from coupole.modules.anim import synthese as S
+    s = sage('synthese')
+    for f in s['franges']:
+        assert S.periode_franges(f['champ'], f['fu'], f['fv']) == pytest.approx(f['periode'], rel=1e-13)
+        assert S.orientation_franges(f['fu'], f['fv']) == pytest.approx(f['orientation'], abs=1e-12)
+    img = S.modele('nebuleuse')
+    V = S.tf(img)
+    n = S.N_GRILLE
+    tout = S.masque_fourier(n, 'tout', 8)
+    assert np.allclose(S.reconstruire(V, tout), img, atol=1e-14)               # décomposition unique, inversible
+    assert S.energie_gardee(V, tout) == pytest.approx(1.0)
+    centre, ext = S.masque_fourier(n, 'centre', 8), S.masque_fourier(n, 'exterieur', 8)
+    assert np.allclose(centre + ext, 1.0)
+    assert S.energie_gardee(V, centre) + S.energie_gardee(V, ext) == pytest.approx(1.0)
+    assert np.allclose(S.reconstruire(V, centre) + S.reconstruire(V, ext), img, atol=1e-14)
+    # le flux total (la case centrale) est dans le centre : l'extérieur seul a une moyenne nulle
+    assert abs(S.reconstruire(V, ext).sum()) < 1e-12
+    # franges : une composante (4, 0) est faite de traits verticaux de période n/4 pixels
+    fr = S.franges(n, 4, 0)
+    assert np.allclose(fr[:, 0], fr[0, 0]) and np.allclose(fr[0, :], np.roll(fr[0, :], n // 4))
+
+
+def test_synthese_interface(app_qt):
+    from coupole.modules.anim.animations.synthese import Synthese
+    a = Synthese()
+    a.resize(1100, 760)
+    v = dict(a.valeurs())
+    assert v['Antennes ; bases N(N − 1)/2'] == '3 ; 3'
+    assert v['Résolution λ / Bₘₐₓ'] == '18″' and v['Plus grande échelle vue λ / Bₘᵢₙ'] == '41″'
+    assert v['Champ : lobe primaire 1,03 λ / D'] == '14′'
+    assert v['Points (u, v) mesurés'] == '486 (2 × 3 bases × 81 instants)'
+    assert v['Angle horaire'] == 'de −4,0 à 4,0 h (8,0 h)'
+    # lecture : la Terre tourne, les arcs s'allongent, puis repartent de H₀
+    a.pas(0.1)
+    assert a.h_cour == pytest.approx(-4.0)
+    n1 = int(a.calcul()['M'].sum())
+    for _ in range(10):
+        a.pas(0.2)
+    assert a.h_cour == pytest.approx(-1.0) and int(a.calcul()['M'].sum()) > n1
+    for _ in range(40):
+        a.pas(0.2)
+    assert a.h_cour == pytest.approx(-4.0) or a.h_cour <= 4.0
+    a.reinitialiser()
+    assert a.h_cour is None and len(a.antennes) == 3
+    # réseaux et antennes
+    a.reseau.setCurrentIndex(a.reseau.findData('y_d'))
+    assert len(a.antennes) == 27 and dict(a.valeurs())['Antennes ; bases N(N − 1)/2'] == '27 ; 351'
+    a.retirer()
+    assert len(a.antennes) == 26
+    a.ajouter()
+    assert len(a.antennes) == 27
+    a.reseau.setCurrentIndex(a.reseau.findData('deux'))
+    v = dict(a.valeurs())
+    assert len(a.antennes) == 2 and v['Antennes ; bases N(N − 1)/2'] == '2 ; 1'
+    a.retirer()
+    assert len(a.antennes) == 2                                                # jamais moins de deux
+    a.h1.setValue(a.h0.value())
+    v = dict(a.valeurs())
+    assert v['Lobe principal (largeur à mi-hauteur)'] == 'non borné : des franges'
+    assert v['Angle horaire'].startswith('instantané')
+    a.dec.setValue(-80.0)
+    assert dict(a.valeurs())['Angle horaire'] == 'source sous l’horizon : aucune mesure'
+    a.dec.setValue(45.0)
+    a.c_clean.setChecked(True)
+    assert 'CLEAN : composantes ; flux retiré' in dict(a.valeurs())
+    for k in ('naturelle', 'uniforme', 'robuste'):
+        a.ponderation.setCurrentIndex(a.ponderation.findData(k))
+        assert not a.image(900, 600).isNull()
+    a.c_primaire.setChecked(True)
+    for m in ('couple', 'disque', 'gaussienne', 'radiogalaxie', 'nebuleuse'):
+        a.modele.setCurrentIndex(a.modele.findData(m))
+        assert not a.image(900, 600).isNull()
+    # souris : glisser l'antenne 1 dans le panneau du réseau, double-clic pour ajouter puis retirer
+    from PyQt6.QtCore import QPointF
+    a.image(1100, 700)
+    ax = a._ax_reseau
+    e, n = a.antennes[0]
+    assert a.presser(QPointF(ax.px(e), ax.py(n)), None)
+    a.glisser(QPointF(ax.px(0.3), ax.py(0.4)), 0, 0)
+    a.relacher(QPointF(ax.px(0.3), ax.py(0.4)))
+    assert a.antennes[0] == pytest.approx((0.3, 0.4), abs=0.02)
+    a.image(1100, 700)
+    ax = a._ax_reseau
+    assert a.double_clic(QPointF(ax.px(-0.2), ax.py(-0.2)))
+    assert len(a.antennes) == 3
+    a.image(1100, 700)
+    ax = a._ax_reseau
+    assert a.double_clic(QPointF(ax.px(a.antennes[2][0]), ax.py(a.antennes[2][1])))
+    assert len(a.antennes) == 2
+    # optique de Fourier : clic dans le plan → point choisi
+    a.montage.setCurrentIndex(a.montage.findData('fourier'))
+    a.modele.setCurrentIndex(a.modele.findData('nebuleuse'))
+    v = dict(a.valeurs())
+    assert v['Point choisi (fu ; fv)'] == '(4 ; 0) et son symétrique'
+    assert v['Ses franges'] == 'période 25″, traits orientés à 90° de l’horizontale'
+    a.image(1100, 700)
+    ax = a._ax_spectre
+    assert a.presser(QPointF(ax.px(0.0), ax.py(6.0)), None)
+    a.relacher(QPointF(0, 0))
+    assert (a.fu.value(), a.fv.value()) == (0.0, 6.0)
+    assert dict(a.valeurs())['Ses franges'].endswith('à 0° de l’horizontale')
+    for k in ('tout', 'centre', 'exterieur'):
+        a.masque.setCurrentIndex(a.masque.findData(k))
+        assert not a.image(640, 900).isNull()
+    a.masque.setCurrentIndex(a.masque.findData('tout'))
+    assert dict(a.valeurs())['Énergie de l’image gardée (Parseval)'] == '100,0 %'

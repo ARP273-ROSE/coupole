@@ -2,7 +2,7 @@
 
 French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
-## 0.13.0 — in preparation — Meteor showers
+## 0.13.0 — in preparation — Meteor showers, aperture synthesis
 
 - **Meteor showers** (Course calculators), for the “Meteor observation” practical of course 3.2 of
   astrodynamics. **Calendar**: the 39 showers of the IMO working list (2027 calendar, J. Rendtel ed.), dates recomputed
@@ -17,6 +17,24 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
   against the times of maximum published by the IMO (within 0.02°), radiant altitude, profiles. The IMO 2027 calendar
   gives “May 6, 09h UT” for the η-Aquariids, the 2026 time: λ = 45.5° falls around 15h in 2027.
 - Also in Coupole Web 0.11.0 (`#/td/meteores`), same results.
+
+- **Aperture synthesis (radio interferometry)**, 116th animation (Telescopes), after the aperture synthesis
+  simulators shown in radio astronomy lectures (including APSYNSIM, I. Martí-Vidal, GPL v3; own code). Six panels:
+  the array (antennas dragged with the mouse, double-click to add or remove one), the (u, v) plane in kλ (each
+  baseline gives two points; press play, the Earth turns and the points stretch into arcs of ellipses), the dirty
+  beam (response to a point), the sky (synthetic models: point source, pair, disc, Gaussian, radio galaxy with two
+  lobes and jets à la Cygnus A, nebula), the dirty image and the image cleaned by CLEAN (Högbom) or the sky smoothed
+  to λ / Bₘₐₓ. Arrays of 2 or 3 antennas (those of the lecture), east–west line, ring, 12 random antennas, VLA-like Y
+  in D, C, B and A configurations; latitude, declination, hour angles H₀ and H₁, λ, field, antenna diameter (primary
+  beam), natural, uniform and Briggs robust weighting. Values shown: number of baselines N(N − 1)/2, Bₘᵢₙ and Bₘₐₓ,
+  resolution λ / Bₘₐₓ, largest scale λ / Bₘᵢₙ, field 1.03 λ / D, measured points, fraction of the plane covered,
+  main lobe width, strongest sidelobe. Second set-up, **Fourier optics**: an image, the modulus of its transform, a
+  mask (keep the centre: large structures; the outside: details), the rebuilt image, and the fringes of a clicked
+  point of the plane.
+- **Outline "Aperture synthesis"** (Telescopes module): a three-level course text (the idea; the calculation; real
+  imaging: weighting, CLEAN, self-calibration, VLBI), numbers checked with SageMath.
+- Checked with SageMath (`outils/verif_anim/synthese_verif.sage`): (u, v) re-derived from geometry, ellipse, dirty
+  beam by direct Fourier sum, Briggs weighting, lecture numbers.
 
 ## 0.12.1 — 26 November 2026
 

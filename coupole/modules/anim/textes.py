@@ -1091,6 +1091,8 @@ from .textes_cours2 import ANIM_COURS_2  # noqa: E402  (0.12.0 : diagramme a–e
 TEXTES.update({k: _t(*v) for k, v in ANIM_COURS_2.items()})
 from .textes_cours3 import ANIM_COURS_3  # noqa: E402  (0.12.0 : précession séculaire, phénomènes mutuels, traînées)
 TEXTES.update({k: _t(*v) for k, v in ANIM_COURS_3.items()})
+from .textes_synthese import ANIM_SYNTHESE  # noqa: E402  (synthèse d'ouverture, optique de Fourier)
+TEXTES.update({k: _t(*v) for k, v in ANIM_SYNTHESE.items()})
 
 for _cle, _fr, _en in (('buenos_aires', 'Buenos Aires', 'Buenos Aires'), ('lima', 'Lima', 'Lima'),
                        ('casablanca', 'Casablanca', 'Casablanca'), ('monrovia', 'Monrovia', 'Monrovia'),

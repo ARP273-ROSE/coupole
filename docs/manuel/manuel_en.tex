@@ -2105,6 +2105,43 @@ passage dates.
 \capture{img/anim_meteoroidtrails_en.png}{0.9}
 \end{itemize}
 
+\paragraph{Aperture synthesis (0.13.0).} \textbf{Aperture synthesis (radio interferometry)} (Telescopes), inspired by
+the aperture synthesis simulators shown in radio astronomy lectures, such as APSYNSIM (I.~Martí-Vidal, GPL~v3); own
+code, drawings and sky models. Each pair of antennas (a baseline) measures one Fourier component of the sky, at the
+point $(u,v)$ equal to the baseline projected onto the plane of the sky and counted in wavelengths, and its mirror
+point: $N$ antennas give $N(N-1)/2$ baselines. At latitude $\varphi$, a baseline (east $E$, north $N$) has equatorial
+components $X=-\sin\varphi\,N$, $Y=E$, $Z=\cos\varphi\,N$, and $u=\sin H\,X+\cos H\,Y$,
+$v=-\sin\delta\cos H\,X+\sin\delta\sin H\,Y+\cos\delta\,Z$ ($H$ hour angle, $\delta$ declination): as the Earth turns,
+each point traces the ellipse $u^2+\bigl((v-Z\cos\delta)/\sin\delta\bigr)^2=X^2+Y^2$ (Earth-rotation synthesis); no
+measurement while the source is below the horizon. Measurements fall in the nearest cell of a $128\times128$ grid
+(spacing $1/F$ for a field $F$), weighted (natural, uniform or Briggs robust: $n/(1+nf^2)$,
+$f^2=(5\times10^{-R})^2/(\sum n^2/\sum n)$); inverse Fourier transforms give the \emph{dirty beam} (response to a
+point) and the \emph{dirty image} (the sky convolved with the dirty beam); optional Högbom CLEAN (gain 0.1). Six
+panels: the array (drag an antenna to move it; double-click to add one or remove the one under the pointer;
+\emph{Add an antenna} and \emph{Remove an antenna} buttons), the $(u,v)$ plane in k$\lambda$ (red frame: edge of the
+grid), the dirty beam, the sky (synthetic 1~Jy models: point source, pair, disc, Gaussian, radio galaxy with two lobes
+and jets à la Cygnus~A, nebula; circle of the primary beam $1.03\,\lambda/D$ when applied), the dirty image and the
+image restored by CLEAN (or the sky smoothed to $\lambda/B_\text{max}$). Arrays: 2 and 3 antennas (1~km east–west and
+0.5~km north–south, as in the lecture), east–west line, ring, 12 random antennas, VLA-like Y (arms at 120°, 9 antennas
+per arm, stylised) in D, C, B and A configurations ($B_\text{max}$ from 1.03 to 36.4~km). While playing, the hour angle
+runs from $H_0$ to $H_1$ and the arcs are drawn. Values: antennas and baselines, $B_\text{min}$ and $B_\text{max}$,
+resolution $\lambda/B_\text{max}$, largest scale $\lambda/B_\text{min}$, field $1.03\,\lambda/D$, measured points,
+fraction of the plane covered up to $B_\text{max}/\lambda$, full width at half maximum of the main lobe (“unbounded”
+for fringes), strongest sidelobe, measurements off the grid. With the default array: 3 baselines, 486 points in 8~h,
+resolution 18″ at 100~mm.
+\capture{img/anim_aperturesynthesis_en.png}{0.9}
+\capture{img/anim_aperturesynthesis_vla_en.png}{0.9}
+\emph{Fourier optics} (“Fourier optics” set-up): an image, the modulus of its Fourier transform (logarithmic scale), a
+circular mask of radius $r$ cycles per field (keep the centre: large structures, fringes of period $F/r$ and more; keep
+the outside: details; everything: the image comes back exactly), the rebuilt image and the fraction of energy kept
+(Parseval); a click in the plane chooses a point $(f_u,f_v)$ whose fringes are shown, of period
+$F/\sqrt{f_u^2+f_v^2}$, perpendicular to the direction of the point. A three-level course outline, \emph{Aperture
+synthesis} (Telescopes module), goes with it. Checked in SageMath (\texttt{synthese\_verif.sage}): $(u,v)$ and altitude
+re-derived from geometry (symbolic identity), ellipse, lecture numbers (1~km baseline at 106.5~mm: 9.39~k$\lambda$,
+fringes 22″ apart), $1.029\,\lambda/D$ from the root of $(2J_1(x)/x)^2=1/2$, dirty beam by direct Fourier sum over the
+measured cells (to $10^{-12}$), Briggs weighting and its limits.
+\capture{img/anim_fourier_en.png}{0.9}
+
 
 \paragraph{Sidereal time and hour angle: the southern hemisphere.} The hour angle arc is shown by default (a choice
 already made is kept). The “What to look for” card has an \emph{In the southern hemisphere} box:

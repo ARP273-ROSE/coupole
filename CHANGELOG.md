@@ -2,7 +2,7 @@
 
 Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
-## 0.13.0 — en préparation — Pluies de météores
+## 0.13.0 — en préparation — Pluies de météores, synthèse d’ouverture
 
 - **Pluies de météores** (Calculateurs de TD), pour le TP « Observation des météores » du cours 3.2
   d'astrodynamique. **Calendrier** : les 39 pluies de la liste de travail de l'IMO (calendrier 2027, J. Rendtel éd.),
@@ -18,6 +18,24 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
   contre les instants de maximum publiés par l'IMO (à 0,02° près), hauteur du radiant, profils. Le calendrier IMO 2027
   donne pour les η-Aquarides « 6 mai, 09 h UT », l'heure de 2026 : λ = 45,5° tombe vers 15 h en 2027.
 - Aussi dans Coupole Web 0.11.0 (`#/td/meteores`), mêmes résultats.
+
+- **Synthèse d'ouverture (interférométrie radio)**, 116ᵉ animation (Télescopes), d'après les simulateurs de synthèse
+  d'ouverture montrés en cours de radioastronomie (dont APSYNSIM, I. Martí-Vidal, GPL v3 ; code propre). Six
+  panneaux : le réseau (antennes déplaçables à la souris, double-clic pour en ajouter ou en retirer), le plan (u, v)
+  en kλ (chaque base donne deux points ; lancez la lecture, la Terre tourne et les points s'étirent en arcs
+  d'ellipses), le dirty beam (réponse à un point), le ciel (modèles synthétiques : source ponctuelle, couple, disque,
+  gaussienne, radiogalaxie à deux lobes et jets façon Cygnus A, nébuleuse), la dirty image et l'image nettoyée par
+  CLEAN (Högbom) ou le ciel lissé à λ / Bₘₐₓ. Réseaux à 2 ou 3 antennes (ceux du cours), ligne est-ouest, anneau,
+  12 antennes au hasard, Y façon VLA en configurations D, C, B et A ; latitude, déclinaison, angles horaires H₀ et
+  H₁, λ, champ, diamètre des antennes (lobe primaire), pondérations naturelle, uniforme et robuste de Briggs. Valeurs
+  affichées : nombre de bases N(N − 1)/2, Bₘᵢₙ et Bₘₐₓ, résolution λ / Bₘₐₓ, plus grande échelle λ / Bₘᵢₙ, champ
+  1,03 λ / D, points mesurés, part du plan couverte, largeur du lobe principal, lobe secondaire le plus fort. Second
+  montage, **l'optique de Fourier** : une image, le module de sa transformée, un masque (garder le centre : les
+  grandes structures ; l'extérieur : les détails), l'image refaite, et les franges d'un point cliqué du plan.
+- **Fiche « La synthèse d'ouverture »** (module Télescopes) : un texte de cours à trois niveaux (l'idée ; le calcul ;
+  l'imagerie réelle : pondération, CLEAN, auto-étalonnage, VLBI), nombres vérifiés par SageMath.
+- Vérifié par SageMath (`outils/verif_anim/synthese_verif.sage`) : (u, v) redérivés par la géométrie, ellipse,
+  dirty beam par somme de Fourier directe, pondération de Briggs, nombres du cours.
 
 ## 0.12.1 — 26 novembre 2026
 

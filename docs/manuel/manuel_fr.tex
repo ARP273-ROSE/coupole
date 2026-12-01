@@ -2186,6 +2186,44 @@ passages au nœud à $2\times10^{-7}$ près, dates de passage de la Terre.
 \capture{img/anim_meteoroidtrails_fr.png}{0.9}
 \end{itemize}
 
+\paragraph{Synthèse d'ouverture (0.13.0).} \textbf{Synthèse d'ouverture (interférométrie radio)} (Télescopes),
+inspirée des simulateurs de synthèse d'ouverture montrés en cours de radioastronomie, comme APSYNSIM
+(I.~Martí-Vidal, GPL~v3) ; code, dessins et modèles de ciel propres. Chaque couple d'antennes (une ligne de base) mesure
+une composante de Fourier du ciel, au point $(u,v)$ égal à la base projetée sur le plan du ciel et comptée en
+longueurs d'onde, et son symétrique : $N$ antennes donnent $N(N-1)/2$ bases. À la latitude $\varphi$, une base
+(est $E$, nord $N$) a pour composantes équatoriales $X=-\sin\varphi\,N$, $Y=E$, $Z=\cos\varphi\,N$, et
+$u=\sin H\,X+\cos H\,Y$, $v=-\sin\delta\cos H\,X+\sin\delta\sin H\,Y+\cos\delta\,Z$ ($H$ angle horaire, $\delta$
+déclinaison) : quand la Terre tourne, chaque point décrit l'ellipse $u^2+\bigl((v-Z\cos\delta)/\sin\delta\bigr)^2=X^2+Y^2$
+(super-synthèse) ; pas de mesure quand la source est sous l'horizon. Les mesures tombent dans la case la plus proche
+d'une grille de $128\times128$ (pas $1/F$ pour un champ $F$), pondérées (naturelle, uniforme ou robuste de Briggs :
+$n/(1+nf^2)$, $f^2=(5\times10^{-R})^2/(\sum n^2/\sum n)$) ; les transformées de Fourier inverses donnent le
+\emph{dirty beam} (réponse à un point) et la \emph{dirty image} (le ciel convolué par le dirty beam) ; CLEAN de
+Högbom (gain 0,1) en option. Six panneaux : le réseau (glisser une antenne la déplace ; double-clic pour en ajouter
+une ou retirer celle qu'on vise ; boutons \emph{Ajouter une antenne} et \emph{Retirer une antenne}), le plan $(u,v)$
+en k$\lambda$ (cadre rouge : bord de la grille), le dirty beam, le ciel (modèles synthétiques de 1~Jy : source
+ponctuelle, couple, disque, gaussienne, radiogalaxie à deux lobes et jets façon Cygnus~A, nébuleuse ; cercle du lobe
+primaire $1{,}03\,\lambda/D$ si on l'applique), la dirty image et l'image restaurée par CLEAN (ou le ciel lissé à
+$\lambda/B_\text{max}$). Réseaux : 2 et 3 antennes (1~km est-ouest et 0,5~km nord-sud, comme au cours), ligne
+est-ouest, anneau, 12 antennes au hasard, Y façon VLA (bras à 120°, 9 antennes par bras, stylisé) en configurations D,
+C, B et A ($B_\text{max}$ de 1,03 à 36,4~km). En lecture, l'angle horaire avance de $H_0$ à $H_1$ et les arcs se
+dessinent. Valeurs : antennes et bases, $B_\text{min}$ et $B_\text{max}$, résolution $\lambda/B_\text{max}$, plus
+grande échelle $\lambda/B_\text{min}$, champ $1{,}03\,\lambda/D$, points mesurés, part du plan couverte jusqu'à
+$B_\text{max}/\lambda$, largeur à mi-hauteur du lobe principal (« non borné » pour des franges), lobe secondaire le
+plus fort, mesures hors de la grille. Avec le réseau par défaut : 3 bases, 486 points en 8~h, résolution 18″ à 100~mm.
+\capture{img/anim_aperturesynthesis_fr.png}{0.9}
+\capture{img/anim_aperturesynthesis_vla_fr.png}{0.9}
+\emph{Optique de Fourier} (montage « optique de Fourier ») : une image, le module de sa transformée de Fourier
+(échelle logarithmique), un masque circulaire de rayon $r$ cycles par champ (garder le centre : les grandes
+structures, franges de période $F/r$ et plus ; garder l'extérieur : les détails ; tout : l'image revient exactement),
+l'image refaite et la part de l'énergie gardée (Parseval) ; un clic dans le plan choisit un point $(f_u,f_v)$ dont on
+voit les franges, de période $F/\sqrt{f_u^2+f_v^2}$, perpendiculaires à la direction du point. Une fiche de cours à
+trois niveaux, \emph{La synthèse d'ouverture} (module Télescopes), l'accompagne. Contrôlé sous SageMath
+(\texttt{synthese\_verif.sage}) : $(u,v)$ et hauteur redérivés par la géométrie (identité symbolique), ellipse, nombres
+du cours (base de 1~km à 106,5~mm : 9,39~k$\lambda$, franges de 22″), $1{,}029\,\lambda/D$ par la racine de
+$(2J_1(x)/x)^2=1/2$, dirty beam par somme de Fourier directe sur les cases mesurées ($10^{-12}$ près), pondération de
+Briggs et ses limites.
+\capture{img/anim_fourier_fr.png}{0.9}
+
 
 \paragraph{Temps sidéral et angle horaire : l'hémisphère Sud.} L'arc de l'angle horaire est affiché par défaut (un
 choix déjà fait est gardé). La fiche « Ce qu'il faut voir » porte un encadré \emph{Dans l'hémisphère Sud} :

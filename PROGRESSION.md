@@ -1718,3 +1718,37 @@ Demande : « un module avec les pluies de météores, ZHR, fonction de la positi
   `tests/test_td_meteores.py` (31) + `test_dialogues_fichiers` (27 ouvertures, ICS/CSV).
 - [x] Jumeau web (Coupole Web 0.11.0) : références `outils/verif_meteores/reference_web.py`.
 - [ ] Reste : manuels FR/EN (section + captures), publication sur « publie ».
+
+## 01/12/2026 — Synthèse d'ouverture (116ᵉ animation ; dans l'entrée 0.13.0, non publiée)
+Demande : une animation de cours d'après le simulateur de synthèse d'ouverture montré en cours de radioastronomie
+(transcription privée, 3:01 à 3:11), avec des explications à trois niveaux. Logiciel montré : APSYNSIM, vérifié sur
+launchpad.net/apsynsim (I. Martí-Vidal, GPL v3) et arXiv:1706.00936 : cité comme inspiration (NOTICE), rien n'en est repris.
+- [x] Noyau `anim/synthese.py` (numpy) : bases ENU → (X, Y, Z) → (u, v) (Thompson, Moran et Swenson 2017), source
+  levée, instants au pas de 0,1 h, grille 128 × 128 (case la plus proche, arrondi floor(x + ½) identique au web),
+  pondérations naturelle / uniforme / robuste de Briggs, dirty beam et dirty image par FFT, lobe principal (moitié haute
+  reliée au centre → borné ou franges ; colline jusqu'aux premiers minima → lobe secondaire), CLEAN de Högbom (faisceau
+  périodique : décalage circulaire exact), lobe primaire (Airy), 6 modèles synthétiques (1 Jy), optique de Fourier
+  (masque centre / extérieur, Parseval, franges d'une composante). Réseaux : 2 et 3 antennes du cours, ligne, anneau,
+  12 au hasard (Park-Miller), Y façon VLA D/C/B/A (Bₘₐₓ du NRAO, stylisé).
+- [x] `animations/synthese.py` : 6 panneaux (réseau, plan (u, v), dirty beam, ciel, dirty image, CLEAN ou ciel lissé),
+  lecture = la Terre tourne (1,5 h par seconde, pause de 1,5 s à H₁), antennes à la souris (glisser, double-clic),
+  boutons ajouter / retirer ; second montage « optique de Fourier » (4 panneaux, clic dans le plan → fu, fv). Textes
+  FR/EN `anim/textes_synthese.py` ; catalogue (LOT9, HORS_CLASSACTION, thème telescopes), manifeste, comptes 116.
+- [x] SageMath `outils/verif_anim/synthese_verif.sage` → `tests/synthese_sage.json` : (u, v), hauteur et ellipse par
+  identité symbolique, 7 cas numériques, nombres du cours, FWHM d'Airy par racine, réseaux en Y, dirty beam par somme
+  de Fourier directe (instantané et 8 h, 10⁻¹²), Briggs et ses limites, franges. Tests `tests/test_anim_cours.py`
+  (9 tests synthese).
+- [x] Fiche de cours à trois niveaux `telescopes_synthese_ouverture` (contenu externe, source YAML ; `construire.py`
+  accepte désormais plusieurs paragraphes de définition et de « plus ») ; 13 valeurs `syn_*` dans `verif.sage` ;
+  5 sources (TMS 2017, Högbom 1974, Briggs 1995, Martí-Vidal 2017, NRAO) ; réimport (`importer_contenu.py`) : seuls la
+  fiche, le module Télescopes, la recherche et les sources changent. Recherche : 4 requêtes de plus.
+- [x] Manuels FR/EN (§ « Synthèse d'ouverture (0.13.0) », captures `anim_aperturesynthesis_*`, `anim_fourier_*`),
+  README, NOTICE, CHANGELOG FR/EN, essai fumée.
+- Pièges : un plateau de mesures dans la case centrale (bases plus courtes qu'une case) rend le dirty beam positif
+  partout : « borné » se juge sur la moitié haute du lobe, pas sur les pixels positifs. Orientation des franges
+  affichée avec l'est à gauche (−fu). Les clés `anim_<id>_adapte` et `_lien` manquent pour les autres animations de
+  cours (le panneau de description affiche la clé brute) : non corrigé ici, signalé.
+- Tests : suite complète 1 378 + 735 réussis (deux lancements) ; `test_passe_finale` échoue seulement au budget de
+  100 ms sous forte charge de la machine partagée (load ≈ 10 à 25 : spectrum010, kepler… dépassent aussi) ; la
+  synthèse y passait d'abord par « montage » et « Réinitialiser » → `reinitialiser()` sans recalcul intermédiaire
+  (19 ms au calme, 23 ms pour le montage). Avec le budget des machines partagées (CI=1, 300 ms) : 125 réussis.

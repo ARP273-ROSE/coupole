@@ -163,6 +163,26 @@ outils/verif_anim/canon_newton_verif.sage de Coupole) / constants and data (chec
     Fundamentals of Astrodynamics and Applications, 4e éd. (2013), tableau 8-4 (valeurs numériques seulement) ;
     atmosphère martienne : ρ₀ = 0,020 kg·m⁻³, H = 11,1 km (NASA, Mars Fact Sheet).
 
+Synthèse d'ouverture (0.13.0) / Aperture synthesis (coupole/modules/anim/synthese.py, animations/synthese.py)
+---------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole (pas dans ClassAction), inspirée des simulateurs de synthèse d'ouverture utilisés dans
+les cours de radioastronomie, en particulier APSYNSIM (« Aperture Synthesis Simulator », I. Martí-Vidal, licence GPL
+v3, https://launchpad.net/apsynsim ; I. Martí-Vidal, « APSYNSIM: An Interactive Tool To Learn Interferometry »,
+arXiv:1706.00936) : aucune ligne de code, aucun dessin, texte ni image n'en est repris ; code, dessins, textes et
+modèles de ciel (synthétiques) propres / Coupole's own animation, inspired by the aperture synthesis simulators used
+in radio astronomy lectures, in particular APSYNSIM (GPL v3); no code, drawing, text or image copied from it.
+Formules et valeurs vérifiées par SageMath (outils/verif_anim/synthese_verif.sage → tests/synthese_sage.json) / formulas
+and values checked with SageMath :
+  - coordonnées (u, v) d'une base, ellipse décrite pendant la rotation de la Terre : A. R. Thompson, J. M. Moran et
+    G. W. Swenson Jr., Interferometry and Synthesis in Radio Astronomy, 3e éd., Springer (2017, accès libre) ;
+  - CLEAN : J. A. Högbom, Astronomy and Astrophysics Supplement 15, 417 (1974) ; pondération robuste : D. S. Briggs,
+    High Fidelity Deconvolution of Moderately Resolved Sources, thèse, New Mexico Institute of Mining and Technology
+    (1995) ;
+  - réseaux en Y « façon VLA » (stylisés : ce ne sont pas les vraies stations) : plus grandes distances entre antennes
+    des configurations D, C, B et A (1,03, 3,4, 11,1 et 36,4 km), antennes de 25 m (NRAO, VLA Observational Status
+    Summary) ;
+  - tache d'Airy et J₁ : déjà utilisées par l'animation « Diffraction et pouvoir de résolution ».
+
 Animations de cours de la 0.12.0 / Course animations of 0.12.0 (coupole/modules/anim/diagramme_ae.py, assistance.py,
 cratere.py ; animations/diagramme_ae.py, assistance.py, cratere.py)
 ---------------------------------------------------------------------------------------------------------------------
