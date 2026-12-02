@@ -329,3 +329,6 @@ TEXTES.update(TEXTES_PLANIF)
 from .textes_meteores import TEXTES_METEORES  # noqa: E402
 
 TEXTES.update(TEXTES_METEORES)
+from .textes_meteo import TEXTES_METEO  # noqa: E402
+
+TEXTES.update(TEXTES_METEO)

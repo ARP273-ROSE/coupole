@@ -2344,6 +2344,71 @@ coupole td planifier --p1 "48.8366 N 2.3360 E" --p2 "45.76 N 4.84 E" --alt2 170 
 coupole td planifier --p1 "48.8366, 2.3360" --p2 "45.76, 4.84" --cible lune --jours 60 --csv
 \end{ccode}
 
+\subsection{Météo des créneaux (Open-Meteo)}\label{sec:td-meteo}
+Le TP se fait à deux : un créneau ne vaut que si le ciel est dégagé aux \emph{deux} lieux. Avec la case \emph{Météo
+des deux lieux} (cochée si les services en ligne sont permis), le planificateur ajoute à chaque créneau le ciel
+attendu aux deux lieux à l'heure du meilleur instant : une colonne \emph{Météo} (grande pastille : la pire des deux ;
+petites pastilles : chaque lieu ; détail au survol), un paragraphe dans le détail, des colonnes dans le CSV et une
+ligne datée dans l'agenda. Les valeurs horaires sont interpolées linéairement à l'instant du créneau (la probabilité
+de précipitation, donnée pour l'heure écoulée, est prise à l'heure pleine qui suit).
+
+\paragraph{Fiabilité selon l'échéance.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Échéance} & \textbf{Ce qui est montré}\\
+\midrule
+J0 à J2 & \emph{prévision} déterministe (API \texttt{forecast} d'Open-Meteo, modèle \texttt{best\_match} : les modèles
+à plus fine maille disponibles pour le lieu) : nuages total, bas, moyens, hauts ; probabilité de précipitation ;
+humidité, point de rosée, température ; vent et rafales à 10~m.\\
+J3 à J7 & la même prévision, marquée \emph{tendance} (à revoir la veille).\\
+J8 à $\approx$ J15 & \emph{ensemble} ECMWF IFS 0,25° (51 scénarios : le contrôle et 50 membres perturbés, valeurs
+horaires sur environ 15~jours, constaté le 02/12/2026) : probabilité de ciel dégagé = part des scénarios dont la
+couverture totale est d'au plus 30~\%, à l'heure du créneau ; pour le créneau, la part des scénarios dégagés aux deux
+lieux \emph{à la fois} (mêmes scénarios aux deux lieux).\\
+au-delà & \emph{statistique, pas une prévision} : part des heures dégagées (couverture d'au plus 30~\%) à la même
+heure ($\pm 1$~h) et à la même date ($\pm 7$~jours) sur les dix dernières années complètes (réanalyse ERA5, API
+\texttt{archive}), soit 450 heures par lieu ; et la part où les deux lieux l'étaient ensemble. Utile pour la Lune,
+qui se planifie des mois à l'avance : elle dit quelle saison est la plus souvent claire, pas quel soir le sera.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Pastilles : des choix, pas des normes.} Les seuils sont des choix de Coupole, raisonnés pour ce TP et
+modifiables dans le code (\texttt{meteo.SEUILS}) ; aucun organisme ne les publie comme norme.
+\begin{itemize}
+\item \textbf{Rouge} : nuages bas ou moyens (le plus grand des deux) d'au moins 70~\% (un peu plus de 5~octas : l'objet a
+peu de chances d'être vu des deux lieux au même instant), ou probabilité de précipitation d'au moins 50~\%.
+\item \textbf{Orange} : nuages bas ou moyens d'au moins 30~\% (environ 2 à 3~octas : trouées incertaines) ; nuages hauts
+d'au moins 70~\% (un voile laisse passer l'ISS et la Lune, très brillantes, mais gêne l'étoile de repère de la Lune) ;
+précipitation d'au moins 20~\% ; température à 2~°C ou moins du point de rosée (buée sur l'objectif : cela correspond à
+une humidité relative de 86 à 88~\% entre 0 et 20~°C, formule de Magnus vérifiée par SageMath,
+\texttt{outils/verif\_meteo/rosee\_sage.py}) ; vent moyen d'au moins 30~km·h$^{-1}$ ou rafales d'au moins
+50~km·h$^{-1}$ à 10~m (pied photo qui tremble).
+\item \textbf{Vert} : rien de tout cela.
+\item Ensemble : vert à partir de 60~\% de scénarios dégagés, orange de 30 à 60~\%, rouge en dessous.
+\item Statistique : pas de pastille (ce n'est pas une prévision), seulement le pourcentage.
+\end{itemize}
+Le créneau prend la pire pastille des deux lieux. Les nuages bas et moyens comptent plus que le total, qui inclut les
+cirrus ; les modèles ont des biais connus sur la nébulosité : une pastille verte n'est pas une promesse.
+
+\paragraph{Réseau, cache, repli.} Trois requêtes au plus par lieu (prévision, ensemble, archive), seulement celles dont
+les créneaux ont besoin, jamais une par créneau ; prévisions gardées une heure, statistique trente jours (cache de
+Coupole). Coût mesuré auprès d'Open-Meteo (en-tête \texttt{X-RateLimit-Cost}) : environ 1 appel pour la prévision,
+5,5 pour l'ensemble, 26 pour les dix ans d'archive, à comparer aux 10\,000 appels par jour de l'offre gratuite
+(usage non commercial). Sans réseau, réseau refusé ou réponse illisible, les créneaux restent les mêmes, marqués
+« météo indisponible ». En ligne de commande, la météo s'affiche sous chaque créneau ; \texttt{--sans-meteo} n'envoie
+aucune requête.
+
+\paragraph{Pluies de météores.} L'onglet \emph{Une nuit} du calculateur de pluies de météores emploie le même module
+(case \emph{Météo du lieu}) : le ciel de chaque heure pleine de la nuit noire, en une seule requête.
+
+\paragraph{Sources et licence.} Données \href{https://open-meteo.com/}{Open-Meteo.com}, sous licence CC BY 4.0
+(l'attribution est affichée à côté des données) ; modèles des services météorologiques nationaux et de l'ECMWF ;
+ERA5 : Copernicus Climate Change Service (Hersbach et al.). Adresses dans les sources de Coupole
+(\texttt{meteo.prevision}, \texttt{meteo.ensemble}, \texttt{meteo.archive}). Tests sur des réponses réelles
+enregistrées (\texttt{tests/donnees/meteo}, \texttt{outils/verif\_meteo/enregistrer\_reponses.py}), sans réseau.
+
 
 % =====================================================================
 \section{Machine et performance}

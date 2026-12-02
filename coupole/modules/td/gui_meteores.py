@@ -17,6 +17,7 @@ from ...gui import fichiers, memoire
 from ...gui.adaptatif import Flux, defilable
 from ...gui.outils import Tache, aide, bouton, bouton_principal, champ, decimal, liste
 from . import coordonnees as K
+from . import meteo as MT
 from . import meteores as M
 from . import planif as P
 from .presentation import _n
@@ -167,7 +168,8 @@ class Graphe(QWidget):
             x += w + 36
 
 
-def html_nuit(N, t, f_heure) -> str:
+def html_nuit(N, t, f_heure, meteo=None) -> str:
+    """Détail d'une nuit ; `meteo` = (instants, [evaluer_site], date d'obtention en texte) ou None."""
     e = html.escape
     L = ['<h3>%s</h3>' % e(tr('mt_n_titre', date=t(N.debut, '%d/%m/%Y')))]
     if N.nuit:
@@ -192,6 +194,9 @@ def html_nuit(N, t, f_heure) -> str:
         if x['variable']:
             s += tr('mt_n_var')
         L.append('<p>%s</p>' % s)
+    if meteo:
+        L.append('<h4>%s</h4>' % e(tr('wx_d_titre_nuit')))
+        L += ['<p>%s</p>' % x for x in MT.lignes_nuit(meteo[1], meteo[0], f_heure, meteo[2])]
     L.append('<p><i>%s</i></p>' % tr('mt_n_conseil'))
     L.append('<p><small>%s</small></p>' % tr('mt_sources'))
     return '\n'.join(L)
@@ -224,6 +229,7 @@ class PanneauMeteores(QWidget):
         super().__init__(parent)
         self._taches = []
         self.N = None
+        self.meteo_nuit = None
         self.camp = []
         v = QVBoxLayout(self)
         v.setContentsMargins(0, 0, 0, 0)
@@ -323,11 +329,17 @@ class PanneauMeteores(QWidget):
         fl.addWidget(self.s_zhr)
         self.b_nuit = bouton_principal('mt_calculer', self.calculer_nuit)
         fl.addWidget(self.b_nuit)
+        from ...core import config
+        self.c_meteo = aide(QCheckBox(tr('wx_nuit')), 'wx_nuit_aide')
+        self.c_meteo.setChecked(bool(config.reglages().get('services_en_ligne', True)))
+        memoire.case(self.c_meteo, 'modules.td.meteores.meteo')
+        fl.addWidget(self.c_meteo)
         v.addLayout(fl)
         sp = QSplitter(Qt.Orientation.Vertical)
         self.graphe = Graphe()
         sp.addWidget(self.graphe)
         self.d_nuit = aide(QTextBrowser(), 'mt_detail_aide')
+        self.d_nuit.setOpenExternalLinks(True)
         sp.addWidget(self.d_nuit)
         sp.setSizes([300, 260])
         v.addWidget(sp, 1)
@@ -496,11 +508,31 @@ class PanneauMeteores(QWidget):
         self.N = M.nuit(s, jour, self.s_lm.value(), self.s_f.value(), codes=[code] if code else None,
                         zhr_force=force)
         self.l_etat.setText('')
+        self.meteo_nuit = None
+        self._montrer_nuit()
+        if self.c_meteo.isChecked() and self.N.nuit:
+            heures = MT.heures_nuit(self.N.instant(self.N.nuit[0]), self.N.instant(self.N.nuit[1]))
+            if heures:
+                self.l_etat.setText(tr('wx_nuit_en_cours'))
+                t = Tache(MT.nuit, s, heures, parent=self)
+                N = self.N
+                t.quand_fini(lambda r, N=N, heures=heures: self._meteo_nuit(N, heures, r))
+                t.quand_erreur(lambda e: self.l_etat.setText(tr('wx_etat_indisponible')))
+                self._taches.append(t)
+                t.start()
+
+    def _meteo_nuit(self, N, heures, r):
+        if N is not self.N:                                  # une autre nuit a été demandée entre-temps
+            return
+        ms, info = r
+        q = info.get('obtenue')
+        self.meteo_nuit = (heures, ms, self._t(q, '%d/%m/%Y %H:%M') if q else '')
+        self.l_etat.setText(MT.etat(info, self.meteo_nuit[2]))
         self._montrer_nuit()
 
     def _montrer_nuit(self):
         self.graphe.montrer(self.N, lambda x: x.astimezone() if self.c_locale.isChecked() else x.astimezone(UTC))
-        self.d_nuit.setHtml(html_nuit(self.N, self._t, self._heure))
+        self.d_nuit.setHtml(html_nuit(self.N, self._t, self._heure, self.meteo_nuit))
 
     # ------------------------------------------------------------------ campagne
     def _periode(self):

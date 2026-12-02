@@ -19,6 +19,21 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
   donne pour les η-Aquarides « 6 mai, 09 h UT », l'heure de 2026 : λ = 45,5° tombe vers 15 h en 2027.
 - Aussi dans Coupole Web 0.11.0 (`#/td/meteores`), mêmes résultats.
 
+- **Météo des créneaux** (Planificateur de parallaxe) : le TP se fait à deux, un créneau ne vaut que si les DEUX
+  lieux sont dégagés. Pour chaque créneau et chaque lieu, à l'heure du créneau : nuages total, bas, moyens et hauts,
+  probabilité de précipitation, humidité et point de rosée (risque de buée), vent et rafales ; pastille verte, orange
+  ou rouge par lieu, et pour le créneau la pire des deux. Fiabilité selon l'échéance : prévision Open-Meteo
+  (« best_match ») de J0 à J2, la même marquée « tendance » de J3 à J7, puis probabilité de ciel dégagé d'après les
+  51 scénarios de l'ensemble ECMWF IFS (≈ 15 jours ; aussi la probabilité que les deux lieux soient dégagés ensemble),
+  puis au-delà une **statistique** (pas une prévision) : part des heures dégagées à cette date (± 7 jours) et à cette
+  heure (± 1 h) sur dix ans de réanalyse ERA5, utile pour la Lune. Seuils expliqués dans le manuel (des choix, pas des
+  normes). Colonne « Météo » (pastilles, détail au survol), paragraphe dans le détail, colonnes dans le CSV, ligne
+  datée dans l'agenda .ics, ligne de commande (`--sans-meteo` pour ne rien demander). Trois requêtes au plus par lieu,
+  cache d'une heure (trente jours pour la statistique) ; sans réseau, les créneaux restent les mêmes, « météo
+  indisponible ». Données Open-Meteo.com (CC BY 4.0).
+- **Pluies de météores** : l'onglet « Une nuit » montre aussi la météo du lieu à chaque heure de la nuit noire (même
+  module, une requête).
+
 - **Synthèse d'ouverture (interférométrie radio)**, 116ᵉ animation (Télescopes), d'après les simulateurs de synthèse
   d'ouverture montrés en cours de radioastronomie (dont APSYNSIM, I. Martí-Vidal, GPL v3 ; code propre). Six
   panneaux : le réseau (antennes déplaçables à la souris, double-clic pour en ajouter ou en retirer), le plan (u, v)

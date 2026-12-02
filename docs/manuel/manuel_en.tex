@@ -2261,6 +2261,69 @@ coupole td plan --p1 "48.8366 N 2.3360 E" --p2 "45.76 N 4.84 E" --alt2 170 --day
 coupole td plan --p1 "48.8366, 2.3360" --p2 "45.76, 4.84" --target moon --days 60 --csv
 \end{ccode}
 
+\subsection{Weather for the slots (Open-Meteo)}\label{sec:td-meteo}
+The practical is done by two people: a slot only counts if the sky is clear at \emph{both} places. With the box
+\emph{Weather at both places} (ticked when online services are allowed), the planner adds to each slot the sky
+expected at both places at the best instant: a \emph{Weather} column (large dot: the worse of the two; small dots:
+each place; details on hover), a paragraph in the details, columns in the CSV and a dated line in the calendar.
+Hourly values are interpolated linearly to the slot instant (the precipitation probability, given for the past hour,
+is taken at the next full hour).
+
+\paragraph{Reliability by lead time.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Lead time} & \textbf{What is shown}\\
+\midrule
+D0 to D2 & deterministic \emph{forecast} (Open-Meteo \texttt{forecast} API, \texttt{best\_match} model: the finest
+models available for the place): total, low, mid, high clouds; precipitation probability; humidity, dew point,
+temperature; wind and gusts at 10~m.\\
+D3 to D7 & the same forecast, marked \emph{trend} (check again the day before).\\
+D8 to $\approx$ D15 & ECMWF IFS 0.25° \emph{ensemble} (51 scenarios: the control and 50 perturbed members, hourly values
+over about 15~days, observed on 2026-12-02): clear-sky probability = share of scenarios with total cover of at most
+30~\%, at the slot time; for the slot, the share of scenarios clear at both places \emph{at once} (same scenarios at
+both places).\\
+beyond & \emph{statistics, not a forecast}: share of clear hours (cover of at most 30~\%) at the same time ($\pm 1$~h)
+and date ($\pm 7$~days) over the last ten complete years (ERA5 reanalysis, \texttt{archive} API), i.e.\ 450 hours per
+place; and the share when both places were clear together. Useful for the Moon, planned months ahead: it tells which
+season is most often clear, not which evening will be.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Dots: choices, not standards.} The thresholds are Coupole's choices, reasoned for this practical and
+editable in the code (\texttt{meteo.SEUILS}); no body publishes them as a standard.
+\begin{itemize}
+\item \textbf{Red}: low or mid clouds (the larger of the two) of at least 70~\% (a little over 5~oktas: the object is
+unlikely to be seen from both places at the same instant), or precipitation probability of at least 50~\%.
+\item \textbf{Orange}: low or mid clouds of at least 30~\% (about 2 to 3~oktas: uncertain gaps); high clouds of at least
+70~\% (a veil lets the very bright ISS and Moon through, but hinders the Moon's reference star); precipitation of at
+least 20~\%; temperature within 2~°C of the dew point (dew on the lens: this is a relative humidity of 86 to 88~\%
+between 0 and 20~°C, Magnus formula checked with SageMath, \texttt{outils/verif\_meteo/rosee\_sage.py}); mean wind of
+at least 30~km·h$^{-1}$ or gusts of at least 50~km·h$^{-1}$ at 10~m (shaking tripod).
+\item \textbf{Green}: none of the above.
+\item Ensemble: green from 60~\% clear scenarios, orange from 30 to 60~\%, red below.
+\item Statistics: no dot (it is not a forecast), only the percentage.
+\end{itemize}
+The slot takes the worse dot of the two places. Low and mid clouds count more than the total, which includes cirrus;
+models have known biases on cloudiness: a green dot is not a promise.
+
+\paragraph{Network, cache, fallback.} At most three requests per place (forecast, ensemble, archive), only those the
+slots need, never one per slot; forecasts kept for an hour, statistics for thirty days (Coupole's cache). Cost
+measured at Open-Meteo (\texttt{X-RateLimit-Cost} header): about 1 call for the forecast, 5.5 for the ensemble, 26 for
+the ten years of archive, against the 10,000 calls a day of the free tier (non-commercial use). Offline, with the
+network refused or an unreadable answer, the slots stay the same, marked ``weather unavailable''. On the command line
+the weather is printed under each slot; \texttt{--no-weather} sends no request.
+
+\paragraph{Meteor showers.} The \emph{One night} tab of the meteor shower calculator uses the same module (box
+\emph{Weather at the place}): the sky at each full hour of full darkness, in a single request.
+
+\paragraph{Sources and licence.} Data by \href{https://open-meteo.com/}{Open-Meteo.com}, under CC BY 4.0 (the
+attribution is shown next to the data); models from national weather services and ECMWF; ERA5: Copernicus Climate
+Change Service (Hersbach et al.). Addresses in Coupole's sources (\texttt{meteo.prevision}, \texttt{meteo.ensemble},
+\texttt{meteo.archive}). Tests on recorded real answers (\texttt{tests/donnees/meteo},
+\texttt{outils/verif\_meteo/enregistrer\_reponses.py}), without network.
+
 
 % =====================================================================
 \section{Computer and performance}

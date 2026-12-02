@@ -1757,3 +1757,30 @@ launchpad.net/apsynsim (I. Martí-Vidal, GPL v3) et arXiv:1706.00936 : cité com
 - [x] Clés brutes du panneau de description corrigées : `anim_<id>_adapte` / `anim_<id>_lien` ajoutés (FR/EN, `setdefault` en
   fin de `modules/anim/textes.py`) pour les 18 animations du LOT9 qui n'en avaient pas ; `test_provenance_des_animations_hors_classaction`.
 - Rien de publié (0.13.0 « en préparation »). Reprise : publication seulement sur demande.
+
+## 02/12/2026 — météo des créneaux (dans l'entrée 0.13.0, non publiée)
+Demande : une météo adaptée au planificateur du TP de parallaxe (deux observateurs : un créneau ne vaut que si les deux
+lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies de météores avec le même module.
+- [x] Documentation officielle d'Open-Meteo relue (forecast, ensemble, historical, licence, conditions) et vérifiée par
+  de vraies requêtes : forecast `best_match` jusqu'à 16 jours (on en demande 9) ; ensemble `ecmwf_ifs025` = contrôle
+  `cloud_cover` + `cloud_cover_member01…50`, valeurs horaires jusqu'à ≈ 15 jours + 2 h (run 00 UTC du 02/12 : dernière
+  valeur le 17/12 02 h), `forecast_days` jusqu'à 35 mais coût ×2,3 ; archive ERA5 `era5`, 2016-2025 = 87 672 heures,
+  1,2 Mo ; coûts mesurés (`X-RateLimit-Cost`) ≈ 1 / 5,5 / 26 appels ; gratuit < 10 000 appels par jour, non
+  commercial ; CORS `Access-Control-Allow-Origin: *` sur les trois API ; licence CC BY 4.0 (lien à côté des données),
+  ERA5 « Generated using Copernicus Climate Change Service information ».
+- [x] `td/meteo.py` (sans Qt) : échéances (J0-J2 prévision, J3-J7 tendance, puis ensemble, puis statistique ± 7 j,
+  ± 1 h, 10 ans), interpolation linéaire à l'instant du créneau (précipitation : heure pleine suivante), pastilles
+  (SEUILS, des choix), probabilité « les deux lieux » membre par membre / heure par heure, requêtes regroupées
+  (une par lieu et par type, seulement les utiles), cache disque `cache/meteo` (1 h, 30 j), repli « indisponible »,
+  colonnes CSV, ligne d'agenda, textes (`textes_meteo.py`, préfixe `wx_` : `mt_` est déjà pris par les météores).
+  Sources : `meteo.prevision`, `meteo.ensemble`, `meteo.archive` (sources.json version 6).
+- [x] Planificateur : `Criteres.meteo`, `chercher_avec_tle` → `meteo.completer` ; panneau (case cochée si les services
+  en ligne sont permis, colonne « Météo » avec pastilles dessinées, bulle, détail), CLI (`--sans-meteo`), CSV, ICS.
+  Pluies de météores, onglet « Une nuit » : case « Météo du lieu », `meteo.nuit` (une requête).
+- [x] SageMath `outils/verif_meteo/rosee_sage.py` : T − Td = 2 °C ↔ HR 86,4 à 88,3 % de 0 à 20 °C (Magnus).
+- [x] Tests `tests/test_td_meteo.py` (14) sur réponses réelles enregistrées (`tests/donnees/meteo`, Paris et Lyon,
+  `outils/verif_meteo/enregistrer_reponses.py`) ; références web `outils/verif_meteo/reference_web.py`.
+- [x] Manuels FR/EN § « Météo des créneaux » (seuils justifiés, horizons constatés), recompilés ; NOTICE, CHANGELOG,
+  README. Captures non refaites. Suite complète : 1 919 réussis, 23 sautés.
+- Limites : pas de capture d'écran nouvelle ; la statistique ERA5 (maille 0,25°) ne voit pas le relief local ; les
+  seuils ne sont pas validés sur des nuits réelles d'observation.

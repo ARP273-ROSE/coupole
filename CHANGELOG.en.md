@@ -18,6 +18,20 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
   gives “May 6, 09h UT” for the η-Aquariids, the 2026 time: λ = 45.5° falls around 15h in 2027.
 - Also in Coupole Web 0.11.0 (`#/td/meteores`), same results.
 
+- **Weather for the slots** (Parallax planner): the practical is done by two, a slot only counts if BOTH places are
+  clear. For each slot and each place, at the slot time: total, low, mid and high clouds, precipitation probability,
+  humidity and dew point (risk of dew), wind and gusts; a green, orange or red dot per place, and for the slot the
+  worse of the two. Reliability by lead time: Open-Meteo forecast (“best_match”) from D0 to D2, the same marked
+  “trend” from D3 to D7, then clear-sky probability from the 51 scenarios of the ECMWF IFS ensemble (≈ 15 days; also
+  the probability that both places are clear together), then beyond that **statistics** (not a forecast): share of
+  clear hours at this date (± 7 days) and time (± 1 h) over ten years of ERA5 reanalysis, useful for the Moon.
+  Thresholds explained in the manual (choices, not standards). “Weather” column (dots, details on hover), paragraph
+  in the details, CSV columns, dated line in the .ics calendar, command line (`--no-weather` to request nothing). At
+  most three requests per place, one-hour cache (thirty days for the statistics); offline, the slots stay the same,
+  “weather unavailable”. Data by Open-Meteo.com (CC BY 4.0).
+- **Meteor showers**: the “One night” tab also shows the weather at the place for each hour of full darkness (same
+  module, one request).
+
 - **Aperture synthesis (radio interferometry)**, 116th animation (Telescopes), after the aperture synthesis
   simulators shown in radio astronomy lectures (including APSYNSIM, I. Martí-Vidal, GPL v3; own code). Six panels:
   the array (antennas dragged with the mouse, double-click to add or remove one), the (u, v) plane in kλ (each

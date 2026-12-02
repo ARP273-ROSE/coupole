@@ -405,3 +405,15 @@ answer.
 Choix d'un lieu / choosing a place: carte et adresses © contributeurs d'OpenStreetMap (ODbL), service Nominatim ;
 altitude : Open-Meteo (CC BY 4.0), modèle Copernicus DEM GLO-90 (© DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH
 2014-2018, fourni sous licence COPERNICUS par l'Union européenne et l'ESA).
+
+Météo des créneaux / weather for the slots (coupole/modules/td/meteo.py ; planificateur de parallaxe, pluies de
+météores) : données « Weather data by Open-Meteo.com » (https://open-meteo.com/), licence Creative Commons
+Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) ; l'attribution est
+affichée à côté des données.  Prévision : API forecast, modèle « best_match » (modèles des services météorologiques
+nationaux, dont DWD, NOAA, Météo-France, et de l'ECMWF, chacun sous sa propre licence, voir
+https://open-meteo.com/en/licence).  Ensemble : ECMWF IFS 0,25° (ECMWF, CC BY 4.0).  Statistique : réanalyse ERA5,
+« Generated using Copernicus Climate Change Service information » (Hersbach et al., ERA5 hourly data on single levels,
+Copernicus Climate Change Service Climate Data Store, DOI 10.24381/cds.adbb2d47).  Usage gratuit non commercial
+(moins de 10 000 appels par jour).  Réponses enregistrées pour les tests : tests/donnees/meteo (mêmes licences).
+Weather data by Open-Meteo.com, CC BY 4.0; forecast (best_match), ECMWF IFS ensemble, ERA5 reanalysis (Copernicus
+Climate Change Service).  Free non-commercial use.

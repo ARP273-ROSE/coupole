@@ -34,6 +34,7 @@ def enregistrer(p):
     s.add_argument('--ics', default='', metavar=tr('td_meta_texte'), help=tr('pl_cli_ics'))
     s.add_argument('--csv', action='store_true', help=tr('pl_csv_aide'))
     s.add_argument('--tendance', '--outlook', action='store_true', help=tr('pl_cli_tendance'))
+    s.add_argument('--sans-meteo', '--no-weather', dest='sans_meteo', action='store_true', help=tr('pl_cli_sans_meteo'))
     s.set_defaults(fonction=cmd_planifier)
 
 
@@ -80,6 +81,7 @@ def cmd_planifier(a):
     import datetime as D
 
     from . import coordonnees as K
+    from . import meteo as MT
     from . import planif as P
     from .presentation import _n
     try:
@@ -96,7 +98,7 @@ def cmd_planifier(a):
                 raise K.CoordonneeIllisible('pl_err_debut', texte=a.debut) from None
         tendance = cible == 'iss' and a.tendance
         c = P.Criteres(cible, debut, a.jours or (60.0 if tendance else 7.0 if cible == 'iss' else 60.0), a.hmin, a.soleil,
-                       tendance=tendance)
+                       tendance=tendance, meteo=not a.sans_meteo)
         r = P.chercher_avec_tle(sites[0], sites[1], c)
     except (K.CoordonneeIllisible, P.ErreurPlanif) as ex:
         print(tr(ex.cle, **{'erreur': '', **ex.valeurs}), file=sys.stderr)
@@ -120,6 +122,15 @@ def cmd_planifier(a):
                  h1=_n(c.h[0], 0), h2=_n(c.h[1], 0), mesure=mesure,
                  err='—' if c.erreur_sujet_pct is None else '%s %%' % _n(c.erreur_sujet_pct, 1),
                  infos=', '.join(tr(k) for k in c.remarques)))
+        if c.meteo:
+            sites_ = ', '.join('%s %s' % (tr('pl_lieu', n=k + 1), tr('wx_' + x['pastille']) if x['pastille'] else
+                                          ('%s %%' % MT.pct(100 * x['proba']) if x['proba'] is not None else '—'))
+                               for k, x in enumerate(c.meteo['sites']))
+            print(tr('pl_cli_meteo', texte='%s [%s]' % (MT.texte_court(c.meteo), sites_)))
     for k in r.get('alertes', []):
         print(tr(k))
+    q = (r.get('meteo') or {}).get('obtenue')
+    m = MT.etat(r.get('meteo'), q.strftime('%Y-%m-%d %H:%M UTC') if q else '')
+    if m:
+        print(m)
     return 0

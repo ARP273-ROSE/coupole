@@ -7,7 +7,7 @@ import html
 import math
 
 from PyQt6.QtCore import QPointF, QRectF, Qt
-from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
+from PyQt6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PyQt6.QtWidgets import (QAbstractItemView, QCheckBox, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel,
                              QSplitter, QTableWidget, QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget)
 
@@ -16,11 +16,31 @@ from ...gui import fichiers, memoire
 from ...gui.adaptatif import Flux, defilable
 from ...gui.outils import Tache, aide, bouton, bouton_principal, champ, decimal, liste
 from . import coordonnees as K
+from . import meteo as MT
 from . import planif as P
 from .presentation import _n
 
 UTC = D.timezone.utc
 COULEURS = ('#e0803a', '#3a9be0')          # lieu 1, lieu 2 (lisibles sur fond clair et sombre)
+PASTILLES = {'vert': '#2e9d4a', 'orange': '#e08a1e', 'rouge': '#d23c3c'}
+
+
+def icone_meteo(m) -> QIcon:
+    """Pastille du créneau (grand disque : la pire des deux) suivie de celles des deux lieux (petits disques)."""
+    pm = QPixmap(34, 16)
+    pm.fill(Qt.GlobalColor.transparent)
+    if m and m['pastille']:
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor(PASTILLES[m['pastille']]))
+        p.drawEllipse(QPointF(8, 8), 7, 7)
+        for k, x in enumerate(m['sites']):
+            if x['pastille']:
+                p.setBrush(QColor(PASTILLES[x['pastille']]))
+                p.drawEllipse(QPointF(21 + 9 * k, 8), 3.5, 3.5)
+        p.end()
+    return QIcon(pm)
 
 
 class Ciel(QWidget):
@@ -148,6 +168,11 @@ class PanneauPlanif(QWidget):
         memoire.case(self.c_tendance, 'modules.td.planif.tendance')
         self.c_tendance.toggled.connect(self._cible)
         vg.addWidget(self.c_tendance)
+        from ...core import config
+        self.c_meteo = aide(QCheckBox(tr('pl_meteo')), 'pl_meteo_aide')
+        self.c_meteo.setChecked(bool(config.reglages().get('services_en_ligne', True)))
+        memoire.case(self.c_meteo, 'modules.td.planif.meteo')
+        vg.addWidget(self.c_meteo)
         self.c_locale = aide(QCheckBox(tr('pl_locale')), 'pl_locale_aide')
         memoire.case(self.c_locale, 'modules.td.planif.locale')
         self.c_locale.toggled.connect(lambda _: self._remplir())
@@ -165,10 +190,10 @@ class PanneauPlanif(QWidget):
         vg.addStretch(1)
         sp.addWidget(defilable(gauche))
         droite = QSplitter(Qt.Orientation.Vertical)
-        self.tableau = aide(QTableWidget(0, 7), 'pl_tableau_aide')
+        self.tableau = aide(QTableWidget(0, 8), 'pl_tableau_aide')
         self.tableau.setHorizontalHeaderLabels([tr(k) for k in ('pl_col_date', 'pl_col_heure', 'pl_col_note',
                                                                'pl_col_h', 'pl_col_mesure', 'pl_col_sujet',
-                                                               'pl_col_infos')])
+                                                               'pl_col_meteo', 'pl_col_infos')])
         self.tableau.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.tableau.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.tableau.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -180,6 +205,7 @@ class PanneauPlanif(QWidget):
         self.ciel = Ciel()
         droite.addWidget(self.ciel)
         self.detail = aide(QTextBrowser(), 'pl_detail_aide')
+        self.detail.setOpenExternalLinks(True)
         droite.addWidget(self.detail)
         droite.setSizes([300, 260, 260])
         sp.addWidget(droite)
@@ -238,6 +264,7 @@ class PanneauPlanif(QWidget):
         c = P.Criteres(self.c_cible.currentData(), self._debut(), self.s_jours.value(), self.s_hmin.value(),
                        self.s_soleil.value(), self.s_mag.value(), self.s_sep.value(), self.s_phase.value() / 100.0)
         c.tendance = c.cible == 'iss' and self.c_tendance.isChecked()
+        c.meteo = self.c_meteo.isChecked()
         return sites, c
 
     def chercher(self):
@@ -272,13 +299,18 @@ class PanneauPlanif(QWidget):
                  fin=self._t(r['fin'], '%d/%m/%Y'), base=_n(r['base_km'], 1), source=r['source'])
         for a in r.get('alertes', []):
             msg += ' ' + tr(a)
-        self.l_etat.setText(msg)
+        m = MT.etat(r.get('meteo'), self._quand())
+        self.l_etat.setText(msg + (' ' + m if m else ''))
 
     # ------------------------------------------------------------------ affichage
     def _t(self, x: D.datetime, fmt: str) -> str:
         x = x.astimezone() if self.c_locale.isChecked() else x.astimezone(UTC)
         s = x.strftime(fmt)
         return s if self.c_locale.isChecked() or '%H' not in fmt else s + ' UTC'
+
+    def _quand(self) -> str:
+        o = (self.res or {}).get('meteo') or {}
+        return self._t(o['obtenue'], '%d/%m/%Y %H:%M') if o.get('obtenue') else ''
 
     def _remplir(self):
         r = self.res
@@ -298,12 +330,16 @@ class PanneauPlanif(QWidget):
             if c.marge_s > 120:
                 heure += ' ± %d min' % round(c.marge_s / 60)
             vals = (self._t(c.meilleur, '%d/%m/%Y'), heure, '%d' % round(c.note),
-                    '%s° / %s°' % (_n(c.h[0], 0), _n(c.h[1], 0)), mesure, err,
+                    '%s° / %s°' % (_n(c.h[0], 0), _n(c.h[1], 0)), mesure, err, MT.texte_court(c.meteo),
                     ', '.join(tr(k) for k in c.remarques))
             for j, x in enumerate(vals):
                 it = QTableWidgetItem(x)
                 if j in (2, 5):
                     it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                if j == 6 and c.meteo:
+                    it.setIcon(icone_meteo(c.meteo))
+                    noms = [s.nom or tr('pl_lieu', n=k + 1) for k, s in enumerate(r['sites'])]
+                    it.setToolTip('<p>' + '</p><p>'.join(MT.lignes_detail(c.meteo, noms, self._quand())) + '</p>')
                 self.tableau.setItem(i, j, it)
         if r['creneaux']:
             self.tableau.selectRow(0)
@@ -316,7 +352,7 @@ class PanneauPlanif(QWidget):
         c = r['creneaux'][i]
         noms = [s.nom or tr('pl_lieu', n=k + 1) for k, s in enumerate(r['sites'])]
         self.ciel.montrer(c, noms)
-        self.detail.setHtml(html_creneau(c, noms, self._t))
+        self.detail.setHtml(html_creneau(c, noms, self._t, self._quand()))
 
     def exporter_csv(self):
         if not self.res:
@@ -340,7 +376,7 @@ class PanneauPlanif(QWidget):
         return tr('pl_aide_html')
 
 
-def html_creneau(c, noms, t) -> str:
+def html_creneau(c, noms, t, quand: str = '') -> str:
     e = html.escape
     titre = tr('pl_d_titre_' + c.cible, date=t(c.meilleur, '%d/%m/%Y'))
     lignes = ['<h3>%s</h3>' % e(titre),
@@ -376,5 +412,8 @@ def html_creneau(c, noms, t) -> str:
         lignes.append('<p>%s</p>' % tr('pl_d_synchro_lune', s=_n(c.synchro_s, 0)))
     if c.remarques:
         lignes.append('<p>%s</p>' % tr('pl_d_remarques', liste=', '.join(tr(k) for k in c.remarques)))
+    if c.meteo:
+        lignes.append('<h4>%s</h4>' % tr('wx_d_titre'))
+        lignes += ['<p>%s</p>' % x for x in MT.lignes_detail(c.meteo, noms, quand)]
     lignes.append('<p><i>%s</i></p>' % tr('pl_d_conseil'))
     return '\n'.join(lignes)

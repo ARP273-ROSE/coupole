@@ -68,6 +68,7 @@ class Criteres:
     tle: tuple | None = None
     max_resultats: int = 40
     tendance: bool = False               # ISS : jusqu'à 90 jours, heures indicatives, classement par date
+    meteo: bool = False                  # météo des deux lieux (Open-Meteo, module meteo) par chercher_avec_tle
 
 
 @dataclass
@@ -95,6 +96,7 @@ class Creneau:
     trace: list = field(default_factory=list)          # [(dt, h1, az1, h2, az2)] pour le dessin
     remarques: list = field(default_factory=list)      # clés de textes
     marge_s: float = 0.0                               # ISS : incertitude sur l'heure (âge du TLE)
+    meteo: dict | None = None                          # météo des deux lieux à l'heure du créneau (module meteo)
 
 
 # ============================================================================================== outils
@@ -468,22 +470,31 @@ def chercher(s1: Site, s2: Site, c: Criteres) -> dict:
 
 
 def chercher_avec_tle(s1: Site, s2: Site, c: Criteres, reseau_permis: bool = True) -> dict:
-    """ISS sans TLE fourni : TLE le plus récent (cache, sinon CelesTrak)."""
+    """ISS sans TLE fourni : TLE le plus récent (cache, sinon CelesTrak).  Avec c.meteo : météo des deux lieux à
+    l'heure de chaque créneau (Open-Meteo, si le réseau est permis ; sinon « météo indisponible »)."""
     if c.cible == 'iss' and not c.tle:
         from . import tle as TL
         info = TL.pour(c.debut or D.datetime.now(UTC), reseau_permis)
         if not info['tle']:
             raise ErreurPlanif('pl_err_tle', erreur=info.get('erreur', ''))
         c.tle = tuple(info['tle'])
-    return chercher(s1, s2, c)
+    r = chercher(s1, s2, c)
+    if c.meteo:
+        from . import meteo
+        meteo.completer(r, reseau_permis)
+    return r
 
 
 def csv(r: dict, heure_locale: bool = False) -> str:
-    """Les créneaux en CSV (séparateur « ; », décimales à point)."""
+    """Les créneaux en CSV (séparateur « ; », décimales à point) ; colonnes météo à la fin (vides sans météo)."""
+    from . import meteo as M
+
     def t(x):
         return (x.astimezone() if heure_locale else x).strftime('%Y-%m-%d %H:%M:%S%z')
     lignes = ['cible;debut;fin;meilleur;note;h1;az1;h2;az2;d1_km;d2_km;soleil1;soleil2;parallaxe_deg;'
-              'ecart_plan_deg;entre;erreur_sujet_pct;vitesse_deg_s;synchro_s;mag1;mag2;phase;etoile;V;delta_arcmin;marge_s']
+              'ecart_plan_deg;entre;erreur_sujet_pct;vitesse_deg_s;synchro_s;mag1;mag2;phase;etoile;V;delta_arcmin;marge_s;'
+              + ';'.join(M.colonnes_csv())]
+    obtenue = (r.get('meteo') or {}).get('obtenue')
     for c in r['creneaux']:
         e = c.etoile or {}
         lignes.append(';'.join(str(x) for x in (
@@ -494,12 +505,17 @@ def csv(r: dict, heure_locale: bool = False) -> str:
             round(c.vitesse_deg_s, 4), '' if math.isinf(c.synchro_s) else round(c.synchro_s, 3),
             *(['%.1f' % m for m in c.magnitude] if c.magnitude else ['', '']),
             '' if c.phase is None else round(c.phase, 3), e.get('nom', ''), e.get('V', ''),
-            '' if not e else round(e['delta_arcmin'], 2), round(c.marge_s) if c.marge_s else '')))
+            '' if not e else round(e['delta_arcmin'], 2), round(c.marge_s) if c.marge_s else '',
+            *M.valeurs_csv(c.meteo, obtenue))))
     return '\n'.join(lignes) + '\n'
 
 
 def ics(r: dict) -> str:
-    """Les créneaux en agenda iCalendar (un événement par créneau)."""
+    """Les créneaux en agenda iCalendar (un événement par créneau) ; météo dans la description, avec sa date."""
+    from . import meteo as M
+    obtenue = (r.get('meteo') or {}).get('obtenue')
+    noms = [s.nom or 'lieu %d' % (k + 1) for k, s in enumerate(r.get('sites') or [Site(0, 0), Site(0, 0)])]
+
     def f(x):
         return x.astimezone(UTC).strftime('%Y%m%dT%H%M%SZ')
     now = f(D.datetime.now(UTC))
@@ -512,6 +528,9 @@ def ics(r: dict) -> str:
             desc += ' ; heure indicative à ± %d min' % round(c.marge_s / 60)
         if c.etoile:
             desc += ' ; étoile %s (V %.1f), Δφ %.2f′' % (c.etoile['nom'], c.etoile['V'], c.etoile['delta_arcmin'])
+        m = M.resume_ics(c.meteo, obtenue, noms)
+        if m:
+            desc += ' ; ' + m
         out += ['BEGIN:VEVENT', 'UID:coupole-planif-%s-%d@coupole' % (f(c.meilleur), k), 'DTSTAMP:' + now,
                 'DTSTART:' + f(c.debut), 'DTEND:' + f(c.fin + D.timedelta(seconds=1)), 'SUMMARY:' + titre,
                 'DESCRIPTION:' + desc.replace(';', '\\;').replace(',', '\\,'), 'END:VEVENT']
