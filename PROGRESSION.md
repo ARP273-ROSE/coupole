@@ -1784,3 +1784,6 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   README. Captures non refaites. Suite complète : 1 919 réussis, 23 sautés.
 - Limites : pas de capture d'écran nouvelle ; la statistique ERA5 (maille 0,25°) ne voit pas le relief local ; les
   seuils ne sont pas validés sur des nuits réelles d'observation.
+
+## 02/12/2026 — publication 0.13.0
+- Version publiée sur demande (« publie ») : Coupole 0.13.0 (pluies de météores, synthèse d’ouverture, météo des créneaux), Release v0.13.0 (17 fichiers, seule en ligne). Web 0.11.0 en même temps.
