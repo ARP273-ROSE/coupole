@@ -36,6 +36,10 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
   l'imagerie réelle : pondération, CLEAN, auto-étalonnage, VLBI), nombres vérifiés par SageMath.
 - Vérifié par SageMath (`outils/verif_anim/synthese_verif.sage`) : (u, v) redérivés par la géométrie, ellipse,
   dirty beam par somme de Fourier directe, pondération de Briggs, nombres du cours.
+- **Correctif** : le panneau de description des 18 animations propres à Coupole ajoutées depuis la 0.10.0
+  (diffraction, éléments d'orbite, Hohmann, interférométrie, Lagrange…) affichait des clés brutes
+  (`anim_…_adapte`, `anim_…_lien`) au lieu de leur provenance ; test : chaque animation hors ClassAction a ses deux
+  textes en FR et en EN.
 
 ## 0.12.1 — 26 novembre 2026
 

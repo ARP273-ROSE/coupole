@@ -1111,6 +1111,15 @@ for _h in (0, 6, 12, 18):
                                                          'Go to the next time the sidereal time is %dh.' % _h)
 
 
+# provenance des animations propres à Coupole (0.10.0 et suivantes) : texte et lien du panneau de description
+for _id in ('resolution', 'orbitalelements', 'hohmann', 'meteorradiant', 'interferometry', 'occultation', 'kozai',
+            'lagrange', 'aediagram', 'gravityassist', 'impactcrater', 'roche', 'secularprecession', 'mutualevents',
+            'meteoroidtrails', 'resonances', 'precession', 'libration'):
+    TEXTES.setdefault('anim_%s_adapte' % _id, _t('Propre à Coupole (pas dans ClassAction) : code, figures et textes '
+                                                 'originaux', 'Specific to Coupole (not in ClassAction): original '
+                                                 'code, figures and texts'))
+    TEXTES.setdefault('anim_%s_lien' % _id, _t('Sources : fichier NOTICE de Coupole', 'Sources: Coupole NOTICE file'))
+
 # règle typographique : milliers séparés par une espace fine insécable (formateur commun, typographie.normaliser)
 from .typographie import normaliser as _normaliser  # noqa: E402
 

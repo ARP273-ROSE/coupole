@@ -35,6 +35,9 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
   imaging: weighting, CLEAN, self-calibration, VLBI), numbers checked with SageMath.
 - Checked with SageMath (`outils/verif_anim/synthese_verif.sage`): (u, v) re-derived from geometry, ellipse, dirty
   beam by direct Fourier sum, Briggs weighting, lecture numbers.
+- **Fix**: the description panel of the 18 Coupole-specific animations added since 0.10.0 (diffraction, orbital
+  elements, Hohmann, interferometry, Lagrange…) showed raw keys (`anim_…_adapte`, `anim_…_lien`) instead of their
+  origin; test: every non-ClassAction animation has both texts in FR and EN.
 
 ## 0.12.1 — 26 November 2026
 

@@ -28,6 +28,17 @@ def test_catalogue_textes_bilingues():
         assert 'anim_theme_' + t in cles
 
 
+def test_provenance_des_animations_hors_classaction():
+    # le panneau de description affiche « anim_<cle>_adapte » et « anim_<cle>_lien » : jamais une clé brute
+    from coupole.core import i18n
+    cles = i18n.toutes_les_cles()
+    for ident in catalogue.HORS_CLASSACTION:
+        e = catalogue.PAR_ID[ident]
+        for suff in ('_adapte', '_lien'):
+            k = 'anim_%s%s' % (e.cle, suff)
+            assert k in cles and cles[k]['fr'] and cles[k]['en'], k
+
+
 def test_catalogue_classes_importables():
     from coupole.modules.anim.base import Animation
     for e in catalogue.faites():
