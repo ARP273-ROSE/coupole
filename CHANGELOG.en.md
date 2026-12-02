@@ -2,7 +2,7 @@
 
 French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
-## 0.13.0 — in preparation — Meteor showers, aperture synthesis
+## 0.13.0 — 2 December 2026 — Meteor showers, aperture synthesis, sky forecast for time slots
 
 - **Meteor showers** (Course calculators), for the “Meteor observation” practical of course 3.2 of
   astrodynamics. **Calendar**: the 39 showers of the IMO working list (2027 calendar, J. Rendtel ed.), dates recomputed

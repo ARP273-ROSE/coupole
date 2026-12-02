@@ -2,7 +2,7 @@
 
 Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
-## 0.13.0 — en préparation — Pluies de météores, synthèse d’ouverture
+## 0.13.0 — 2 décembre 2026 — Pluies de météores, synthèse d’ouverture, météo des créneaux
 
 - **Pluies de météores** (Calculateurs de TD), pour le TP « Observation des météores » du cours 3.2
   d'astrodynamique. **Calendrier** : les 39 pluies de la liste de travail de l'IMO (calendrier 2027, J. Rendtel éd.),
