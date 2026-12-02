@@ -1787,3 +1787,15 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
 
 ## 02/12/2026 — publication 0.13.0
 - Version publiée sur demande (« publie ») : Coupole 0.13.0 (pluies de météores, synthèse d’ouverture, météo des créneaux), Release v0.13.0 (17 fichiers, seule en ligne). Web 0.11.0 en même temps.
+
+### NOTE DE REPRISE (02/12/2026)
+- **En production** : Coupole **0.13.0** (tag v0.13.0, seule Release en ligne, 17 fichiers ; commit 0afa2a9) ; Coupole Web **0.11.0**.
+- **Contenu** : pluies de météores ; synthèse d'ouverture (116e animation) ; provenance des 18 animations propres à Coupole ;
+  **météo des créneaux** : `coupole/modules/td/meteo.py`, `textes_meteo.py` ; Open-Meteo : prévision J0-J2, tendance J3-J7,
+  ensemble ECMWF IFS 0,25° (~15 j, 51 scénarios), statistique ERA5 2016-2025 au-delà ; pastille par lieu, créneau = pire des deux ;
+  CLI `--sans-meteo`, CSV (+28 colonnes), ICS ; nuit des météores.
+- **Vérifié** : 1 919 tests réussis / 23 sautés ; CI verte ; point de rosée vérifié par SageMath (`outils/verif_meteo/`).
+- **Non vérifié** : seuils météo sur de vraies nuits ; captures d'écran météo absentes des manuels ; pas de section « pluies de
+  météores » dans le manuel.
+- **Prochaines étapes** : ajuster les seuils si besoin (constantes en tête de `meteo.py`) ; animations des cours à venir ;
+  section météores du manuel.
