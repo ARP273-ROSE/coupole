@@ -1752,3 +1752,8 @@ launchpad.net/apsynsim (I. Martí-Vidal, GPL v3) et arXiv:1706.00936 : cité com
   100 ms sous forte charge de la machine partagée (load ≈ 10 à 25 : spectrum010, kepler… dépassent aussi) ; la
   synthèse y passait d'abord par « montage » et « Réinitialiser » → `reinitialiser()` sans recalcul intermédiaire
   (19 ms au calme, 23 ms pour le montage). Avec le budget des machines partagées (CI=1, 300 ms) : 125 réussis.
+
+## 2026-12-02 — provenance des animations propres à Coupole (c7cfcfe)
+- [x] Clés brutes du panneau de description corrigées : `anim_<id>_adapte` / `anim_<id>_lien` ajoutés (FR/EN, `setdefault` en
+  fin de `modules/anim/textes.py`) pour les 18 animations du LOT9 qui n'en avaient pas ; `test_provenance_des_animations_hors_classaction`.
+- Rien de publié (0.13.0 « en préparation »). Reprise : publication seulement sur demande.
