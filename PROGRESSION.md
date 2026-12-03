@@ -1799,3 +1799,16 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   météores » dans le manuel.
 - **Prochaines étapes** : ajuster les seuils si besoin (constantes en tête de `meteo.py`) ; animations des cours à venir ;
   section météores du manuel.
+
+## 03/12/2026 — Gaia DR4 (préparation, données inchangées)
+- ESA a publié Gaia DR4 le 02/12/2026. Outil ajouté : `outils/gaia_dr4/requete_gaia_dr4.py` (requêtes TAP à l'archive
+  ESA, réponses brutes gardées dans `outils/gaia_dr4/brut/` avec date et ADQL, attente et reprise si l'archive est
+  saturée), `entrees.json` (positions des cônes Orion et identifiants Gaia DR3 utilisés),
+  `comparer_dr3_dr4.sage` (écarts DR3 → DR4 en SageMath, écarts > 3σ signalés).
+- Schéma réel vérifié (VOSI, `brut/schema_tables.csv`) : `gaiadr4.gaia_source` (colonne `tentative_parallax_bias`,
+  en mas, à soustraire de `parallax` : correction recommandée pour DR4), `gaiadr4.dr3_neighbourhood` (correspondance
+  DR3 → DR4), `gaiadr4.bright_source_astrometry` (étoiles les plus brillantes), `gaiadr4.ap_xp` (FLAME).
+- Non fait : les requêtes de données n'ont pas abouti le 03/12 (HTTP 429 pendant plus de 2 h, file des utilisateurs
+  anonymes pleine le lendemain de la publication). Aucune valeur DR4 n'est donc encore dans les données ; les étoiles
+  réelles restent en Gaia DR3. Reprise : relancer le script quand l'archive répond, puis régénérer les données
+  (pipeline des étoiles réelles), la vérification SageMath et les références de tests.

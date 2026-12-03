@@ -1,0 +1,327 @@
+# service: https://gea.esac.esa.int/tap-server/tap/tables (VOSI tables)
+# date (UTC): 2026-12-03T00:19:10Z
+# tables : gaiadr4.gaia_source, gaiadr4.dr3_neighbourhood, gaiadr4.bright_source_astrometry, gaiadr4.ap_xp
+table_name,column_name,datatype,unit,description
+gaiadr4.gaia_source,solution_id,long,,Solution Identifier
+gaiadr4.gaia_source,designation,char,,Unique source designation (unique across all Data Releases)
+gaiadr4.gaia_source,source_id,long,,Unique source identifier (unique within a particular Data Release)
+gaiadr4.gaia_source,winning_source_id_astro,long,,Identifier of the source that provided the astrometry
+gaiadr4.gaia_source,winning_source_id_phot,long,,Identifier of the source that provided the G-band photometry
+gaiadr4.gaia_source,random_index,long,,Random index for use when selecting subsets
+gaiadr4.gaia_source,astrometry_origin,char,,Flag indicating which module provided the astrometry for this source
+gaiadr4.gaia_source,unreliable_astrometry,boolean,,Unreliable AGIS astrometry
+gaiadr4.gaia_source,unreliable_g_photometry,boolean,,Unreliable G-band mean flux
+gaiadr4.gaia_source,ref_epoch,double,yr,Reference epoch
+gaiadr4.gaia_source,ra,double,deg,Right ascension
+gaiadr4.gaia_source,ra_error,float,mas,Standard error of right ascension
+gaiadr4.gaia_source,dec,double,deg,Declination
+gaiadr4.gaia_source,dec_error,float,mas,Standard error of declination
+gaiadr4.gaia_source,parallax,double,mas,Parallax
+gaiadr4.gaia_source,parallax_error,float,mas,Standard error of parallax
+gaiadr4.gaia_source,parallax_over_error,float,,Parallax divided by its standard error
+gaiadr4.gaia_source,pm,float,mas.yr**-1,Total proper motion
+gaiadr4.gaia_source,pmra,double,mas.yr**-1,Proper motion in right ascension direction
+gaiadr4.gaia_source,pmra_error,float,mas.yr**-1,Standard error of proper motion in right ascension direction
+gaiadr4.gaia_source,pmdec,double,mas.yr**-1,Proper motion in declination direction
+gaiadr4.gaia_source,pmdec_error,float,mas.yr**-1,Standard error of proper motion in declination direction
+gaiadr4.gaia_source,pseudocolour,float,um**-1,Astrometrically estimated pseudocolour of the source
+gaiadr4.gaia_source,pseudocolour_error,float,um**-1,Standard error of the pseudocolour of the source
+gaiadr4.gaia_source,astrometric_params,short,,Bitwise code describing which astrometric parameters are provided
+gaiadr4.gaia_source,tentative_parallax_bias,double,mas,Parallax bias correction
+gaiadr4.gaia_source,blended,short,,Source update flag indicating use of blended transits
+gaiadr4.gaia_source,ra_dec_corr,float,,Correlation between right ascension and declination
+gaiadr4.gaia_source,ra_parallax_corr,float,,Correlation between right ascension and parallax
+gaiadr4.gaia_source,ra_pmra_corr,float,,Correlation between RA and proper motion in RA
+gaiadr4.gaia_source,ra_pmdec_corr,float,,Correlation between right ascension and proper motion in declination
+gaiadr4.gaia_source,dec_parallax_corr,float,,Correlation between declination and parallax
+gaiadr4.gaia_source,dec_pmra_corr,float,,Correlation between declination and proper motion in right ascension
+gaiadr4.gaia_source,dec_pmdec_corr,float,,Correlation between declination and proper motion in declination
+gaiadr4.gaia_source,parallax_pmra_corr,float,,Correlation between parallax and proper motion in right ascension
+gaiadr4.gaia_source,parallax_pmdec_corr,float,,Correlation between parallax and proper motion in declination
+gaiadr4.gaia_source,pmra_pmdec_corr,float,,Correlation between proper motion in RA and proper motion in Dec
+gaiadr4.gaia_source,ra_pseudocolour_corr,float,,Correlation between right ascension and pseudocolour
+gaiadr4.gaia_source,dec_pseudocolour_corr,float,,Correlation between declination and pseudocolour
+gaiadr4.gaia_source,parallax_pseudocolour_corr,float,,Correlation between parallax and pseudocolour
+gaiadr4.gaia_source,pmra_pseudocolour_corr,float,,Correlation between proper motion in right asension and pseudocolour
+gaiadr4.gaia_source,pmdec_pseudocolour_corr,float,,Correlation between proper motion in declination and pseudocolour
+gaiadr4.gaia_source,astrometric_n_obs_al,short,,Total number of observations in the along-scan (AL) direction
+gaiadr4.gaia_source,astrometric_n_obs_ac,short,,Total number of observations in the across-scan (AC) direction
+gaiadr4.gaia_source,astrometric_n_good_obs_al,short,,Number of good observations in the along-scan (AL) direction
+gaiadr4.gaia_source,astrometric_gof_al,float,,Goodness of fit statistic of model wrt along-scan observations
+gaiadr4.gaia_source,astrometric_chi2_al,float,,AL chi-square value
+gaiadr4.gaia_source,astrometric_excess_noise,float,mas,Rescaled Excess noise of the source
+gaiadr4.gaia_source,astrometric_primary_flag,boolean,,Primary or secondary
+gaiadr4.gaia_source,rv_used_in_astrometry,float,km.s**-1,Assumed radial velocity used in the astrometric solution
+gaiadr4.gaia_source,nu_eff_used_in_astrometry,float,um**-1,Effective wavenumber of the source used in the astrometric solution
+gaiadr4.gaia_source,astrometric_matched_transits,short,,Matched FOV transits used in the AGIS solution
+gaiadr4.gaia_source,visibility_periods_used,short,,Number of visibility periods used in Astrometric solution
+gaiadr4.gaia_source,astrometric_sigma5d_max,float,mas,The longest semi-major axis of the 5-d error ellipsoid
+gaiadr4.gaia_source,ipd_gof_harmonic_amplitude,float,,Amplitude of the IPD GoF versus position angle of scan
+gaiadr4.gaia_source,ipd_gof_harmonic_phase,float,deg,Phase of the IPD GoF versus position angle of scan
+gaiadr4.gaia_source,ipd_frac_multi_peak,short,,Percent of successful-IPD windows with more than one peak
+gaiadr4.gaia_source,ipd_frac_odd_win,short,,Percent of transits with truncated windows or multiple gate
+gaiadr4.gaia_source,ipd_frac_high_gof,short,,Percent of successful-IPD windows with only one peak but high GoF
+gaiadr4.gaia_source,ruwe,float,,Renormalised unit weight error
+gaiadr4.gaia_source,g_photometry_origin,char,,Flag indicating which module provided the G photometry
+gaiadr4.gaia_source,phot_g_n_obs,short,,Number of observations contributing to G photometry
+gaiadr4.gaia_source,phot_g_mean_flux,double,'electron'.s**-1,G-band mean flux
+gaiadr4.gaia_source,phot_g_mean_flux_error,float,'electron'.s**-1,Error on G-band mean flux
+gaiadr4.gaia_source,phot_g_mean_flux_over_error,float,,G-band mean flux divided by its error
+gaiadr4.gaia_source,phot_g_mean_mag,float,mag,G-band mean magnitude
+gaiadr4.gaia_source,colour_origin,char,,Flag indicating which module provided the XP photometry
+gaiadr4.gaia_source,phot_bp_n_obs,short,,Number of observations contributing to BP photometry
+gaiadr4.gaia_source,phot_bp_mean_flux,double,'electron'.s**-1,Integrated BP mean flux
+gaiadr4.gaia_source,phot_bp_mean_flux_error,float,'electron'.s**-1,Error on the integrated BP mean flux
+gaiadr4.gaia_source,phot_bp_mean_flux_over_error,float,,Integrated BP mean flux divided by its error
+gaiadr4.gaia_source,phot_bp_mean_mag,float,mag,Integrated BP mean magnitude
+gaiadr4.gaia_source,phot_rp_n_obs,short,,Number of observations contributing to RP photometry
+gaiadr4.gaia_source,phot_rp_mean_flux,double,'electron'.s**-1,Integrated RP mean flux
+gaiadr4.gaia_source,phot_rp_mean_flux_error,float,'electron'.s**-1,Error on the integrated RP mean flux
+gaiadr4.gaia_source,phot_rp_mean_flux_over_error,float,,Integrated RP mean flux divided by its error
+gaiadr4.gaia_source,phot_rp_mean_mag,float,mag,Integrated RP mean magnitude
+gaiadr4.gaia_source,phot_proc_flag,short,,Source-level processing information for photometry
+gaiadr4.gaia_source,bp_rp,float,mag,BP - RP colour
+gaiadr4.gaia_source,radial_velocity_origin,char,,Flag indicating which module provided the radial velocity
+gaiadr4.gaia_source,radial_velocity,float,km.s**-1,Radial velocity
+gaiadr4.gaia_source,radial_velocity_error,float,km.s**-1,Radial velocity error
+gaiadr4.gaia_source,rv_nb_transits,short,,Number of transits used to compute the radial velocity
+gaiadr4.gaia_source,rv_expected_sig_to_noise,float,,Expected signal to noise in the spectrum used for radial velocity
+gaiadr4.gaia_source,rv_renormalised_gof,float,,Radial velocity renormalised goodness of fit
+gaiadr4.gaia_source,rv_invalid_reason,long,,The reason why the radial velocity is set as invalid
+gaiadr4.gaia_source,rv_single_outlier_probability,float,,Probability for radial velocity to be an outlier
+gaiadr4.gaia_source,has_systemic_rv,boolean,,Indicates whether the source has a systemic radial velocity
+gaiadr4.gaia_source,vbroad_origin,char,,Flag indicating which module provided the vbroad for this source
+gaiadr4.gaia_source,vbroad,float,km.s**-1,Spectral line broadening parameter
+gaiadr4.gaia_source,vbroad_error,float,km.s**-1,Uncertainty on the spectral line broadening
+gaiadr4.gaia_source,vbroad_nb_transits,short,,Number of transits used to compute vbroad
+gaiadr4.gaia_source,vbroad_invalid_reason,short,,The reason why vbroad is set as invalid
+gaiadr4.gaia_source,grvs_mag,float,mag,Integrated Grvs magnitude
+gaiadr4.gaia_source,grvs_mag_error,float,mag,Grvs magnitude uncertainty
+gaiadr4.gaia_source,grvs_mag_nb_transits,short,,Number of transits used to compute Grvs
+gaiadr4.gaia_source,grvs_mag_invalid_reason,short,,The reason why Grvs magnitude is set as invalid
+gaiadr4.gaia_source,rvs_spec_sig_to_noise,float,,Signal to noise ratio in the mean RVS spectrum
+gaiadr4.gaia_source,rv_assumed_sb2,boolean,,the star is assumed to be an SB2
+gaiadr4.gaia_source,fraction_double_lined,float,,Ratio of occurrences of multiple components in radial velocity
+gaiadr4.gaia_source,fraction_emission_lines,float,,ratio of occurrences of emission lines
+gaiadr4.gaia_source,external_apparent_grvs,float,mag,Apparent Grvs obtained from non-RVS data
+gaiadr4.gaia_source,external_apparent_grvs_origin,short,,Origin of external apparent Grvs
+gaiadr4.gaia_source,phot_variable_flag,char,,Photometric variability flag
+gaiadr4.gaia_source,phot_variable_score,float,,Photometric variability score between 0 and 1
+gaiadr4.gaia_source,phot_variable_best_class,char,,Photometric best variability class
+gaiadr4.gaia_source,classprob_dsc_combmod_quasar,float,,Probability from DSC-Combmod of being a quasar
+gaiadr4.gaia_source,classprob_dsc_combmod_galaxy,float,,Probability from DSC-Combmod of being a galaxy
+gaiadr4.gaia_source,classprob_dsc_combmod_star,float,,Probability from DSC-Combmod of being a single star
+gaiadr4.gaia_source,distance_gspphot,float,pc,Distance from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.gaia_source,ap_origin,char,,"Origin of effective temperature, surface gravity, and metallicity"
+gaiadr4.gaia_source,teff,float,K,Stellar effective temperature
+gaiadr4.gaia_source,logg,float,log(cm.s**-2),Stellar surface gravity
+gaiadr4.gaia_source,mh,float,'dex',Stellar metallicity
+gaiadr4.gaia_source,extinction_origin,char,,Origin of extinction in G band and reddening
+gaiadr4.gaia_source,ag,float,mag,Extinction in G band
+gaiadr4.gaia_source,ebpminrp,float,mag,Reddening in BP minus RP colour
+gaiadr4.gaia_source,l,double,deg,Galactic longitude
+gaiadr4.gaia_source,b,double,deg,Galactic latitude
+gaiadr4.gaia_source,ecl_lon,double,deg,Ecliptic longitude
+gaiadr4.gaia_source,ecl_lat,double,deg,Ecliptic latitude
+gaiadr4.gaia_source,healpix_id,char,,Level 12 HEALPix identification string
+gaiadr4.gaia_source,healpix29,long,,Level 29 HEALPix index for HATS
+gaiadr4.ap_xp,solution_id,long,,Solution Identifier
+gaiadr4.ap_xp,source_id,long,,Unique source identifier
+gaiadr4.ap_xp,teff_espucd,float,K,Effective temperature estimate from ESP-UCD based on the RP spectrum
+gaiadr4.ap_xp,teff_espucd_uncertainty,float,K,Uncertainty of the effective temperature estimate produced by ESP-UCD
+gaiadr4.ap_xp,flags_espucd,char,,Quality flags of the ESP-UCD parameter estimates
+gaiadr4.ap_xp,youthindex_espucd,float,,Youth index for ultracool dwarfs
+gaiadr4.ap_xp,spectraltype_espels,char,,Spectral type tag from ESP-ELS
+gaiadr4.ap_xp,flags_espels_spectraltype,char,,Quality flag of the spectraltype classification made by ESP-ELS
+gaiadr4.ap_xp,spectraltype_espels_processmode,char,,Processing mode adopted to derive the spectral type tag
+gaiadr4.ap_xp,ew_espels_halpha,float,nm,Halpha pseudo-equivalent width from ESP-ELS
+gaiadr4.ap_xp,ew_espels_halpha_uncertainty,float,nm,Uncertainty of the Halpha pseudo-equivalent width from ESP-ELS
+gaiadr4.ap_xp,flags_espels_halpha,char,,Quality flag of the Halpha pseudo-equivalent width from ESP-ELS
+gaiadr4.ap_xp,ew_espels_halpha_model,float,nm,Halpha pseudo-equivalent width from ESP-ELS measured on the synthetic spectrum
+gaiadr4.ap_xp,ew_espels_halpha_probability,float,,Probability that H-alpha is in emission
+gaiadr4.ap_xp,teff_gspphot,float,K,Effective temperature from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,teff_gspphot_lower,float,K,Lower confidence level (16%) of effective temperature from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,teff_gspphot_upper,float,K,Upper confidence level (84%) of effective temperature from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,logg_gspphot,float,log(cm.s**-2),Surface gravity from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,logg_gspphot_lower,float,log(cm.s**-2),Lower confidence level (16%) of surface gravity from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,logg_gspphot_upper,float,log(cm.s**-2),Upper confidence level (84%) of surface gravity from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,mh_gspphot,float,'dex',Global metallicity from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,mh_gspphot_lower,float,'dex',Lower confidence level (16%) of global metallicity from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,mh_gspphot_upper,float,'dex',Upper confidence level (84%) of global metallicity from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,feh_gspphot,float,'dex',Iron abundance from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,feh_gspphot_upper,float,'dex',Upper confidence level (84%) of iron abundance from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,feh_gspphot_lower,float,'dex',Lower confidence level (16%) of iron abundance from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,distance_gspphot,float,pc,Distance from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,distance_gspphot_lower,float,pc,Lower confidence level (16%) of distance from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,distance_gspphot_upper,float,pc,Upper confidence level (84%) of distance from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,azero_gspphot,float,mag,Extinction parameter from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,azero_gspphot_lower,float,mag,Lower confidence level (16%) of extinction parameter from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,azero_gspphot_upper,float,mag,Upper confidence level (84%) of extinction parameter from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ag_gspphot,float,mag,Extinction in G band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ag_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in G band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ag_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in G band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,abp_gspphot,float,mag,Extinction in BP band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,abp_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in BP band band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,abp_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in BP band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,arp_gspphot,float,mag,Extinction in RP band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,arp_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in RP band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,arp_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in RP band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,av_gspphot,float,mag,Extinction in Johnson V band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,av_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in Johnson V band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,av_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in Johnson V band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aj_gspphot,float,mag,Extinction in 2MASS J band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aj_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in 2MASS J band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aj_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in 2MASS J band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ah_gspphot,float,mag,Extinction in 2MASS H band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ah_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in 2MASS H band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ah_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in 2MASS H band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aks_gspphot,float,mag,Extinction in 2MASS Ks band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aks_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in 2MASS Ks band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aks_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in 2MASS Ks band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aw1_gspphot,float,mag,Extinction in WISE W1 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aw1_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in WISE W1 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aw1_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in WISE W1 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aw2_gspphot,float,mag,Extinction in WISE W2 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aw2_gspphot_lower,float,mag,Lower confidence level (16%) of extinction in WISE W2 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,aw2_gspphot_upper,float,mag,Upper confidence level (84%) of extinction in WISE W2 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ebpminrp_gspphot,float,mag,Reddening in BP minus RP colour from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ebpminrp_gspphot_lower,float,mag,Lower confidence level (16%) of reddening in BP minus RP colour from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ebpminrp_gspphot_upper,float,mag,Upper confidence level (84%) of reddening in BP minus RP colour from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ebminv_gspphot,float,mag,Reddening in B minus V colour from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ebminv_gspphot_lower,float,mag,Lower confidence level (16%) of reddening in B minus V colour from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,ebminv_gspphot_upper,float,mag,Upper confidence level (84%) of reddening in B minus V colour from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_g_gspphot,float,mag,Absolute magnitude in G band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_g_gspphot_lower,float,mag,Lower confidence level (16%) of absolute magnitude in G band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_g_gspphot_upper,float,mag,Upper confidence level (84%) of absolute magnitude G band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_j_gspphot,float,mag,Absolute magnitude in 2MASS J band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_j_gspphot_lower,float,mag,Lower confidence level (16%) of absolute magnitude in 2MASS J band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_j_gspphot_upper,float,mag,Upper confidence level (84%) of absolute magnitude in 2MASS J band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_h_gspphot,float,mag,Absolute magnitude in 2MASS H band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_h_gspphot_lower,float,mag,Lower confidence level (16%) of absolute magnitude in 2MASS H band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_h_gspphot_upper,float,mag,Upper confidence level (84%) of absolute magnitude in 2MASS H band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_ks_gspphot,float,mag,Absolute magnitude in 2MASS Ks band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_ks_gspphot_lower,float,mag,Lower confidence level (16%) of absolute magnitude in 2MASS Ks band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_ks_gspphot_upper,float,mag,Upper confidence level (84%) of absolute magnitude in 2MASS Ks band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_w1_gspphot,float,mag,Absolute magnitude in WISE W1 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_w1_gspphot_lower,float,mag,Lower confidence level (16%) of absolute magnitude in WISE W1 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_w1_gspphot_upper,float,mag,Upper confidence level (84%) of absolute magnitude in WISE W1 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_w2_gspphot,float,mag,Absolute magnitude in WISE W2 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_w2_gspphot_lower,float,mag,Lower confidence level (16%) of absolute magnitude in WISE W2 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,absmag_w2_gspphot_upper,float,mag,Upper confidence level (84%) of absolute magnitude in WISE W2 band from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,radius_gspphot,float,solRad,Radius from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,radius_gspphot_lower,float,solRad,Lower confidence level (16%) of radius from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,radius_gspphot_upper,float,solRad,Upper confidence level (84%) of radius from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,mass_gspphot,float,solMass,Mass from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,mass_gspphot_lower,float,solMass,Lower confidence level (16%) of mass from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,mass_gspphot_upper,float,solMass,Upper confidence level (84%) of mass from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,age_gspphot,float,Gyr,Age from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,age_gspphot_lower,float,Gyr,Lower confidence level (16%) of age from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,age_gspphot_upper,float,Gyr,Upper confidence level (84%) of age from GSP-Phot Aeneas best library using BP/RP spectra
+gaiadr4.ap_xp,logposterior_gspphot,float,,mean log-posterior of MCMC of GSP-Phot Aeneas MCMC best library
+gaiadr4.ap_xp,loglikelihood_gspphot,float,,mean likelihood of MCMC of GSP-Phot Aeneas MCMC best library
+gaiadr4.ap_xp,logpost_spread_gspphot,float,,maximum minus minimum of log-posterior throughout MCMC chain for best library
+gaiadr4.ap_xp,mcmcaccept_gspphot,float,,MCMC acceptance rate of GSP-Phot Aeneas MCMC best library
+gaiadr4.ap_xp,libname_gspphot,char,,Name of library that achieves the highest mean log-posterior in MCMC samples and was used to derive GSP-Phot parameters in this table
+gaiadr4.ap_xp,radius_flame,float,solRad,Radius of the star from FLAME using effective temperature from GSP-Phot and luminosity from FLAME
+gaiadr4.ap_xp,radius_flame_lower,float,solRad,Lower confidence level (16%) of FLAME radius
+gaiadr4.ap_xp,radius_flame_upper,float,solRad,Upper confidence level (84%) of FLAME radius
+gaiadr4.ap_xp,lum_flame,float,solLum,"Luminosity of the star from FLAME using G band magnitude, extinction, parallax or distance, and a bolometric correction"
+gaiadr4.ap_xp,lum_flame_lower,float,solLum,Lower confidence level (16%) of FLAME luminosity
+gaiadr4.ap_xp,lum_flame_upper,float,solLum,Upper confidence level (84%) of FLAME luminosity
+gaiadr4.ap_xp,mass_flame,float,solMass,"Mass of the star from FLAME using stellar models, the FLAME luminosity and GSP-Phot parameters"
+gaiadr4.ap_xp,mass_flame_lower,float,solMass,Lower confidence level (16%) of FLAME mass
+gaiadr4.ap_xp,mass_flame_upper,float,solMass,Upper confidence level (84%) of FLAME mass
+gaiadr4.ap_xp,age_flame,float,Gyr,"Age of the star from FLAME using stellar models, see FLAME mass for details"
+gaiadr4.ap_xp,age_flame_lower,float,Gyr,Lower confidence level (16%) of FLAME age
+gaiadr4.ap_xp,age_flame_upper,float,Gyr,Upper confidence level (84%) of FLAME age
+gaiadr4.ap_xp,flags_flame,char,,Flags indicating quality and processing information from FLAME
+gaiadr4.ap_xp,evolstage_flame,float,,"Evolutionary stage of the star from FLAME using stellar models, see FLAME mass for details"
+gaiadr4.ap_xp,evolstage_flame_lower,float,,Lower confidence level (16%) of the FLAME evolutionary stage
+gaiadr4.ap_xp,evolstage_flame_upper,float,,Upper confidence level (84%) of the FLAME evolutionary stage
+gaiadr4.ap_xp,gravredshift_flame,float,km.s**-1,Radial velocity correction due to the gravitational redshift from FLAME using GSP-Phot logg and FLAME radius
+gaiadr4.ap_xp,gravredshift_flame_lower,float,km.s**-1,Lower confidence level (16%) of the FLAME parameter gravredshift
+gaiadr4.ap_xp,gravredshift_flame_upper,float,km.s**-1,Upper confidence level (84%) of the FLAME parameter gravredshift
+gaiadr4.ap_xp,bc_flame,float,mag,Bolometric correction applied to derive the FLAME luminosity using GSP-Phot parameters
+gaiadr4.ap_xp,bc_flame_lower,float,mag,Lower confidence level (16%) of the FLAME bolometric correction
+gaiadr4.ap_xp,bc_flame_upper,float,mag,Upper confidence level (84%) of the FLAME bolometric correction
+gaiadr4.ap_xp,mh_flame_model,float,'dex',"Model metallicity from FLAME using stellar models, see FLAME mass for details"
+gaiadr4.ap_xp,mh_flame_model_lower,float,'dex',Lower confidence level (16%) of the model metallicity from FLAME
+gaiadr4.ap_xp,mh_flame_model_upper,float,'dex',Upper confidence level (84%) of the model metallicity from FLAME
+gaiadr4.ap_xp,logg_flame_model,float,log(cm.s**-2),Model surface gravity from FLAME
+gaiadr4.ap_xp,logg_flame_model_lower,float,log(cm.s**-2),Lower confidence level (16%) of the model surface gravity from FLAME
+gaiadr4.ap_xp,logg_flame_model_upper,float,log(cm.s**-2),Upper confidence level (84%) of the model surface gravity from FLAME
+gaiadr4.ap_xp,teff_flame_model,float,K,Model effective temperature from FLAME
+gaiadr4.ap_xp,teff_flame_model_lower,float,K,Lower confidence level (16%) of the model effective temperature from FLAME
+gaiadr4.ap_xp,teff_flame_model_upper,float,K,Upper confidence level (84%) of the model effective temperature from FLAME
+gaiadr4.ap_xp,lum_flame_model,float,solLum,Model luminosity from FLAME
+gaiadr4.ap_xp,lum_flame_model_lower,float,solLum,Lower confidence level (16%) of the model luminosity from FLAME
+gaiadr4.ap_xp,lum_flame_model_upper,float,solLum,Upper confidence level (84%) of the model luminosity from FLAME
+gaiadr4.ap_xp,logposterior_flame,float,,Median log-posterior of the MCMC samples from FLAME inference on model parameters
+gaiadr4.bright_source_astrometry,solution_id,long,,Solution Identifier
+gaiadr4.bright_source_astrometry,source_id,long,,Source Identifier
+gaiadr4.bright_source_astrometry,designation,char,,Unique source designation (unique across all Data Releases)
+gaiadr4.bright_source_astrometry,ref_epoch,double,yr,Reference epoch
+gaiadr4.bright_source_astrometry,matched_source_id,long,,Source identifier from the main source list matched to this source
+gaiadr4.bright_source_astrometry,ra,double,deg,Right ascension
+gaiadr4.bright_source_astrometry,ra_error,float,mas,Standard error of right ascension
+gaiadr4.bright_source_astrometry,dec,double,deg,Declination
+gaiadr4.bright_source_astrometry,dec_error,float,mas,Standard error of declination
+gaiadr4.bright_source_astrometry,parallax,double,mas,Parallax
+gaiadr4.bright_source_astrometry,parallax_error,float,mas,Standard error of parallax
+gaiadr4.bright_source_astrometry,parallax_over_error,float,,Parallax divided by its standard error
+gaiadr4.bright_source_astrometry,pmra,double,mas.yr**-1,Proper motion in right ascension direction
+gaiadr4.bright_source_astrometry,pmra_error,float,mas.yr**-1,Standard error of proper motion in right ascension direction
+gaiadr4.bright_source_astrometry,pmdec,double,mas.yr**-1,Proper motion in declination direction
+gaiadr4.bright_source_astrometry,pmdec_error,float,mas.yr**-1,Standard error of proper motion in declination direction
+gaiadr4.bright_source_astrometry,pm,float,mas.yr**-1,Total proper motion
+gaiadr4.bright_source_astrometry,ra_dec_corr,float,,Correlation between right ascension and declination
+gaiadr4.bright_source_astrometry,ra_parallax_corr,float,,Correlation between right ascension and parallax
+gaiadr4.bright_source_astrometry,ra_pmra_corr,float,,Correlation between RA and proper motion in RA
+gaiadr4.bright_source_astrometry,ra_pmdec_corr,float,,Correlation between right ascension and proper motion in declination
+gaiadr4.bright_source_astrometry,dec_parallax_corr,float,,Correlation between declination and parallax
+gaiadr4.bright_source_astrometry,dec_pmra_corr,float,,Correlation between declination and proper motion in right ascension
+gaiadr4.bright_source_astrometry,dec_pmdec_corr,float,,Correlation between declination and proper motion in declination
+gaiadr4.bright_source_astrometry,parallax_pmra_corr,float,,Correlation between parallax and proper motion in right ascension
+gaiadr4.bright_source_astrometry,parallax_pmdec_corr,float,,Correlation between parallax and proper motion in declination
+gaiadr4.bright_source_astrometry,pmra_pmdec_corr,float,,Correlation between proper motion in RA and proper motion in Dec
+gaiadr4.bright_source_astrometry,astrometric_n_obs_al,short,,Total number of observations in the along-scan (AL) direction
+gaiadr4.bright_source_astrometry,astrometric_n_obs_ac,short,,Total number of observations in the across-scan (AC) direction
+gaiadr4.bright_source_astrometry,astrometric_n_good_obs_al,short,,Number of good observations in the along-scan (AL) direction
+gaiadr4.bright_source_astrometry,astrometric_gof_al,float,,Goodness of fit statistic of model wrt along-scan observations
+gaiadr4.bright_source_astrometry,astrometric_chi2_al,float,,AL chi-square value
+gaiadr4.bright_source_astrometry,mean_parallax_factor_al,float,,Mean Parallax factor AL
+gaiadr4.bright_source_astrometry,astrometric_excess_noise,float,mas,Rescaled excess noise of the source
+gaiadr4.bright_source_astrometry,astrometric_params,short,,Bitwise code describing which astrometric parameters are provided
+gaiadr4.bright_source_astrometry,astrometric_primary_flag,boolean,,Primary or secondary
+gaiadr4.bright_source_astrometry,rv_used_in_astrometry,float,km.s**-1,Assumed radial velocity used in the astrometric solution
+gaiadr4.bright_source_astrometry,nu_eff_used_in_astrometry,float,um**-1,Effective wavenumber of the source used in the astrometric solution
+gaiadr4.bright_source_astrometry,pseudocolour,float,um**-1,Astrometrically estimated pseudocolour of the source
+gaiadr4.bright_source_astrometry,pseudocolour_error,float,um**-1,Standard error of the pseudocolour of the source
+gaiadr4.bright_source_astrometry,ra_pseudocolour_corr,float,,Correlation between right ascension and pseudocolour
+gaiadr4.bright_source_astrometry,dec_pseudocolour_corr,float,,Correlation between declination and pseudocolour
+gaiadr4.bright_source_astrometry,parallax_pseudocolour_corr,float,,Correlation between parallax and pseudocolour
+gaiadr4.bright_source_astrometry,pmra_pseudocolour_corr,float,,Correlation between proper motion in right asension and pseudocolour
+gaiadr4.bright_source_astrometry,pmdec_pseudocolour_corr,float,,Correlation between proper motion in declination and pseudocolour
+gaiadr4.bright_source_astrometry,astrometric_matched_transits,short,,Matched FOV transits used in the AGIS solution
+gaiadr4.bright_source_astrometry,visibility_periods_used,short,,Number of visibility periods used in Astrometric solution
+gaiadr4.bright_source_astrometry,astrometric_sigma5d_max,float,mas,The longest semi-major axis of the 5-d error ellipsoid
+gaiadr4.bright_source_astrometry,matched_transits,short,,Number of transits matched to this source
+gaiadr4.bright_source_astrometry,ruwe,float,,Renormalised unit weight error
+gaiadr4.bright_source_astrometry,scan_direction_strength_k1,float,,Degree of concentration of scan directions across the source
+gaiadr4.bright_source_astrometry,scan_direction_strength_k2,float,,Degree of concentration of scan directions across the source
+gaiadr4.bright_source_astrometry,scan_direction_strength_k3,float,,Degree of concentration of scan directions across the source
+gaiadr4.bright_source_astrometry,scan_direction_strength_k4,float,,Degree of concentration of scan directions across the source
+gaiadr4.bright_source_astrometry,scan_direction_mean_k1,float,deg,Mean position angle of scan directions across the source
+gaiadr4.bright_source_astrometry,scan_direction_mean_k2,float,deg,Mean position angle of scan directions across the source
+gaiadr4.bright_source_astrometry,scan_direction_mean_k3,float,deg,Mean position angle of scan directions across the source
+gaiadr4.bright_source_astrometry,scan_direction_mean_k4,float,deg,Mean position angle of scan directions across the source
+gaiadr4.bright_source_astrometry,l,double,deg,Galactic longitude
+gaiadr4.bright_source_astrometry,b,double,deg,Galactic latitude
+gaiadr4.bright_source_astrometry,ecl_lon,double,deg,Ecliptic longitude
+gaiadr4.bright_source_astrometry,ecl_lat,double,deg,Ecliptic latitude
+gaiadr4.dr3_neighbourhood,source_id,long,,Source identifier in Gaia DR4
+gaiadr4.dr3_neighbourhood,dr3_source_id,long,,Source identifier in Gaia E/DR3
+gaiadr4.dr3_neighbourhood,angular_distance,float,mas,Angular distance between the two sources
+gaiadr4.dr3_neighbourhood,magnitude_difference,float,mag,G band magnitude difference between the sources
+gaiadr4.dr3_neighbourhood,proper_motion_propagation,boolean,,Have DR4 coordinates been proper motion corrected?
+gaiadr4.dr3_neighbourhood,probable_match,boolean,,Are both sources probably associated with the same astronomical object?
