@@ -16,6 +16,8 @@ METHODES_EN = {
     'publiée': 'published',
     'SIMBAD (peu fiable)': 'SIMBAD (unreliable)',
     'Gaia DR3 (peu fiable)': 'Gaia DR3 (unreliable)',
+    'Gaia DR4 (peu fiable)': 'Gaia DR4 (unreliable)',
+    'Gaia DR4 (parallaxe brute)': 'Gaia DR4 (raw parallax)',
 }
 
 EXPRESSIONS_EN = (
@@ -31,6 +33,11 @@ EXPRESSIONS_EN = (
     (r'naine de même sous-type', 'dwarf of the same subtype'),
     (r'table révisée', 'revised table'),
     (r'point zéro', 'zero point'),
+    (r'\(correspondance de Gaia DR3 ', '(match of Gaia DR3 '),
+    (r'astrométrie des étoiles très brillantes', 'astrometry of the very bright stars'),
+    (r'sans correction de biais', 'no bias correction'),
+    (r'biais de parallaxe', 'parallax bias'),
+    (r'\bbiais ', 'bias '),
     # notes et commentaires des fiches d'Orion (âges, distances) : traduits plutôt que coupés
     (r"Tête \(ISF\) ; la Queue s'étend jusqu'à ≈ 470 pc", "Head (ISF); the Tail extends to ≈ 470 pc"),
     (r"squelette 3D \(plage ", "3D skeleton (range "),

@@ -2,6 +2,25 @@
 
 Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
+## Non publié
+
+- **Gaia DR4** (publiée par l'ESA le 2 décembre 2026) dans les étoiles réelles d'Orion en 3D et des fiches au survol
+  (requêtes du 7 décembre 2026, réponses brutes gardées dans `outils/gaia_dr4/brut/`). Parallaxe corrigée du
+  biais publié avec DR4 (`parallax − tentative_parallax_bias`, Lindegren et al. 2026), pour les seules solutions
+  principales (RUWE < 1,4, astrométrie non marquée peu fiable) ; correspondance des sources DR3 → DR4 de l'archive.
+  23 des 60 étoiles du jeu d'Orion passent en Gaia DR4, dont 17 qui étaient en Hipparcos 2007 (Tabit : 8,03 pc au
+  lieu de 8,07 ; Meissa : 357 pc au lieu de 337) ; 117 fiches des animations aussi (Merak : 24,2 pc au lieu de 25,9) ;
+  rayons et luminosités FLAME de DR4.
+- **Trapèze** : 388 ± 5 pc (VLBA) reste la distance affichée ; la fiche montre en comparaison la moyenne Gaia DR4 de
+  θ¹ Ori A, C et D, 399,7 ± 2,7 pc (au lieu de la moyenne Gaia DR3, 402 ± 4 pc) ; θ¹ Ori B, dont la solution DR4 n'a
+  pas de biais publié, est écartée. Vérifié par SageMath.
+- Écarts DR3 → DR4 calculés par SageMath (`outils/gaia_dr4/comparaison_dr3_dr4.txt`) : 171 sources appariées, incertitude de parallaxe divisée par 2,8 en
+  médiane, 25 écarts de parallaxe supérieurs à 3σ, surtout des binaires (Wolf 424 A et B, 70 Oph A) et des étoiles
+  dont la source DR4 appariée n'est plus la même (ρ Ori, θ² Ori A).
+- Crédit : Gaia Collaboration 2016 (la mission) et Gaia Collaboration 2026, « Gaia Data Release 4: content and
+  properties » ; phrase de l'ESA et du DPAC dans `NOTICE`.
+- Aussi dans Coupole Web, mêmes données.
+
 ## 0.13.0 — 2 décembre 2026 — Pluies de météores, synthèse d’ouverture, météo des créneaux
 
 - **Pluies de météores** (Calculateurs de TD), pour le TP « Observation des météores » du cours 3.2

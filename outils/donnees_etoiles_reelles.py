@@ -3,7 +3,7 @@ de la couleur vraie des étoiles, à partir des deux jeux de données préparés
 
   * modèle « spectres physiques » (Saha–Boltzmann sur ATLAS9, raies NIST, bandes TiO/CH ; ses propres tests et sa
     vérification SageMath) : donnees/modele_spectres.json, donnees/etalonnage.json, tests/valeurs_reference.json ;
-  * « Orion en 3D » (SIMBAD, Gaia DR3, Hipparcos 2007, articles publiés ; vérification SageMath) :
+  * « Orion en 3D » (SIMBAD, Gaia DR4 et DR3, Hipparcos 2007, articles publiés ; vérification SageMath) :
     donnees/orion3d_scene.json, fiches_orion.json, fiches_animations.json, couleurs_reference.json,
     code/couleurs_etoiles.json, images/web/*.webp.
 
@@ -77,16 +77,18 @@ def compacter(f: dict) -> dict:
 
 
 def trapeze_gaia(f: dict) -> None:
-    """Décision du 14/10/2026 : Trapèze à 388 ± 5 pc (VLBA) par défaut ; Gaia DR3 (402 pc, 4 étoiles combinées,
-    vérifié par SageMath) et Menten et al. 2007 (414 pc) dans la fiche comme mesures concurrentes."""
+    """Décision du 14/10/2026 : Trapèze à 388 ± 5 pc (VLBA) par défaut ; la moyenne Gaia combinée et Menten et al. 2007
+    (414 pc) dans la fiche comme mesures concurrentes.  Depuis le 07/12/2026, moyenne Gaia DR4 (399,7 pc, à la place de
+    la moyenne DR3 402 ± 4 pc) : θ¹ Ori A, C et D, biais tentative_parallax_bias soustrait ; θ¹ Ori B écartée (solution
+    d'environnement sans biais publié) ; vérifié par SageMath (verif_orion.sage, [5b])."""
     if not f['id'].startswith('orion:tet01_ori_'):
         return
     d = f.get('distance') or {}
     alt = d.setdefault('alternatives', [])
-    if not any(abs((a.get('d') or 0) - 402.0) < 0.5 for a in alt):
-        alt.insert(0, {'d': 402.0, 'moins': 4.0, 'plus': 4.0,
-                       'ref': 'Gaia DR3, moyenne pondérée des 4 étoiles du Trapèze (θ¹ Ori A–D, point zéro de '
-                              'Lindegren et al. 2021 soustrait) : ϖ = 2,4877 ± 0,0247 mas (SageMath)'})
+    if not any(abs((a.get('d') or 0) - 399.7) < 0.05 for a in alt):
+        alt.insert(0, {'d': 399.7, 'moins': 2.7, 'plus': 2.7,
+                       'ref': 'Gaia DR4, moyenne pondérée de 3 étoiles du Trapèze (θ¹ Ori A, C, D ; biais de parallaxe '
+                              'de Lindegren et al. 2026 soustrait) : ϖ = 2,5016 ± 0,0169 mas (SageMath)'})
 
 
 def matrice_icrs_vers_gal() -> list[list[float]]:
@@ -148,8 +150,8 @@ def main(spectres: Path, orion: Path) -> None:
             reelles.setdefault(anim, {})[e['cle']] = [fid, teff, couleur, d.get('al'), d.get('al_moins'),
                                                       d.get('al_plus')]
     ecrire_gz(DONNEES / 'fiches.json.gz', {
-        'source': 'Fiches au survol : SIMBAD (CDS), Gaia DR3 (ESA/DPAC), Hipparcos 2007 (van Leeuwen), articles cités '
-                  'dans chaque champ « source » ; requêtes du 14/10/2026.',
+        'source': 'Fiches au survol : SIMBAD (CDS), Gaia DR4 et DR3 (ESA/DPAC), Hipparcos 2007 (van Leeuwen), articles '
+                  'cités dans chaque champ « source » ; requêtes du 14/10/2026 (Gaia DR4 : 07/12/2026).',
         'fiches': fiches, 'animations': par_anim})
     ecrire_gz(DONNEES / 'etoiles_reelles.json.gz', {
         'colonnes': ['fiche', 'teff_K', 'couleur', 'distance_al', 'al_moins', 'al_plus'], 'animations': reelles})

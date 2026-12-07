@@ -1,7 +1,7 @@
 {
   "format": 1,
-  "version": 6,
-  "date": "2026-12-02",
+  "version": 7,
+  "date": "2026-12-07",
   "_note": "Adresses des services utilisés par Coupole. Valeurs par défaut livrées avec l'application ; une version plus récente peut être publiée dans le dépôt (coupole/donnees/sources.json) et récupérée au démarrage ; l'utilisateur peut forcer chaque valeur dans les Préférences.",
   "valeurs": {
     "ohp.tap": "http://tap-ufe.obspm.fr/tap",
@@ -57,7 +57,8 @@
     "meteo.prevision": "https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,relative_humidity_2m,dew_point_2m,temperature_2m,wind_speed_10m,wind_gusts_10m&models=best_match&forecast_days=9&timezone=GMT&timeformat=unixtime",
     "meteo.ensemble": "https://ensemble-api.open-meteo.com/v1/ensemble?latitude={lat}&longitude={lon}&hourly=cloud_cover&models=ecmwf_ifs025&forecast_days=16&timezone=GMT&timeformat=unixtime",
     "meteo.archive": "https://archive-api.open-meteo.com/v1/archive?latitude={lat}&longitude={lon}&start_date={debut}&end_date={fin}&hourly=cloud_cover&models=era5&timezone=GMT&timeformat=unixtime",
-    "astrometrie.nova": "https://nova.astrometry.net"
+    "astrometrie.nova": "https://nova.astrometry.net",
+    "gaia.tap": "https://gea.esac.esa.int/tap-server/tap"
   },
   "alias_ohp": {}
 }

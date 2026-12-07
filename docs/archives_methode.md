@@ -147,6 +147,19 @@ Ce que Coupole en fait :
    du fond (blanc chez MAST), PNG de 400 px ; ESO : `previews/v1/files/<id>/thumbnail` (le lien « preview » de
    DataLink est un PDF) ; sinon vignette générée après téléchargement, sinon la raison.
 
+## 6. Gaia DR4 (7 décembre 2026) : étoiles réelles des animations
+
+Hors du module Archives, mais même règle (réponses brutes gardées, requête et date en tête) : les étoiles réelles
+d'Orion en 3D et des fiches au survol viennent depuis le 07/12/2026 de **Gaia DR4** (publiée par l'ESA le 02/12/2026),
+par le service TAP de l'archive ESA (`https://gea.esac.esa.int/tap-server/tap`) : `gaiadr4.gaia_source`,
+`gaiadr4.dr3_neighbourhood` (correspondance officielle DR3 → DR4), `gaiadr4.bright_source_astrometry`,
+`gaiadr4.ap_xp` (FLAME).  Parallaxe retenue : `parallax − tentative_parallax_bias` (Lindegren et al. 2026), seulement
+pour une solution AGIS principale (`astrometry_origin = all_source_astrometry`, pas `unreliable_astrometry`, RUWE
+publié < 1,4).  L'archive refusait les requêtes anonymes (HTTP 429) le lendemain de la publication : le script
+(`outils/gaia_dr4/requete_gaia_dr4.py`) attend et reprend, une requête à la fois.  Écarts DR3 → DR4 calculés par
+SageMath : `outils/gaia_dr4/comparaison_dr3_dr4.txt`.  Les produits Hubble « alignés sur Gaia » cités plus haut le
+sont par les pipelines des archives ; Coupole n'y change rien.
+
 ## English summary
 
 The **Archives** module follows the practices published by amateurs who reprocess Hubble and JWST public data
@@ -160,4 +173,7 @@ always credit the archive.  Since 0.2.2 (section 5): prepared images are cropped
 multi-visit "sky cell" can be 19,806 × 15,741 px for a corner of data), no mask by default, one logical product per
 filter (MVM, else SVM, else standard pipeline; variants hidden, detection images left out, choice from the MAST and
 DrizzlePac documentation), readable names filed by field, Solar System bodies searched by target name, a
-criteria-free target catalogue, reduced official previews and a filter guide with amateur equivalents.  Gemini (account required) and SMOKA (web form only) are reported, not downloaded.
+criteria-free target catalogue, reduced official previews and a filter guide with amateur equivalents.  Gemini (account required) and SMOKA (web form only) are reported, not downloaded.  Section 6: since 7 December 2026 the real stars of
+the animations (Orion in 3D, hover data sheets) use **Gaia DR4** from the ESA archive TAP service, with the parallax
+corrected as `parallax − tentative_parallax_bias` (Lindegren et al. 2026) for main AGIS solutions only; raw answers are
+kept with their query and date, and the DR3 → DR4 differences are computed by SageMath.

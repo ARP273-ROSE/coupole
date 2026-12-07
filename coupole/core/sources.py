@@ -40,7 +40,9 @@ DOMAINES_AUTORISES = ('obspm.fr', 'unistra.fr', 'u-strasbg.fr', 'nasa.gov', 'cal
                       # module Partages (0.8.0) : éléments orbitaux de l'ISS, astrométrie en ligne (libre)
                       'celestrak.org', 'ariss.org', 'astrometry.net',
                       # choix d'un lieu (0.12.0) : altitude du terrain (Open-Meteo, données Copernicus DEM)
-                      'open-meteo.com')
+                      'open-meteo.com',
+                      # Gaia DR4 (07/12/2026) : archive Gaia de l'ESA (centre ESAC), outil outils/gaia_dr4
+                      'esac.esa.int')
 CLES_TEXTE = {'ohp.collection', 'maj.depot', 'ohp.telechargement.de', 'ohp.telechargement.vers',
               'archives.irsa.collections', 'archives.koa.tables'}
 

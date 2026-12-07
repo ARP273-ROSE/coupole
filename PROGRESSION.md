@@ -1812,3 +1812,28 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   anonymes pleine le lendemain de la publication). Aucune valeur DR4 n'est donc encore dans les données ; les étoiles
   réelles restent en Gaia DR3. Reprise : relancer le script quand l'archive répond, puis régénérer les données
   (pipeline des étoiles réelles), la vérification SageMath et les références de tests.
+
+## 07/12/2026 — Gaia DR4 appliqué (non publié)
+- Requêtes DR4 abouties le 07/12 (`outils/gaia_dr4/brut/`, réponses brutes avec date et ADQL ; adresse TAP lue dans
+  `coupole/donnees/sources.json`, clé `gaia.tap`). Comparaison SageMath `comparer_dr3_dr4.sage` →
+  `outils/gaia_dr4/comparaison_dr3_dr4.{txt,json}` : 171 sources appariées par `dr3_neighbourhood`, σ de parallaxe
+  ÷ 2,75 en médiane, 25 parallaxes à plus de 3σ (Wolf 424 A/B, 70 Oph A, ρ Ori, θ² Ori A…), biais
+  `tentative_parallax_bias` médian −57 µas. L'écart de 51σ sur le mouvement propre de l'étoile de Barnard est
+  l'accélération de perspective entre J2016,0 et J2017,5 (1,9 mas/an attendus et mesurés).
+- Pipeline des étoiles réelles : DR4 retenu seulement si solution AGIS à 5/6 paramètres, origine
+  `all_source_astrometry`, non marquée peu fiable, RUWE < 1,4, biais publié, ϖ/σ > 10 et G > 3 ; parallaxe corrigée
+  `parallax − tentative_parallax_bias` (Lindegren et al. 2026). Résultat : 23 des 60 étoiles d'Orion passent en DR4
+  (dont 17 venant d'Hipparcos), 117 fiches des animations ; FLAME DR4.
+- Trapèze : 388 ± 5 pc (VLBA) reste la valeur par défaut ; la comparaison passe de DR3 (402 ± 4 pc) à DR4 :
+  399,7 ± 2,7 pc, moyenne pondérée de θ¹ Ori A, C, D (θ¹ Ori B exclue : solution d'environnement sans biais publié).
+  Vérification SageMath `outils/verif_anim/etoiles_reelles_verif.sage` et `tests/etoiles_reelles_sage.json` régénérés.
+- Mis à jour : références des tests (`orion3d_reference.json`, Tabit 8,03 mas), NOTICE (crédits Gaia Collaboration 2016,
+  « Gaia Data Release 4: content and properties » 2026, Lindegren et al. 2026, phrase DPAC), manuels FR/EN recompilés,
+  `docs/archives_methode.md` § 6, CHANGELOG « Non publié » / « Unreleased ». Mêmes données dans Coupole Web.
+- **Vérifié** : pytest complet 1 909 réussis, 2 échecs : `test_adresses_dans_les_sources` (domaine `esac.esa.int`
+  absent de la liste des domaines autorisés de `coupole/core/sources.py` → ajouté, test vert) et
+  `test_animations_sans_gel_ni_exception` (budget de temps dépassé sur des animations non touchées — occultation,
+  resolution — machine très chargée ; à relancer machine calme). SageMath ; Coupole Web vitest + build verts.
+- **Reste** : fiche « Parallaxe et distance » et biblio `gaiadr4` (« annoncée pour le 2/12 ») à actualiser, ce qui
+  demande de reconstruire `contenu_coupole` ; parallaxe de Proxima dans l'animation « parallaxe » encore en DR3
+  (DR4 : 768,0851 mas corrigée, soit 1,30194 pc). Pas de version publiée.

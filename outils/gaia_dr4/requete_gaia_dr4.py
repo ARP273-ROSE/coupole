@@ -36,7 +36,9 @@ import urllib.request
 
 ICI = pathlib.Path(__file__).resolve().parent
 BRUT = ICI / 'brut'
-GAIA = 'https://gea.esac.esa.int/tap-server/tap/sync'
+# service TAP de l'archive ESA : valeur « gaia.tap » des sources de Coupole (coupole/donnees/sources.json)
+GAIA = (json.loads((ICI.parents[1] / 'coupole' / 'donnees' / 'sources.json').read_text(encoding='utf-8'))['valeurs']
+        .get('gaia.tap') or 'https://gea.esac.esa.int/tap-server/tap').rstrip('/') + '/sync'
 ATTENTE_S = int(os.environ.get("GAIA_ATTENTE_S", "120"))
 ESSAIS = int(os.environ.get("GAIA_ESSAIS", "60"))
 TABLES = ('gaiadr4.gaia_source', 'gaiadr4.dr3_neighbourhood', 'gaiadr4.bright_source_astrometry', 'gaiadr4.ap_xp')

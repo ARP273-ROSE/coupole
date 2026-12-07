@@ -1,6 +1,6 @@
 # Vérification SageMath (précision 120 bits, indépendante du code Python et TypeScript) des valeurs calculées pour la
 # 0.5.0 : conversion parsec → année-lumière (définitions UAI 2012 et 2015), distances et barres des étoiles des
-# animations (al ↔ pc), parallaxe moyenne du Trapèze (Gaia DR3, 4 étoiles) et matrice ICRS → galactique (définition
+# animations (al ↔ pc), parallaxe moyenne du Trapèze (Gaia DR4, 3 étoiles ; Gaia DR3 avant le 07/12/2026) et matrice ICRS → galactique (définition
 # du repère galactique de Hipparcos : pôle nord galactique et longitude du pôle céleste).
 # Usage : sage outils/verif_anim/etoiles_reelles_verif.sage   (écrit tests/etoiles_reelles_sage.json)
 import gzip, json, os
@@ -32,8 +32,10 @@ res['distances_verifiees'] = int(n)
 res['ecart_relatif_max_al'] = float(ecart)
 res['ecart_relatif_max_barres'] = float(ecart_barres)
 
-# [3] Trapèze : ϖ = 2,4877 ± 0,0247 mas (moyenne pondérée Gaia DR3 de θ¹ Ori A–D, point zéro soustrait)
-w, s = R('2.4877'), R('0.0247')
+# [3] Trapèze : ϖ = 2,5016 ± 0,0169 mas (moyenne pondérée Gaia DR4 de θ¹ Ori A, C, D, biais tentative_parallax_bias
+#     soustrait ; θ¹ Ori B, sans biais publié, écartée — calcul du jeu « Orion 3D », verif_orion.sage [5b]) ;
+#     avant le 07/12/2026 : Gaia DR3, θ¹ Ori A–D, 2,4877 ± 0,0247 mas → 402 ± 4 pc
+w, s = R('2.5016'), R('0.0169')
 res['trapeze_pc'] = float(1000 / w)
 res['trapeze_moins_pc'] = float(1000 / w - 1000 / (w + s))
 res['trapeze_plus_pc'] = float(1000 / (w - s) - 1000 / w)

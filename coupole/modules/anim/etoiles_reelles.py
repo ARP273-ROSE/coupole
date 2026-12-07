@@ -1,7 +1,7 @@
 """Étoiles réelles dessinées par les animations (Grande Ourse 3D, horloge de la Grande Ourse, lever héliaque,
 comparaison des repères, diagramme HR) : identifiant de leur fiche au survol, T_eff et couleur vraie (corps noir →
-CIE 1931 → sRGB, couleur_etoile.py), distance (al) mise à jour.  Données : SIMBAD, Gaia DR3, Hipparcos 2007 (requêtes
-du 14/10/2026) ; même fichier que Coupole Web (src/anim/etoiles_reelles.ts)."""
+CIE 1931 → sRGB, couleur_etoile.py), distance (al) mise à jour.  Données : SIMBAD, Gaia DR4 et DR3, Hipparcos 2007
+(requêtes du 14/10/2026 ; Gaia DR4 : 07/12/2026) ; même fichier que Coupole Web (src/anim/etoiles_reelles.ts)."""
 from __future__ import annotations
 
 import gzip

@@ -166,7 +166,7 @@ def test_donnees_orion_coherentes():
             assert abs(O.dot(M[i], M[j]) - (1 if i == j else 0)) < 1e-9
     d = {e['id']: e['d'] for e in O.DONNEES['etoiles']}
     assert d['bet_ori'] == pytest.approx(264.55, abs=0.01) and d['tet01_ori_c'] == 388
-    assert d['alf_ori'] == pytest.approx(168.1) and d['gam_ori'] == pytest.approx(77.4) and d['pi_03_ori'] == pytest.approx(8.07)
+    assert d['alf_ori'] == pytest.approx(168.1) and d['gam_ori'] == pytest.approx(77.4) and d['pi_03_ori'] == pytest.approx(8.03)   # Tabit : Gaia DR4 (Hipparcos 2007 avant : 8,07)
     # vue du ciel : œil au Soleil, gnomonique (nord en haut, est à gauche)
     cam = O.camera('orion', 'orion', 1, 0, 0, 0, 800, 600)
     assert O.norme(cam['oeil']) < 1e-9
@@ -483,6 +483,7 @@ def test_valeurs_verifiees_par_sagemath():
     s = json.loads((ICI / 'etoiles_reelles_sage.json').read_text(encoding='utf-8'))
     assert s['pc_en_al'] == pytest.approx(3.2615637772, abs=1e-10)        # constante des valeurs d'Orion en 3D
     assert s['distances_verifiees'] > 290 and s['ecart_relatif_max_al'] < 1e-3 and s['ecart_relatif_max_barres'] < 0.06
-    assert round(s['trapeze_pc']) == 402 and round(s['trapeze_moins_pc']) == 4 and round(s['trapeze_plus_pc']) == 4
+    # Trapèze : moyenne Gaia DR4 (3 étoiles) 399,7 ± 2,7 pc (Gaia DR3 avant le 07/12/2026 : 402 ± 4 pc)
+    assert round(s['trapeze_pc'], 1) == 399.7 and round(s['trapeze_moins_pc']) == 3 and round(s['trapeze_plus_pc']) == 3
     assert s['matrice_galactique_ecart_max'] < 1e-6 and s['matrice_galactique_orthonormee'] < 1e-9
-    assert s['norme_xyz_moins_d_max'] < 0.02 and s['tabit_al'] == pytest.approx(26.32, abs=0.01)
+    assert s['norme_xyz_moins_d_max'] < 0.02 and s['tabit_al'] == pytest.approx(26.19, abs=0.01)   # Gaia DR4 (Hipparcos 2007 avant : 26,32)

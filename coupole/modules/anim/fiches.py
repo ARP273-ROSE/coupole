@@ -1,5 +1,5 @@
 """Fiches au survol (étoiles et nébuleuses) : chargées à la première demande.  Chaque valeur porte sa source (SIMBAD,
-Gaia DR3, Hipparcos 2007, article) ; même fichier que Coupole Web (src/anim/fiches.ts)."""
+Gaia DR4 et DR3, Hipparcos 2007, article) ; même fichier que Coupole Web (src/anim/fiches.ts)."""
 from __future__ import annotations
 
 import gzip

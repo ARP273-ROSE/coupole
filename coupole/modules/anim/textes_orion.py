@@ -76,8 +76,10 @@ ANIM_ORION = {
                                        'Each star takes the colour of a black body at its temperature (CIE 1931 → '
                                        'sRGB); its outline keeps the colour of its group. Unticked: group colour.'),
     'anim_bigdipper_source': ('Distances', 'Distances'),
-    'anim_bigdipper_source_v': ('parallaxes adoptées par SIMBAD (Hipparcos 2007, Gaia), consultées le 14/10/2026',
-                                'parallaxes adopted by SIMBAD (Hipparcos 2007, Gaia), retrieved on 14/10/2026'),
+    'anim_bigdipper_source_v': ('parallaxes adoptées par SIMBAD (Hipparcos 2007, Gaia), consultées le 14/10/2026 ; '
+                                'Gaia DR4 (07/12/2026) à la place de Gaia DR3',
+                                'parallaxes adopted by SIMBAD (Hipparcos 2007, Gaia), retrieved on 14/10/2026; '
+                                'Gaia DR4 (07/12/2026) in place of Gaia DR3'),
 
     # ------------------------------------------------------------ Orion en 3D
     'anim_orion3d_b_face': ('De face (vue de la Terre)', 'Face-on (seen from the Earth)'),
@@ -164,9 +166,9 @@ ANIM_ORION = {
                             'double-clic : revenir ; molette ou pincer : zoomer.',
                             'Drag: turn the scene (face-on: the figure in the sky; from the side: the depths); '
                             'double-click: back; wheel or pinch: zoom.'),
-    'anim_orion3d_adapte': ('Propre à Coupole (pas dans ClassAction) : SIMBAD, Gaia DR3, Hipparcos 2007 et articles '
-                            'cités dans les fiches',
-                            'Coupole’s own (not in ClassAction): SIMBAD, Gaia DR3, Hipparcos 2007 and papers cited '
+    'anim_orion3d_adapte': ('Propre à Coupole (pas dans ClassAction) : SIMBAD, Gaia DR4 et DR3, Hipparcos 2007 et '
+                            'articles cités dans les fiches',
+                            'Coupole’s own (not in ClassAction): SIMBAD, Gaia DR4 and DR3, Hipparcos 2007 and papers cited '
                             'in the data sheets'),
     'anim_orion3d_lien': ('Sources et crédits : NOTICE de Coupole', 'Sources and credits: Coupole NOTICE'),
 }
