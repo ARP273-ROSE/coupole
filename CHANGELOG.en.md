@@ -20,6 +20,13 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 - Credit: Gaia Collaboration 2016 (the mission) and Gaia Collaboration 2026, “Gaia Data Release 4: content and
   properties”; ESA/DPAC acknowledgement in `NOTICE`.
 - Also in Coupole Web, same data.
+- **Parallax of Proxima Centauri** (“parallax” animation): Gaia DR4 corrected for the published bias, 768.0851 mas
+  (raw 768.0238 ± 0.0102 mas, bias −61.3 µas), i.e. 1.301939 pc, instead of Gaia DR3 (768.0665 mas); dedicated query
+  kept (`outils/gaia_dr4/brut/proxima_parallaxe.csv`), SageMath computation `outils/gaia_dr4/proxima_parallaxe.sage`.
+  The displayed values (three digits: 0.768″, 1.30 pc, 4.25 ly) do not change.
+- **“Parallax and distance” sheet**: Gaia DR4 released on 2 December 2026 (66 months, about 2.8 billion sources, epoch
+  data) instead of “announced”; reference “Gaia Data Release 4. Content and Properties” (Gaia Collaboration, Brown et
+  al., arXiv:2612.06191, accepted in A&A).
 
 ## 0.13.0 — 2 December 2026 — Meteor showers, aperture synthesis, sky forecast for time slots
 

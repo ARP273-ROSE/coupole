@@ -20,6 +20,13 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 - Crédit : Gaia Collaboration 2016 (la mission) et Gaia Collaboration 2026, « Gaia Data Release 4: content and
   properties » ; phrase de l'ESA et du DPAC dans `NOTICE`.
 - Aussi dans Coupole Web, mêmes données.
+- **Parallaxe de Proxima du Centaure** (animation « parallaxe ») : Gaia DR4 corrigée du biais publié, 768,0851 mas
+  (brute 768,0238 ± 0,0102 mas, biais −61,3 µas), soit 1,301939 pc, au lieu de Gaia DR3 (768,0665 mas) ; requête dédiée
+  gardée (`outils/gaia_dr4/brut/proxima_parallaxe.csv`), calcul SageMath `outils/gaia_dr4/proxima_parallaxe.sage`.
+  Les valeurs affichées (trois chiffres : 0,768″, 1,30 pc, 4,25 al) ne changent pas.
+- **Fiche « Parallaxe et distance »** : Gaia DR4 publiée le 2 décembre 2026 (66 mois, environ 2,8 milliards de
+  sources, données d'époque) au lieu de « annoncée » ; référence « Gaia Data Release 4. Content and Properties »
+  (Gaia Collaboration, Brown et al., arXiv:2612.06191, acceptée dans A&A).
 
 ## 0.13.0 — 2 décembre 2026 — Pluies de météores, synthèse d’ouverture, météo des créneaux
 

@@ -13,8 +13,10 @@ from ....gui.outils import aide
 from .. import astro, dessin
 from ..base import Animation, nombre
 
-# Parallaxes de référence (mas) : Proxima du Centaure (Gaia DR3), Sirius et Véga (nouvelle réduction d'Hipparcos)
-EXEMPLES = (('proxima', 768.0665), ('sirius', 379.21), ('vega', 130.23))
+# Parallaxes de référence (mas) : Proxima du Centaure (Gaia DR4, parallax − tentative_parallax_bias ; requête
+# outils/gaia_dr4/brut/proxima_parallaxe.csv, calcul outils/gaia_dr4/proxima_parallaxe.sage), Sirius et Véga (nouvelle
+# réduction d'Hipparcos)
+EXEMPLES = (('proxima', 768.0851), ('sirius', 379.21), ('vega', 130.23))
 
 
 def chiffres(x: float, n: int = 3) -> str:

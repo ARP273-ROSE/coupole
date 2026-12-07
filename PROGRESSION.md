@@ -1484,6 +1484,25 @@ graphiques » du PROGRESSION.md de Coupole Web, sous-section « Gravité et orbi
 - [x] Réglages montrés selon la vue ; épaisseur optique le long de la visée (τ × X) ; courbe de réfraction 0–90° ;
   rayon dessiné avec une compression horizontale fixe (× 4). Captures de l'atmosphère et manuels refaits.
 
+## 07/12/2026 (suite) — fiche « Parallaxe et distance » et Proxima en Gaia DR4 (non publié)
+- [x] Contenu externe (`_sources_externes/contenu_coupole/ressources`, privé) : fiche `stellarprops2_parallax` (FR/EN,
+  `source/fiches/11_stellarprops2.yaml`) : DR4 publiée le 2/12/2026, 66 mois, ≈ 2,8 milliards de sources, données d'époque ;
+  biblio `gaiadr4` (`source/sources.yaml`) = Gaia Collaboration, Brown et al., « Gaia Data Release 4. Content and
+  Properties », arXiv:2612.06191 (accepté dans A&A ; titre, auteurs, résumé vérifiés sur l'API arXiv le 7/12).
+  `construire.py --apercu` puis `outils/importer_contenu.py …/contenu_coupole` : seuls `fiches.json.gz` et
+  `sources.json.gz` changent (web : `public/contenu/fiches/stellarprops2_parallax.json`, `public/contenu/sources.json`).
+  Aucune autre mention « DR4 annoncée / à venir » dans le contenu ni les deux applis (grep FR/EN). NOTICE (bureau et
+  web) : même référence précisée.
+- [x] Animation « parallaxe » (parallaxdiag) : Proxima 768,0665 mas (DR3) → **768,0851 mas** (DR4, brute 768,0238 ±
+  0,0102, biais −61,3 µas). Requête dédiée ajoutée à `outils/gaia_dr4/requete_gaia_dr4.py` (étape 7, réponse brute
+  `brut/proxima_parallaxe.csv`, 11:31 TU, DR3 et DR4 sur la même ligne). SageMath `outils/gaia_dr4/proxima_parallaxe.sage`
+  → `.txt/.json` : 1,301939004 ± 0,0000173 pc = 4,246357 al ; DR4 − DR3 = +18,6 µas (0,37 σ), 6,5 ua plus près.
+  Affichage à trois chiffres inchangé (0,768″, 1,30 pc, 4,25 al). Bulle d'aide FR/EN, `parallaxe.ts` (web) à
+  l'identique, textes web réexportés (`exporter_coupole.py`). Test `test_distances_stellaires` : 1,301939 à 10⁻⁶ et
+  valeur du bouton. (Les références `calculs.json`/`canon_cas.json` ne contiennent pas Proxima : rien à régénérer.)
+- **Vérifié** : pytest complet 1 918 réussis, 24 sautés, 0 échec (passe finale comprise) ; Coupole Web : vitest 1 407,
+  build, Playwright `modules.spec.ts` (chromium-bureau, 6/6).
+
 ## 06/11/2026 — Calculateur de parallaxe : zoom du schéma pour la Lune (non publié, non commité)
 - Défaut : pour la Lune, ×1 ne cadrait que la base (l'objet « lointain » restait hors cadre), donc ×1 et ×60 donnaient le même cadre et le curseur de zoom ne faisait rien.
 - Correctif : `cadrage()` commun (bureau `coupole/modules/td/gui.py`, web `src/app/page_td.ts`). ×1 = tout l'exercice, Lune comprise ; ×60 = la base ; étendue en progression géométrique et centre qui suit la même fraction. Les visées vont jusqu'à l'objet, étiquettes locales masquées quand la base fait moins de 40 px, « objet à … km → » si l'objet sort du cadre.
@@ -1834,6 +1853,5 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   absent de la liste des domaines autorisés de `coupole/core/sources.py` → ajouté, test vert) et
   `test_animations_sans_gel_ni_exception` (budget de temps dépassé sur des animations non touchées — occultation,
   resolution — machine très chargée ; à relancer machine calme). SageMath ; Coupole Web vitest + build verts.
-- **Reste** : fiche « Parallaxe et distance » et biblio `gaiadr4` (« annoncée pour le 2/12 ») à actualiser, ce qui
-  demande de reconstruire `contenu_coupole` ; parallaxe de Proxima dans l'animation « parallaxe » encore en DR3
-  (DR4 : 768,0851 mas corrigée, soit 1,30194 pc). Pas de version publiée.
+- **Reste** : ~~fiche « Parallaxe et distance », biblio `gaiadr4`, Proxima de l'animation « parallaxe »~~ faits (section
+  suivante). Pas de version publiée.

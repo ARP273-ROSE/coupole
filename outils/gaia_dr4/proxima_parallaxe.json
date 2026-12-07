@@ -1,0 +1,27 @@
+{
+ "source": "Gaia DR4 5853498713190525696, brut/proxima_parallaxe.csv",
+ "dr4_brute_mas": 768.0238494578335,
+ "dr4_sigma_mas": 0.010181011,
+ "biais_mas": -0.06128897383006901,
+ "dr4_corrigee_mas": 768.0851384316636,
+ "dr4_corrigee_mas_arrondi": 768.0851,
+ "d_pc": 1.3019390038477745,
+ "sigma_d_pc": 1.7257273518621185e-05,
+ "d_al": 4.246357095031353,
+ "dr3_mas": 768.0665391873573,
+ "dr3_sigma_mas": 0.049872905,
+ "d_pc_dr3": 1.3019705311704333,
+ "ecart_dr4_dr3_mas": 0.01859924430626901,
+ "ecart_dr4_dr3_sigma": 0.3653969982066191,
+ "ecart_d_ua": 6.502977099717169,
+ "affiche_3_chiffres": {
+  "arcsec": 0.768,
+  "pc": 1.3,
+  "al": 4.25
+ },
+ "affiche_3_chiffres_dr3": {
+  "arcsec": 0.768,
+  "pc": 1.3,
+  "al": 4.25
+ }
+}

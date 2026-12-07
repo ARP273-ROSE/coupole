@@ -136,7 +136,11 @@ def test_distances_stellaires():
     for d, mu in REF['module']:
         assert astro.module_de_distance(d) == pytest.approx(mu, abs=1e-12)
         assert astro.distance_du_module(mu) == pytest.approx(d, rel=1e-12)
-    assert astro.parsecs_de_parallaxe(0.7680665) == pytest.approx(1.30197, rel=1e-5)   # Proxima
+    # Proxima : Gaia DR4 corrigée du biais (768,0851 mas ; DR3 : 768,0665 mas → 1,30197 pc), distance SageMath
+    # outils/gaia_dr4/proxima_parallaxe.sage
+    assert astro.parsecs_de_parallaxe(0.7680851) == pytest.approx(1.301939, rel=1e-6)
+    from coupole.modules.anim.animations.parallaxe import EXEMPLES
+    assert dict(EXEMPLES)['proxima'] == 768.0851
 
 
 def test_eclipse_de_lune_aristarque():

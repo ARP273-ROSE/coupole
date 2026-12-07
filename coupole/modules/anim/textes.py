@@ -854,8 +854,10 @@ _ANIM = {
     'anim_parallaxdiag_ua': ('Distance (ua)', 'Distance (AU)'),
     'anim_parallaxdiag_formule': ('Relation', 'Relation'),
     'anim_parallaxdiag_proxima': ('Proxima du Centaure', 'Proxima Centauri'),
-    'anim_parallaxdiag_proxima_aide': ('Parallaxe de Proxima du Centaure : 768,07 mas (Gaia DR3).',
-                                       'Parallax of Proxima Centauri: 768.07 mas (Gaia DR3).'),
+    'anim_parallaxdiag_proxima_aide': ('Parallaxe de Proxima du Centaure : 768,09 mas '
+                                       '(Gaia DR4, corrigée du biais publié).',
+                                       'Parallax of Proxima Centauri: 768.09 mas (Gaia DR4, corrected for the '
+                                       'published bias).'),
     'anim_parallaxdiag_sirius': ('Sirius', 'Sirius'),
     'anim_parallaxdiag_sirius_aide': ('Parallaxe de Sirius : 379,21 mas (nouvelle réduction d’Hipparcos).',
                                       'Parallax of Sirius: 379.21 mas (new Hipparcos reduction).'),

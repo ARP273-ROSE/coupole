@@ -1,0 +1,13 @@
+# service: https://gea.esac.esa.int/tap-server/tap/sync
+# date (UTC): 2026-12-07T11:31:12Z
+# requete ADQL:
+#   SELECT g.source_id, g.designation, g.ref_epoch, g.parallax, g.parallax_error, g.tentative_parallax_bias,
+#   g.parallax - g.tentative_parallax_bias AS parallaxe_corrigee, g.ruwe, g.astrometric_params, g.astrometry_origin,
+#   g.unreliable_astrometry, g.visibility_periods_used, g.phot_g_mean_mag, n.dr3_source_id, n.angular_distance,
+#   n.probable_match, d.parallax AS dr3_parallax, d.parallax_error AS dr3_parallax_error
+#   FROM gaiadr4.gaia_source AS g
+#   JOIN gaiadr4.dr3_neighbourhood AS n ON n.source_id = g.source_id
+#   JOIN gaiadr3.gaia_source AS d ON d.source_id = n.dr3_source_id
+#   WHERE n.dr3_source_id = 5853498713190525696 AND n.probable_match = 'true'
+source_id,designation,ref_epoch,parallax,parallax_error,tentative_parallax_bias,parallaxe_corrigee,ruwe,astrometric_params,astrometry_origin,unreliable_astrometry,visibility_periods_used,phot_g_mean_mag,dr3_source_id,angular_distance,probable_match,dr3_parallax,dr3_parallax_error
+5853498713190525696,Gaia DR4 5853498713190525696,2017.5,768.0238494578335,0.010181011,-0.06128897383006901,768.0851384316636,1.0071503,95,all_source_astrometry,false,50,9.022176,5853498713190525696,0.32242367,true,768.0665391873573,0.049872905

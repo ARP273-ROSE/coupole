@@ -11,7 +11,9 @@ Entrées : outils/gaia_dr4/entrees.json (positions SIMBAD des cônes Gaia DR3 d'
                                 gaiadr4.gaia_source, pour tous les identifiants DR3 utilisés ;
   4. sources_brillantes.csv   : gaiadr4.bright_source_astrometry (astrométrie spéciale des étoiles les plus brillantes) ;
   5. flame_N.csv              : gaiadr4.ap_xp (FLAME, GSP-Phot) des sources DR4 retenues ;
-  6. dr3_memes_sources_N.csv  : les mêmes sources dans gaiadr3.gaia_source (référence de comparaison).
+  6. dr3_memes_sources_N.csv  : les mêmes sources dans gaiadr3.gaia_source (référence de comparaison) ;
+  7. proxima_parallaxe.csv    : Proxima du Centaure (Gaia DR3 5853498713190525696), parallaxe DR4 et DR3 côte à côte,
+                                requête dédiée qui revérifie la valeur de l'animation « parallaxe » (parallaxdiag).
 
 La parallaxe corrigée recommandée pour DR4 est parallax − tentative_parallax_bias (Lindegren et al. 2026 ;
 https://www.cosmos.esa.int/web/gaia/dr4-parallax-bias-correction) : la colonne est demandée ici, la soustraction est
@@ -153,6 +155,15 @@ FROM gaiadr4.ap_xp WHERE source_id IN ({', '.join(lot)})""", f'flame_{k}.csv')
         tap(f"""SELECT source_id, ra, dec, ref_epoch, parallax, parallax_error, pmra, pmra_error, pmdec, pmdec_error, ruwe,
 astrometric_params_solved, phot_g_mean_mag, bp_rp, teff_gspphot
 FROM gaiadr3.gaia_source WHERE source_id IN ({', '.join(lot)})""", f'dr3_memes_sources_{k}.csv')
+    # 7. Proxima du Centaure : requête dédiée (animation « parallaxe »), DR4 et DR3 sur la même ligne
+    tap("""SELECT g.source_id, g.designation, g.ref_epoch, g.parallax, g.parallax_error, g.tentative_parallax_bias,
+g.parallax - g.tentative_parallax_bias AS parallaxe_corrigee, g.ruwe, g.astrometric_params, g.astrometry_origin,
+g.unreliable_astrometry, g.visibility_periods_used, g.phot_g_mean_mag, n.dr3_source_id, n.angular_distance,
+n.probable_match, d.parallax AS dr3_parallax, d.parallax_error AS dr3_parallax_error
+FROM gaiadr4.gaia_source AS g
+JOIN gaiadr4.dr3_neighbourhood AS n ON n.source_id = g.source_id
+JOIN gaiadr3.gaia_source AS d ON d.source_id = n.dr3_source_id
+WHERE n.dr3_source_id = 5853498713190525696 AND n.probable_match = 'true'""", 'proxima_parallaxe.csv')
 
 
 if __name__ == '__main__':

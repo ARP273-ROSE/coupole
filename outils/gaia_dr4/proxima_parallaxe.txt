@@ -1,0 +1,8 @@
+Proxima du Centaure, Gaia DR4 (SageMath, 120 bits)
+  DR4 brute      : 768.023849458 ± 0.0101810 mas
+  biais publié   : -61.2890 µas (tentative_parallax_bias)
+  DR4 corrigée   : 768.085138432 mas
+  distance       : 1.301939004 ± 0.0000173 pc = 4.246357095 al
+  DR3            : 768.066539187 ± 0.0498729 mas → 1.301970531 pc
+  DR4 − DR3      : 18.5992 µas (0.365 σ combiné), distance plus courte de 6.50 ua
+  affichage (3 chiffres) DR4 : {'arcsec': 0.768, 'pc': 1.3, 'al': 4.25}  /  DR3 : {'arcsec': 0.768, 'pc': 1.3, 'al': 4.25}
