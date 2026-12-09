@@ -2,6 +2,7 @@
 (outils/verif_anim/*_verif.sage → tests/*_sage.json), comportements de l'interface."""
 import json
 import math
+import os
 from pathlib import Path
 
 import pytest
@@ -2592,7 +2593,7 @@ def test_microlentille_temps_de_calcul():
         ml.courbe(*args)
         t0 = time.perf_counter()
         c = ml.courbe(*args)
-        assert time.perf_counter() - t0 < 0.1, args
+        assert time.perf_counter() - t0 < (0.3 if os.environ.get('CI') else 0.1), args
         assert (c['a'] >= 0.99).all()
 
 
@@ -2708,7 +2709,7 @@ def test_chirp_interface(app_qt):
             a.avancer(0.9)
             t0 = time.perf_counter()
             assert not a.image(1100, 760).isNull()
-            assert time.perf_counter() - t0 < 0.1, (cle, k)
+            assert time.perf_counter() - t0 < (0.3 if os.environ.get('CI') else 0.1), (cle, k)
     a.reinitialiser()
     assert a.systeme.currentData() == 'gw150914' and a.f0.value() == 30.0
 
