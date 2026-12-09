@@ -870,6 +870,8 @@ _ANIM = {
     'anim_stellarmag_verrou': ('Verrouiller', 'Lock'),
     'anim_stellarmag_verrou_aide': ('Grandeur gardée fixe : les deux autres varient ensemble.',
                                     'Quantity kept fixed: the two others vary together.'),
+    'anim_c_omega_e0': ('{t} (sans effet si e = 0)', '{t} (no effect if e = 0)'),
+    'anim_stellarmag_verrouillee': ('{g} (verrouillée)', '{g} (locked)'),
     'anim_stellarmag_verrou_M': ('M (magnitude absolue)', 'M (absolute magnitude)'),
     'anim_stellarmag_verrou_m': ('m (magnitude apparente)', 'm (apparent magnitude)'),
     'anim_stellarmag_verrou_d': ('d (distance)', 'd (distance)'),
@@ -939,6 +941,10 @@ _ANIM_BIS = {
     'anim_sunpaths_duree_solstice_juin': ('Jour au solstice de juin', 'Day at the June solstice'),
     'anim_sunpaths_duree_equinoxes': ('Jour aux équinoxes', 'Day at the equinoxes'),
     'anim_sunpaths_duree_solstice_dec': ('Jour au solstice de décembre', 'Day at the December solstice'),
+    'anim_sunmotionsoverview_indice': ('Cochez les étapes 1 à 4 pour construire la sphère locale ; l’heure fait '
+                                       'tourner le Soleil dès l’étape 3.',
+                                       'Tick steps 1 to 4 to build the local sphere; the time moves the Sun from step 3 '
+                                       'on.'),
     'anim_sunmotionsoverview_etape1': ('1. Pôles', '1. Poles'),
     'anim_sunmotionsoverview_etape1_aide': ('Étape 1 : l’axe du monde et les pôles célestes.',
                                             'Step 1: the celestial axis and poles.'),

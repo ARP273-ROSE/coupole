@@ -110,6 +110,13 @@ class VueEnsembleSoleil(Animation):
         self.lat = self.curseur('latitude', -90.0, 90.0, 41.0, dec=1, unite='°', cle_texte='anim_c_latitude')
         self.heure = self.curseur('heure', 0.0, 24.0, 12.0, dec=2, unite='h', cle_texte='anim_c_heure')
         self.etapes = [self.coche('etape%d' % i, False) for i in range(1, 5)]
+        for c in self.etapes[2:]:
+            c.toggled.connect(self._reglages_utiles)
+        self._reglages_utiles()
+
+    def _reglages_utiles(self, *_):
+        """L'heure ne déplace que le Soleil des étapes 3 et 4 : masquée tant qu'aucune n'est cochée."""
+        self.heure.setVisible(self.etapes[2].isChecked() or self.etapes[3].isChecked())
 
     def avancer(self, dt):
         self.heure.setValue((self.heure.value() + dt * self.HEURES_PAR_S) % 24.0)
@@ -145,3 +152,5 @@ class VueEnsembleSoleil(Animation):
         if e[0]:
             pe.etiquette(conv((0, 0, 1.3)), tr('anim_radecdemo_l_pnc'), 'equateur')
             pe.etiquette(conv((0, 0, -1.3)), tr('anim_radecdemo_l_psc'), 'equateur')
+        if not any(e):                                 # sphère vide au départ : dire quoi faire
+            dessin.indice(p, rect.center().x(), rect.y() + 22, rect.width(), tr('anim_sunmotionsoverview_indice'))

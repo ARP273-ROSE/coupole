@@ -294,6 +294,21 @@ def texte(p, x: float, y: float, s: str, cle: str = 'texte', centre: bool = True
         p.setFont(police_avant)
 
 
+def indice(p, x: float, y: float, largeur: float, s: str, cle: str = 'doux', vers_haut: bool = False):
+    """Indication (« placez H > 0… ») centrée en (x, y) : coupée en deux lignes au premier « ; » si elle dépasse
+    `largeur` ; la seconde ligne sous la première (au-dessus si `vers_haut`)."""
+    s = typo(s)
+    lignes = [s]
+    i = s.find(';')
+    if _largeur_texte(p, s) + 10 > largeur and i > 0:
+        lignes = [s[:i + 1].strip(), s[i + 1:].strip()]
+    pas = p.fontMetrics().height() + 3
+    if vers_haut:
+        y -= pas * (len(lignes) - 1)
+    for k, t in enumerate(lignes):
+        texte(p, x, y + k * pas, t, cle, fond=True)
+
+
 def etiquette(p, x: float, y: float, s: str, cle: str = 'texte', ecart: float = 8.0, alpha: float | None = None):
     """Étiquette d'un objet en (x, y) : à côté de lui (en haut à droite si la place est libre), jamais par-dessus
     une autre étiquette ; reliée à l'objet par un trait de rappel si elle a dû s'en éloigner."""
