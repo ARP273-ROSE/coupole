@@ -1855,3 +1855,27 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   resolution — machine très chargée ; à relancer machine calme). SageMath ; Coupole Web vitest + build verts.
 - **Reste** : ~~fiche « Parallaxe et distance », biblio `gaiadr4`, Proxima de l'animation « parallaxe »~~ faits (section
   suivante). Pas de version publiée.
+
+## 09/12/2026 — « Les miroirs du JWST » (`jwstmirrors`, 117 animations, non publié)
+- Cours DU ECU « Ondes et instruments » (S06-S07, transparents III.9-III.10) et demande d'une étudiante : « bricoler »
+  les miroirs du JWST. Nouveaux fichiers : `coupole/modules/anim/pupille.py` (pupilles échantillonnées à 5 cm, bords
+  adoucis, segments sommés morceau par morceau ; FFT élaguée 512 × 512 ; Strehl, Maréchal, profils ; Park-Miller +
+  Box-Muller), `jwst_optique.py` (chaîne paraxiale du tableau 2 de McElwain et al. 2023), `animations/jwst.py`,
+  `textes_jwst.py`.
+- Deux montages : trajet de la lumière (vue d'ensemble + cœur × 8, clic → rôle) ; pupille à bricoler (clic = segment,
+  double-clic = retirer, piston/tip/tilt en nm de surface, hasard, secondaire et bras retirés/décalés/tournés/élargis),
+  tache image log 5 décades sur ± 8/16/32 λ/D, profils moyens, comparaison parfait / disque même surface / Hubble.
+- Sources : McElwain et al. 2023 (PASP 135, 058001), JDox « JWST Telescope », NASA « Webb's Diffraction Spikes », Rigby
+  et al. 2023 (PASP 135, 048001), Tiny Tim (pupille de Hubble). **Non publié → déduit** : largeur des bras 0,125 m
+  (0,9 m² cachés ; Sage : 0,1264 m), numérotation 1-18. Écarts affichés : surface du modèle 26,28 m² (publiée 25,4 ;
+  bords non polis non retirés), focales paraxiales 59,5 / 132,8 m (publiées 59,4 / 131,4).
+- SageMath `outils/verif_anim/jwst_verif.sage` → `tests/jwst_sage.json` ; 6 tests dans `tests/test_anim_cours.py`.
+- Performance : pupille 4 ms, tache ± 32 λ/D 1-4 ms, rendu complet de la page 14-22 ms (1100 × 720) ; passage au
+  montage « pupille » 35 ms dans le conteneur de test. Les réglages inutiles au montage sont **grisés**, pas masqués :
+  réafficher 17 réglages coûtait 30-50 ms de mise en page (468 ms dans la suite complète, machine chargée).
+- **Vérifié** : pytest complet (conteneur coupole-test 3.12) 1 920 réussis, 31 sautés, 1 échec =
+  `test_animations_sans_gel_ni_exception` (budget 100 ms) ; après le grisage, `jwstmirrors` n'y figure plus, seul reste
+  un dépassement fluctuant d'une animation non touchée (meteoroidtrails, Réinitialiser, 102 ms). Garde-fou de
+  confidentialité vert. SageMath 10.10.
+- Fiches `telescopes_resolution` et `telescopes_telescopes` liées ; manuels FR/EN (section, 2 captures, PDF recompilés).
+- **Reste** (chantier S06-S07) : foyers et trains de miroirs, seeing contre diffraction (Kolmogorov).

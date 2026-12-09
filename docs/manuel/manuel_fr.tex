@@ -2224,6 +2224,36 @@ $(2J_1(x)/x)^2=1/2$, dirty beam par somme de Fourier directe sur les cases mesur
 Briggs et ses limites.
 \capture{img/anim_fourier_fr.png}{0.9}
 
+\paragraph{Les miroirs du JWST (non publié).} \textbf{Les miroirs du JWST} (Télescopes), propre à Coupole, pour le
+cours « Ondes et instruments » (transparents III.9 et III.10). \emph{Premier montage, le trajet de la lumière} : coupe à
+l'échelle du télescope à trois miroirs anastigmat (prescription du tableau~2 de McElwain et al., PASP~135, 058001,
+2023 : rayons de courbure, coniques et positions), primaire segmenté de 6,6~m, secondaire de 0,738~m à 7,17~m devant,
+foyer intermédiaire juste derrière le trou central du primaire, tertiaire, miroir de pointage fin, foyer des instruments.
+Un clic sur un miroir (ou le menu) donne son rôle ; un second panneau agrandit le cœur ($\times 8$ en hauteur). Valeurs :
+focale du primaire $R/2$, focales paraxiales primaire + secondaire et du télescope, comparées aux publiées (59,5~m pour
+59,4 ; 132,8~m pour 131,4 : l'écart de 1~\% vient du calcul paraxial) et rapport d'ouverture (f/20).
+\capture{img/anim_jwstmirrors_fr.png}{0.9}
+\emph{Second montage, la pupille à bricoler} : 18 segments hexagonaux de 1,32~m entre plats, séparés de 7~mm, numérotés
+de 1 à 18 (numérotation propre à Coupole), échantillonnés à 5~cm (bords adoucis selon la part de la case couverte),
+secondaire de 0,738~m et trois bras (un vertical, deux à 150°). Un clic choisit un segment, un double-clic le retire ;
+piston et tip-tilt se donnent en nanomètres de surface (le front d'onde est retardé du double), des erreurs au hasard
+(écart type $\sigma$ en piston, $\sigma/2$ en tip et tilt) se tirent d'un bouton, \emph{Tout remettre en phase} remet tout à
+zéro. Le secondaire et ses bras se retirent, se décalent, tournent ; la largeur des bras, non publiée, est déduite des
+$26{,}3-25{,}4=0{,}9$~m² qu'ils cachent (JDox), soit 0,125~m, et se règle. La tache image est $|\mathrm{TF}(t\,e^{i\varphi})|^2$
+par FFT de $512\times512$ cases élaguée aux seules cases utiles (case de l'image $\lambda/25{,}6$~m, soit 16~mas à
+2~µm ; 1 à 4~ms), en échelle logarithmique sur cinq décades, sur $\pm 8$, 16 ou 32~$\lambda/D$ : les six grandes
+aigrettes viennent des bords des hexagones, les deux petites horizontales du bras vertical. Valeurs : $\lambda/D$,
+rapport de Strehl (maximum de la tache rapporté au pic de la même pupille sans erreur), Maréchal $\exp(-\sigma_\varphi^2)$,
+erreur de front d'onde rms, surface du modèle (26,28~m² contre 25,4~m² publiés : le modèle ne retire pas les bords non
+polis des segments), disque de même surface, rapport des pics avec la pupille comparée, pour une même source. Comparaison
+au choix : la même pupille en phase, un disque plein de même surface, ou Hubble (2,4~m, obstruction 0,33, bras et trois
+patins d'après le fichier de pupille de Tiny Tim). Contrôlé sous SageMath (\texttt{jwst\_verif.sage}) : tache d'Airy d'un
+disque de 6,5~m et d'un anneau $\varepsilon=0{,}33$ aux cases de l'image ($3\times10^{-4}$ près), figure exacte des 18
+hexagones (transformée de Fourier de l'hexagone $\times$ facteur de réseau des centres, 2~\% près), Strehl exact
+$|\sum e^{i\varphi_k}|^2/18^2$ de segments en piston et Maréchal, chaîne paraxiale en rationnels exacts, largeur des
+bras par l'aire exacte des intersections bras--hexagones.
+\capture{img/anim_jwstmirrors_pupille_fr.png}{0.9}
+
 
 \paragraph{Temps sidéral et angle horaire : l'hémisphère Sud.} L'arc de l'angle horaire est affiché par défaut (un
 choix déjà fait est gardé). La fiche « Ce qu'il faut voir » porte un encadré \emph{Dans l'hémisphère Sud} :

@@ -422,3 +422,21 @@ Copernicus Climate Change Service Climate Data Store, DOI 10.24381/cds.adbb2d47)
 (moins de 10 000 appels par jour).  Réponses enregistrées pour les tests : tests/donnees/meteo (mêmes licences).
 Weather data by Open-Meteo.com, CC BY 4.0; forecast (best_match), ECMWF IFS ensemble, ERA5 reanalysis (Copernicus
 Climate Change Service).  Free non-commercial use.
+
+Les miroirs du JWST / JWST's Mirrors (coupole/modules/anim/pupille.py, jwst_optique.py, animations/jwst.py)
+-----------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Valeurs publiées utilisées
+(vérifiées par SageMath : outils/verif_anim/jwst_verif.sage → tests/jwst_sage.json) / published values used:
+  - M. W. McElwain, L. D. Feinberg, M. D. Perrin et al., « The James Webb Space Telescope Mission: Optical Telescope
+    Element Design, Development, and Performance », PASP 135, 058001 (2023), arXiv:2301.01779 : segments de 1,32 m
+    entre plats, interstices de 7 mm, 6,64 m circonscrit, pupille d'entrée 6,6 m, disque équivalent 5,7 m, f/20,
+    focale 131,4 m (59,4 m pour primaire + secondaire), prescription des miroirs (tableau 2), surface 25,44 m² ;
+  - JWST User Documentation (JDox), « JWST Telescope », STScI : 25,4 m² non obstrués, 26,3 m² polis, secondaire de
+    0,74 m, tertiaire 0,73 × 0,52 m, or réfléchissant de 0,6 à 28 µm ;
+  - NASA, « Webb's Diffraction Spikes » (infographie) : trois bras, deux à 150° du bras vertical ;
+  - J. Rigby et al., « The Science Performance of JWST as Characterized in Commissioning », PASP 135, 048001 (2023),
+    arXiv:2207.05632 : aigrettes, limite de diffraction à 2 µm (150 nm de front d'onde) ;
+  - pupille de Hubble : Tiny Tim (J. E. Krist, R. N. Hook et F. Stoehr, Proc. SPIE 8127, 81270J, 2011), fichier
+    pupil.tab : obstruction 0,33, bras de 0,022 R, trois patins de 0,071 R.
+Non publié, déduit / not published, deduced: largeur des bras du secondaire, 0,125 m, déduite des 26,3 − 25,4 m²
+cachés (réglable dans l'animation) ; numérotation 1 à 18 des segments propre à Coupole.

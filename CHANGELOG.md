@@ -4,6 +4,17 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Non publié
 
+- **Les miroirs du JWST** (nouvelle animation `jwstmirrors`, télescopes ; cours DU ECU « Ondes et instruments »,
+  transparents III.9-III.10) : trajet de la lumière, primaire segmenté → secondaire → tertiaire → miroir de pointage
+  fin → instruments, à l'échelle (prescription du tableau 2 de McElwain et al. 2023), un clic sur un miroir donne son
+  rôle ; focales paraxiales comparées aux publiées (59,5 m pour 59,4 ; 132,8 m pour 131,4). Pupille à bricoler :
+  18 segments hexagonaux (1,32 m entre plats, 7 mm d'interstice) à retirer (double-clic) ou dérégler en piston et
+  tip-tilt, erreurs au hasard, secondaire et trois bras à retirer, décaler, tourner, élargir ; tache image par FFT
+  élaguée (512 × 512, 5 cm par case, 1 à 4 ms), échelle logarithmique, aigrettes ; rapport de Strehl, Maréchal
+  exp(−σ²), comparaison avec la même pupille en phase, un disque de même surface ou Hubble (2,4 m, ε = 0,33, d'après
+  Tiny Tim). Largeur des bras non publiée : déduite des 0,9 m² cachés (JDox), 0,125 m, réglable.
+- SageMath : `outils/verif_anim/jwst_verif.sage` → `tests/jwst_sage.json` (Airy, anneau, figure exacte des 18
+  hexagones, Strehl en piston, chaîne paraxiale, largeur des bras) ; tests dans `tests/test_anim_cours.py`.
 - **Gaia DR4** (publiée par l'ESA le 2 décembre 2026) dans les étoiles réelles d'Orion en 3D et des fiches au survol
   (requêtes du 7 décembre 2026, réponses brutes gardées dans `outils/gaia_dr4/brut/`). Parallaxe corrigée du
   biais publié avec DR4 (`parallax − tentative_parallax_bias`, Lindegren et al. 2026), pour les seules solutions

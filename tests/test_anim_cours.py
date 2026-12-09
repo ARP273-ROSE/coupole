@@ -1335,3 +1335,165 @@ def test_synthese_interface(app_qt):
         assert not a.image(640, 900).isNull()
     a.masque.setCurrentIndex(a.masque.findData('tout'))
     assert dict(a.valeurs())['Énergie de l’image gardée (Parseval)'] == '100,0 %'
+
+
+# ---------------------------------------------------------------- les miroirs du JWST
+def test_jwst_airy_et_anneau_par_fft():
+    """Disque plein de 6,5 m et anneau de Hubble (sans bras) : la FFT de la pupille échantillonnée redonne la tache
+    d'Airy et celle d'un anneau, calculées par Sage aux mêmes cases."""
+    from coupole.modules.anim import pupille as P
+    s = sage('jwst')
+    d = P.psf(P.disque(6.5), 2.0, 64)
+    for k, v in s['airy_65'].items():
+        assert d[64, 64 + int(k)] == pytest.approx(v, abs=3e-4), k
+        assert d[64 + int(k), 64] == pytest.approx(v, abs=3e-4), k
+    h = P.psf(P.hubble(bras=False), 0.6, 64)
+    for k, v in s['anneau_24_033'].items():
+        assert h[64, 64 + int(k)] == pytest.approx(v, abs=1e-3), k
+
+
+def test_jwst_dix_huit_segments_figure_exacte():
+    """Les 18 segments sans secondaire : figure de diffraction exacte (TF d'un hexagone × facteur de réseau, Sage) le
+    long des axes, des aigrettes (perpendiculaires aux bords) et des taches du réseau."""
+    from coupole.modules.anim import pupille as P
+    s = sage('jwst')
+    I = P.psf(P.jwst(secondaire=False), 2.0, 64)
+    for cle, v in s['hex18'].items():
+        qx, qy = (int(x) for x in cle.split(','))
+        assert I[64 + qy, 64 + qx] == pytest.approx(v, abs=2e-4, rel=0.02), cle
+    assert P.jwst(secondaire=False).aire == pytest.approx(s['aire_18'], rel=1e-3)
+    # aigrettes : à 32 cases, la direction perpendiculaire aux bords (90°) l'emporte de loin sur 0°
+    assert s['hex18']['0,32'] > 10 * s['hex18']['32,0']
+
+
+def test_jwst_strehl_piston_et_marechal():
+    from coupole.modules.anim import pupille as P
+    s = sage('jwst')
+    for t in s['strehl_piston']:
+        p = P.jwst(piston=t['pistons'], secondaire=False)
+        assert P.strehl_axe(p, t['lambda']) == pytest.approx(t['exact'], abs=1e-4), t['graine']
+        assert P.marechal(p, t['lambda']) == pytest.approx(t['marechal'], abs=1e-4), t['graine']
+        assert p.sigma_ddm() == pytest.approx(t['sigma_ddm_nm'], rel=1e-3), t['graine']
+        # erreurs modérées : le maximum de l'image est sur l'axe (pistons seuls) ; fortes, la lumière part en tavelures
+        if t['exact'] > 0.5:
+            assert P.strehl(P.psf(p, t['lambda'])) == pytest.approx(P.strehl_axe(p, t['lambda']), rel=1e-9)
+    # petites erreurs : exp(−σ²) à 1 % près ; grandes : Maréchal sous-estime
+    petit, grand = s['strehl_piston'][0], s['strehl_piston'][4]
+    assert abs(petit['exact'] - petit['marechal']) < 0.01
+    assert grand['exact'] > grand['marechal'] + 0.01
+    pi, ti, tl = P.erreurs_hasard(7, 20.0)
+    for a, b in zip(pi + ti + tl, sum(s['tirage_7_20'], [])):
+        assert a == pytest.approx(b, abs=1e-12)
+
+
+def test_jwst_chaine_paraxiale_et_bras():
+    from coupole.modules.anim import jwst_optique as J, pupille as P
+    s = sage('jwst')
+    c = J.chaine()
+    for k in ('f1', 'b2', 'm2', 'z_inter', 'b3', 'm3', 'z_foyer', 'efl12', 'efl', 'f_nombre'):
+        assert c[k] == pytest.approx(s['chaine'][k], rel=1e-12), k
+    assert abs(s['chaine']['ecart_efl12']) < 0.003 and abs(s['chaine']['ecart_efl']) < 0.012
+    # le faisceau du bord du primaire tient dans le secondaire (0,369 m) et le pointage fin (0,086 m)
+    assert s['chaine']['y_secondaire'] < 0.738 / 2 and s['chaine']['y_fsm'] < 0.1725 / 2
+    r = J.rayon(3.3026)
+    assert abs(r[2][1]) < 0.369 and abs(r[5][1]) < 0.0863
+    assert r[3] == (pytest.approx(c['z_inter']), 0.0) and r[-1] == (pytest.approx(c['z_foyer']), 0.0)
+    # largeur des bras déduite des 0,9 m² cachés
+    assert P.aire_cachee_par_bras(0.125) == pytest.approx(s['bras']['aire_0.125'], rel=2e-3)
+    assert P.LARGEUR_BRAS == pytest.approx(s['bras']['largeur_deduite'], abs=0.002)
+    n = s['nombres']
+    assert P.lambda_sur_d_mas(2.0, 6.5) == pytest.approx(n['ld_2um_mas'], rel=1e-12)
+    assert P.pixel_mas(2.0) == pytest.approx(n['pixel_2um_mas'], rel=1e-12)
+    p = P.jwst(piston=[150.0 / 2 * (1 if k % 2 else -1) for k in range(18)], secondaire=False)
+    assert P.marechal(p, 2.0) == pytest.approx(n['marechal_150nm_2um'], abs=1e-3)
+
+
+def test_jwst_pupilles_et_segments():
+    from coupole.modules.anim import pupille as P
+    assert len(P.CENTRES) == 18 and len(set(P.CENTRES)) == 18
+    # numéros : 1 en haut de l'anneau intérieur, 7 en haut de l'anneau extérieur ; clic → segment
+    assert P.segment_sous(*P.CENTRES[0]) == 0 and P.CENTRES[0][0] == pytest.approx(0.0, abs=1e-12)
+    assert P.CENTRES[6][1] == pytest.approx(2 * P.PAS_SEGMENTS)
+    assert P.segment_sous(0.0, 0.0) is None                     # trou central
+    assert P.segment_sous(0.0, P.PAS_SEGMENTS - P.SEGMENT_PLATS / 2 - 0.0035) is None   # interstice
+    sans = P.jwst(presents=[k != 3 for k in range(18)], secondaire=False)
+    assert sans.aire == pytest.approx(17 / 18 * P.jwst(secondaire=False).aire, rel=2e-3)
+    # le secondaire tient dans le trou central : il ne cache aucun segment ; décalé, si
+    a0 = P.jwst(largeur=0.0).aire
+    assert a0 == pytest.approx(P.jwst(secondaire=False).aire, rel=1e-9)
+    assert P.jwst(largeur=0.0, decal=(0.8, 0.0)).aire < a0 - 0.1
+    # tip seul : l'image du segment se déplace, le Strehl (pic) baisse
+    q = P.jwst(tip=[3000.0 if k == 0 else 0.0 for k in range(18)])
+    assert P.strehl(P.psf(q, 2.0)) < 0.95
+    # même surface : le disque équivalent
+    d = P.disque_meme_aire(P.jwst())
+    assert d.aire == pytest.approx(P.jwst().aire, rel=3e-3)
+    # Hubble : anneau moins les bras et les patins
+    h = P.hubble()
+    assert 3.80 < h.aire < 3.90
+
+
+def test_jwst_interface(app_qt):
+    from PyQt6.QtCore import QPointF
+    from coupole.modules.anim.animations.jwst import Jwst
+    a = Jwst()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Focale primaire + secondaire'] == '59,5 m (publiée : 59,4 m)'
+    assert v['Focale du télescope'] == '132,8 m (publiée : 131,4 m)'
+    assert v['Rôle'].startswith('Collecter la lumière')
+    assert not a.image(1100, 700).isNull()
+    # clic sur le secondaire → son rôle
+    ax = a._ax_trajet[0]
+    assert a.presser(QPointF(ax.px(7.17), ax.py(0.0)), None)
+    assert a.miroir.currentData() == 'secondaire'
+    assert dict(a.valeurs())['Rôle'].startswith('Renvoyer la lumière')
+    for k in ('tertiaire', 'fsm', 'instruments'):
+        a.miroir.setCurrentIndex(a.miroir.findData(k))
+        assert not a.image(700, 900).isNull()
+    a.montage.setCurrentIndex(a.montage.findData('pupille'))
+    v = dict(a.valeurs())
+    assert v['Rapport de Strehl (pic)'] == '1,000' and v['Erreur de front d’onde (rms)'] == '0 nm'
+    assert v['λ / D (D = 6,5 m)'] == '63,5 mas'
+    assert v['Surface collectrice (modèle)'] == '26,28 m², 18 segments (publiée : 25,4 m²)'
+    assert not a.image(1100, 760).isNull()
+    # clic sur le segment 9, piston de 500 nm : 1 µm de front d'onde, une demi-onde à 2 µm → (16/18)² ≈ 0,79
+    ax = a._ax_pupille
+    from coupole.modules.anim import pupille as P
+    x, y = P.CENTRES[8]
+    assert a.presser(QPointF(ax.px(x), ax.py(y)), None)
+    assert a.segment.value() == 9.0
+    a.piston.setValue(500.0)
+    assert a.pistons[8] == 500.0
+    s1 = float(dict(a.valeurs())['Rapport de Strehl (pic)'].replace(',', '.'))
+    assert s1 == pytest.approx((16 / 18) ** 2, abs=0.01)
+    # changer de segment : les réglages montrent le nouveau, le 9 garde son piston
+    a.segment.setValue(2.0)
+    assert a.piston.value() == 0.0 and a.pistons[8] == 500.0
+    a.segment.setValue(9.0)
+    assert a.piston.value() == 500.0
+    # double-clic : retire le segment
+    a.image(1100, 760)
+    ax = a._ax_pupille
+    assert a.double_clic(QPointF(ax.px(x), ax.py(y)))
+    assert not a.presents[8] and not a.c_present.isChecked()
+    assert dict(a.valeurs())['Surface collectrice (modèle)'].endswith('17 segments (publiée : 25,4 m²)')
+    a.phaser()
+    assert all(a.presents) and not any(a.pistons) and a.piston.value() == 0.0
+    a.sigma.setValue(40.0)
+    a.hasard()
+    v = dict(a.valeurs())
+    assert v['Erreur de front d’onde (rms)'] != '0 nm'
+    for k in ('parfait', 'disque', 'hubble'):
+        a.comparer.setCurrentIndex(a.comparer.findData(k))
+        for ch in (8, 16, 32):
+            a.champ.setCurrentIndex(a.champ.findData(ch))
+            assert not a.image(900, 700).isNull()
+    a.c_secondaire.setChecked(False)
+    a.rotation.setValue(30.0)
+    a.decal_x.setValue(0.5)
+    a.c_etirer.setChecked(False)
+    a.lam.setValue(28.0)
+    assert not a.image(640, 900).isNull()
+    a.reinitialiser()
+    assert all(a.presents) and not any(a.pistons) and a.montage.currentData() == 'trajet'

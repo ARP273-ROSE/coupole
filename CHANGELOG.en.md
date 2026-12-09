@@ -4,6 +4,17 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+- **JWST's Mirrors** (new animation `jwstmirrors`, telescopes; DU ECU “Waves and instruments” course, slides
+  III.9-III.10): light path, segmented primary → secondary → tertiary → fine steering mirror → instruments, to scale
+  (prescription of Table 2 of McElwain et al. 2023), a click on a mirror gives its role; paraxial focal lengths
+  compared with the published ones (59.5 m for 59.4; 132.8 m for 131.4). A pupil to tinker with: 18 hexagonal
+  segments (1.32 m flat to flat, 7 mm gaps) to remove (double-click) or misalign in piston and tip-tilt, random
+  errors, secondary and three struts to remove, shift, rotate, widen; image by pruned FFT (512 × 512, 5 cm per cell,
+  1 to 4 ms), log scale, diffraction spikes; Strehl ratio, Maréchal exp(−σ²), comparison with the same pupil phased,
+  a filled disc of the same area or Hubble (2.4 m, ε = 0.33, after Tiny Tim). Strut width not published: deduced from
+  the 0.9 m² they hide (JDox), 0.125 m, adjustable.
+- SageMath: `outils/verif_anim/jwst_verif.sage` → `tests/jwst_sage.json` (Airy, annulus, exact pattern of the 18
+  hexagons, piston Strehl, paraxial chain, strut width); tests in `tests/test_anim_cours.py`.
 - **Gaia DR4** (released by ESA on 2 December 2026) for the real stars of Orion in 3D and of the hover data sheets
   (queries of 7 December 2026, raw answers kept in `outils/gaia_dr4/brut/`). Parallax corrected for the
   bias published with DR4 (`parallax − tentative_parallax_bias`, Lindegren et al. 2026), for main solutions only

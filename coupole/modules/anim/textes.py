@@ -1095,6 +1095,8 @@ from .textes_cours3 import ANIM_COURS_3  # noqa: E402  (0.12.0 : précession sé
 TEXTES.update({k: _t(*v) for k, v in ANIM_COURS_3.items()})
 from .textes_synthese import ANIM_SYNTHESE  # noqa: E402  (synthèse d'ouverture, optique de Fourier)
 TEXTES.update({k: _t(*v) for k, v in ANIM_SYNTHESE.items()})
+from .textes_jwst import ANIM_JWST  # noqa: E402  (les miroirs du JWST)
+TEXTES.update({k: _t(*v) for k, v in ANIM_JWST.items()})
 
 for _cle, _fr, _en in (('buenos_aires', 'Buenos Aires', 'Buenos Aires'), ('lima', 'Lima', 'Lima'),
                        ('casablanca', 'Casablanca', 'Casablanca'), ('monrovia', 'Monrovia', 'Monrovia'),

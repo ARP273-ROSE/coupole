@@ -2142,6 +2142,35 @@ fringes 22″ apart), $1.029\,\lambda/D$ from the root of $(2J_1(x)/x)^2=1/2$, d
 measured cells (to $10^{-12}$), Briggs weighting and its limits.
 \capture{img/anim_fourier_en.png}{0.9}
 
+\paragraph{JWST's mirrors (unreleased).} \textbf{JWST's Mirrors} (Telescopes), Coupole's own, for the “Waves and
+instruments” course (slides III.9 and III.10). \emph{First set-up, the light path}: a to-scale cross-section of the
+three-mirror anastigmat (prescription of Table~2 of McElwain et al., PASP~135, 058001, 2023: radii of curvature,
+conic constants and positions), 6.6~m segmented primary, 0.738~m secondary 7.17~m in front, intermediate focus just
+behind the primary's central hole, tertiary, fine steering mirror, instruments' focus. A click on a mirror (or the
+menu) gives its role; a second panel enlarges the core ($\times 8$ in height). Values: primary focal length $R/2$,
+paraxial focal lengths of primary + secondary and of the telescope, compared with the published ones (59.5~m for
+59.4; 132.8~m for 131.4: the 1~\% gap comes from the paraxial computation) and focal ratio (f/20).
+\capture{img/anim_jwstmirrors_en.png}{0.9}
+\emph{Second set-up, a pupil to tinker with}: 18 hexagonal segments 1.32~m flat to flat, 7~mm apart, numbered 1 to 18
+(Coupole's own numbering), sampled at 5~cm (edges softened by the fraction of the cell covered), 0.738~m secondary and
+three struts (one vertical, two at 150°). A click picks a segment, a double-click removes it; piston and tip-tilt are
+given in nanometres of surface (the wavefront is delayed twice as much), random errors (standard deviation $\sigma$ in
+piston, $\sigma/2$ in tip and tilt) are drawn with a button, \emph{Phase everything} resets everything. The secondary
+and its struts can be removed, shifted, rotated; the strut width, not published, is deduced from the
+$26.3-25.4=0.9$~m² they hide (JDox), i.e.\ 0.125~m, and is adjustable. The image is $|\mathrm{FT}(t\,e^{i\varphi})|^2$
+by a $512\times512$ FFT pruned to the useful cells only (image cell $\lambda/25.6$~m, i.e.\ 16~mas at 2~µm; 1 to
+4~ms), on a log scale over five decades, over $\pm 8$, 16 or 32~$\lambda/D$: the six large spikes come from the edges
+of the hexagons, the two small horizontal ones from the vertical strut. Values: $\lambda/D$, Strehl ratio (image
+maximum relative to the peak of the same pupil without errors), Maréchal $\exp(-\sigma_\varphi^2)$, rms wavefront error,
+model area (26.28~m² against 25.4~m² published: the model does not remove the unpolished segment edges), disc of the
+same area, ratio of the peaks with the compared pupil, for the same source. Comparison of choice: the same pupil phased,
+a filled disc of the same area, or Hubble (2.4~m, obstruction 0.33, struts and three pads after the Tiny Tim pupil
+file). Checked with SageMath (\texttt{jwst\_verif.sage}): Airy pattern of a 6.5~m disc and of an $\varepsilon=0.33$
+annulus at the image cells (to $3\times10^{-4}$), exact pattern of the 18 hexagons (Fourier transform of the hexagon
+$\times$ array factor of the centres, to 2~\%), exact Strehl $|\sum e^{i\varphi_k}|^2/18^2$ of segments in piston and
+Maréchal, paraxial chain in exact rationals, strut width from the exact area of the strut--hexagon intersections.
+\capture{img/anim_jwstmirrors_pupille_en.png}{0.9}
+
 
 \paragraph{Sidereal time and hour angle: the southern hemisphere.} The hour angle arc is shown by default (a choice
 already made is kept). The “What to look for” card has an \emph{In the southern hemisphere} box:
