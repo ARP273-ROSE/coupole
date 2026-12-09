@@ -109,7 +109,12 @@ def test_parite_avec_le_web():
     cx, cy = PARITE['sommet']
     assert [cx, cy] == list(OUTIL.sommet(lat, lon))
     ref = OUTIL.calculer()
-    assert ref['z0'] == PARITE['z0'] and ref['z'] == PARITE['z'] and ref['h'] == PARITE['h'] and ref['d'] == PARITE['d']
+    # égalité au dernier bit près seulement sur la plateforme qui a écrit la référence : sin, log et atan de la
+    # bibliothèque mathématique diffèrent d'un ulp entre Linux, macOS et Windows (constaté en CI)
+    assert ref['z0'] == pytest.approx(PARITE['z0'], abs=1e-9)
+    assert ref['z'] == pytest.approx(PARITE['z'], abs=1e-9)
+    assert ref['h'] == pytest.approx(PARITE['h'], abs=1e-9)
+    assert ref['d'] == PARITE['d']
     en_vol, pic, verrou = [0], [0], threading.Lock()
 
     def lire(url):
@@ -122,7 +127,8 @@ def test_parite_avec_le_web():
         return _png(OUTIL.tuile_synthetique(*_xy(url), cx, cy))
     prog = []
     H = R.telecharger_tuiles(lat, lon, lire_tuile=lire, progression=lambda k, n: prog.append((k, n)))
-    assert H.z0 == PARITE['z0'] and list(H.h) == PARITE['h'] and list(H.d_sommet) == PARITE['d']
+    assert H.z0 == pytest.approx(PARITE['z0'], abs=1e-9) and list(H.h) == pytest.approx(PARITE['h'], abs=1e-9)
+    assert list(H.d_sommet) == PARITE['d']
     n = len(PARITE['tuiles'])
     assert pic[0] == min(R.TUILES_SIMULTANEES, n) and sorted(prog) == [(k, n) for k in range(1, n + 1)]
     assert max(PARITE['h']) > 5                            # le sommet synthétique se voit bien sur l'horizon
