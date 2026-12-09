@@ -2,7 +2,7 @@
 
 French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
-## Unreleased
+## 0.14.0 — 9 December 2026 — Ten animations from the optics and instruments lectures (126 animations), Gaia DR4
 
 - **X-ray Telescopes: Grazing Incidence** (new animation `xraymirrors`, telescopes; “Waves and instruments” course,
   session 7, slides III.37-III.43): index n = 1 − δ − iβ of gold and iridium from the Henke factors (CXRO), Fresnel

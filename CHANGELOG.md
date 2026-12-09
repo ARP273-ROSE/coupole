@@ -2,7 +2,7 @@
 
 Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
-## Non publié
+## 0.14.0 — 9 décembre 2026 — Dix animations des cours d’optique et d’instruments (126 animations), Gaia DR4
 
 - **Télescopes X : l'incidence rasante** (nouvelle animation `xraymirrors`, télescopes ; cours « Ondes et
   instruments », séance 7, transparents III.37-III.43) : indice n = 1 − δ − iβ de l'or et de l'iridium d'après les
