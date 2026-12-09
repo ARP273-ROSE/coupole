@@ -112,7 +112,7 @@ def test_toutes_les_ouvertures_sont_couvertes():
         if f.name == 'fichiers.py':
             continue
         n += len(re.findall(r'fichiers\.choisir_(?:dossier|fichier|enregistrement)\(', f.read_text(encoding='utf-8')))
-    assert n == 30                     # + export/import de la sauvegarde (test_classe.py) ; + 5 Partages ; + 1 TD ; + 2 planificateur ; + 2 météores ; + 3 nuit de météores
+    assert n == 31                     # + export/import de la sauvegarde (test_classe.py) ; + 5 Partages ; + 1 TD ; + 2 planificateur ; + 2 météores ; + 3 nuit de météores ; + 1 synthèse d'ouverture (bricoler)
 
 
 def _montrer(w, app):
@@ -397,3 +397,18 @@ def test_nuit_de_meteores(app_qt, faux, monkeypatch):
     finally:
         p.close()
 
+
+def test_synthese_ouverture_charger_une_image(app_qt, faux):
+    """Synthèse d'ouverture, montage « bricoler » : « Charger une image… » (PNG ou JPEG)."""
+    from coupole.modules.anim.animations.synthese import Synthese
+    a = Synthese()
+    _montrer(a, app_qt)
+    try:
+        a._defauts['montage'][0].setCurrentIndex(a._defauts['montage'][0].findData('bricoler'))
+        app_qt.processEvents()
+        _bouton(a, 'anim_aperturesynthesis_charger').click()
+        d = verifier_ouverture(faux, 1)
+        motifs = fichiers.filtres_portail(d.filtre)[0][1]
+        assert '*.png' in motifs and '*.jpg' in motifs
+    finally:
+        a.close()

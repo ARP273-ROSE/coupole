@@ -182,6 +182,14 @@ and values checked with SageMath :
     des configurations D, C, B et A (1,03, 3,4, 11,1 et 36,4 km), antennes de 25 m (NRAO, VLA Observational Status
     Summary) ;
   - tache d'Airy et J₁ : déjà utilisées par l'animation « Diffraction et pouvoir de résolution ».
+  - troisième montage « bricoler » (optique de Fourier à bricoler, coupole/modules/anim/bricolage.py) : idée d'un site
+    cité en cours de radioastronomie pour « jouer avec » la transformée de Fourier 2D, « 2D FFT » de monman53
+    (https://monman53.github.io/2dfft/) ; seule l'idée est reprise (dessiner dans l'image ou dans son spectre) :
+    aucune ligne de code, aucune image ni aucun texte n'en est repris / “tinker” set-up: idea of the “2D FFT” site by
+    monman53, cited in a radio astronomy lecture; idea only, no code, image or text copied.  Géométrie du JWST reprise
+    de pupille.py (McElwain et al. 2023, ci-dessous) ; Parseval, symétrie hermitienne, aller-retour, fente (noyau de
+    Dirichlet), double fente, réseau, disque (Airy), anneau (J₀) et sinusoïde vérifiés par SageMath
+    (outils/verif_anim/bricolage_verif.sage → tests/bricolage_sage.json ; petite grille en arithmétique exacte).
 
 Animations de cours de la 0.12.0 / Course animations of 0.12.0 (coupole/modules/anim/diagramme_ae.py, assistance.py,
 cratere.py ; animations/diagramme_ae.py, assistance.py, cratere.py)

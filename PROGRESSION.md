@@ -2071,3 +2071,24 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
 - Manuels FR/EN : sous-section « Planificateur d'une nuit de météores », 3 captures par langue
   (`outils/captures_meteores.py`, Chamonix, relief enregistré), PDF recompilés ; NOTICE, CHANGELOG, README.
 - Piège : le garde-fou de confidentialité a reconnu une empreinte dans un nom de variable de test (`c4[1`), renommé.
+
+## 09/12/2026 — Synthèse d'ouverture : montage « bricoler » (optique de Fourier à bricoler, non publié)
+- Cœur sans Qt `coupole/modules/anim/bricolage.py` (jumeau de `coupole-web/src/calc/bricolage.ts`) : grille 256²,
+  image et spectre gardés avec une FFT paresseuse (traits posés tout de suite, une FFT à la lecture, compteur `n_fft`),
+  pinceau dans l'image (valeur = max au début du trait, 1 si vide) ou dans le module (max |V| au début du trait, n²/4
+  si vide ; phase de la case gardée, symétrique conjugué, cases auto-conjuguées réelles), formes (point, fente de
+  longueur n/4, double fente, réseau, disque, anneau, JWST de `pupille`, sinusoïde, radiogalaxie et nébuleuse en
+  racine carrée), image chargée (luminance Rec. 601, proportions gardées), échange module/phase et corrélation,
+  attendu (n/a, n/d, n/p, Airy V₁, J₀ au rayon moyen a − 1).
+- Idée du site « 2D FFT » de monman53 (lien R63 de P. Zarka) : l'idée seulement, ni code ni image ; cité dans `_adapte`
+  et NOTICE.
+- SageMath `outils/verif_anim/bricolage_verif.sage` → `tests/bricolage_sage.json` : exact sur 8 × 8 (Parseval,
+  hermitien, aller-retour, règle du pinceau) ; sommes directes n = 256 : fente, double fente, réseau, disque (zéro
+  7,762 contre Airy 7,806 à surface égale), anneau (5,147 contre J₀ 5,157), sinusoïde.
+- Tests : 5 dans `tests/test_anim_cours.py` (dont durées < 100 ms : image ~19 ms avec 1 FFT). Le bouton « Charger une
+  image » passe par `gui.fichiers.choisir_fichier` et porte la propriété `dialogue` : la passe de fluidité ne clique
+  pas les boutons qui ouvrent un dialogue modal (sinon le test attend une fenêtre).
+- Fluidité : passer au montage « bricoler » coûtait ~210 ms dans la fenêtre complète (Qt réactive la disposition du
+  parent à chaque widget montré, ~20 ms chacun) ; disposition suspendue pendant les bascules → ~15 ms (et l'optique
+  de Fourier 125 → 13 ms).
+- Manuels FR/EN : paragraphe « Optique de Fourier à bricoler », 2 captures par langue, PDF recompilés.

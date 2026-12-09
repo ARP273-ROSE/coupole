@@ -1,15 +1,19 @@
-"""Textes FR/EN de l'animation « Synthèse d'ouverture (interférométrie radio) » (et de son second montage, l'optique de
-Fourier).  Fusionnés dans ``textes.TEXTES`` (et exportés tels quels vers Coupole Web)."""
+"""Textes FR/EN de l'animation « Synthèse d'ouverture (interférométrie radio) » (et de ses deux autres montages,
+l'optique de Fourier et l'optique de Fourier à bricoler).  Fusionnés dans ``textes.TEXTES`` (et exportés tels quels vers Coupole Web)."""
 
 ANIM_SYNTHESE = {
     'anim_aperturesynthesis_montage': ('Montage', 'Set-up'),
     'anim_aperturesynthesis_montage_aide': (
         'Synthèse d’ouverture : un réseau d’antennes radio, le plan (u, v) qu’il mesure et les images qu’il en tire. '
-        'Optique de Fourier : une image décomposée en réseaux de franges, dont on garde le centre ou l’extérieur.',
+        'Optique de Fourier : une image décomposée en réseaux de franges, dont on garde le centre ou l’extérieur. '
+        'Bricoler : dessinez dans une image ou dans sa transformée de Fourier, l’autre se refait aussitôt.',
         'Aperture synthesis: an array of radio antennas, the (u, v) plane it measures and the images it makes from it. '
-        'Fourier optics: an image broken down into fringe patterns, keeping the centre or the outside.'),
+        'Fourier optics: an image broken down into fringe patterns, keeping the centre or the outside. '
+        'Tinker: draw in an image or in its Fourier transform, and the other is rebuilt at once.'),
     'anim_aperturesynthesis_m_synthese': ('synthèse d’ouverture (réseau d’antennes)', 'aperture synthesis (antenna array)'),
     'anim_aperturesynthesis_m_fourier': ('optique de Fourier (image et franges)', 'Fourier optics (image and fringes)'),
+    'anim_aperturesynthesis_m_bricoler': ('bricoler (dessiner l’image ou son spectre)',
+                                          'tinker (draw the image or its spectrum)'),
     'anim_aperturesynthesis_reseau': ('Réseau', 'Array'),
     'anim_aperturesynthesis_reseau_aide': (
         'Disposition des antennes au sol (km). Chaque couple d’antennes est une ligne de base, qui mesure un point du '
@@ -151,6 +155,70 @@ ANIM_SYNTHESE = {
         'sont toujours perpendiculaires à la direction du point.',
         'Vertical frequency of the chosen point. The farther the point from the centre, the tighter the fringes; they '
         'are always perpendicular to the direction of the point.'),
+    # optique de Fourier à bricoler
+    'anim_aperturesynthesis_forme': ('Forme toute faite', 'Ready-made shape'),
+    'anim_aperturesynthesis_forme_aide': (
+        'Remplace l’image par une forme dont la transformée est connue. Changer de forme ou de réglage de forme la '
+        'repose (le dessin en cours est alors perdu).',
+        'Replaces the image with a shape whose transform is known. Changing the shape or a shape setting puts it back '
+        '(the current drawing is then lost).'),
+    'anim_aperturesynthesis_f_point': ('point (un pixel au centre)', 'point (one pixel at the centre)'),
+    'anim_aperturesynthesis_f_fente': ('fente (largeur a, longueur n / 4)', 'slit (width a, length n / 4)'),
+    'anim_aperturesynthesis_f_double_fente': ('double fente (largeur a, écart d = p)', 'double slit (width a, spacing d = p)'),
+    'anim_aperturesynthesis_f_reseau': ('réseau (traits de largeur a, période p)', 'grating (lines of width a, period p)'),
+    'anim_aperturesynthesis_f_disque': ('disque (rayon a)', 'disc (radius a)'),
+    'anim_aperturesynthesis_f_anneau': ('anneau (rayon a, 2 pixels d’épaisseur)', 'ring (radius a, 2 pixels thick)'),
+    'anim_aperturesynthesis_f_jwst': ('hexagones du JWST (diamètre 2a)', 'JWST hexagons (diameter 2a)'),
+    'anim_aperturesynthesis_f_sinusoide': ('sinusoïde (période p)', 'sinusoid (period p)'),
+    'anim_aperturesynthesis_f_radiogalaxie': ('radiogalaxie (modèle, racine carrée)', 'radio galaxy (model, square root)'),
+    'anim_aperturesynthesis_f_nebuleuse': ('nébuleuse (modèle, racine carrée)', 'nebula (model, square root)'),
+    'anim_aperturesynthesis_taille': ('Taille a', 'Size a'),
+    'anim_aperturesynthesis_taille_aide': (
+        'En pixels : largeur des fentes et des traits du réseau, rayon du disque, de l’anneau et du JWST.',
+        'In pixels: width of the slits and of the grating lines, radius of the disc, of the ring and of the JWST.'),
+    'anim_aperturesynthesis_periode_forme': ('Période p (ou écart d)', 'Period p (or spacing d)'),
+    'anim_aperturesynthesis_periode_forme_aide': (
+        'En pixels : période du réseau et de la sinusoïde, écart entre les centres des deux fentes. Les pics du '
+        'spectre sont tous les n / p cycles par champ (n = 256 pixels).',
+        'In pixels: period of the grating and of the sinusoid, distance between the centres of the two slits. The '
+        'peaks of the spectrum are every n / p cycles per field (n = 256 pixels).'),
+    'anim_aperturesynthesis_angle': ('Orientation', 'Orientation'),
+    'anim_aperturesynthesis_angle_aide': (
+        'Tourne la fente, les fentes, le réseau, la sinusoïde et le JWST : le spectre tourne du même angle.',
+        'Turns the slit, the slits, the grating, the sinusoid and the JWST: the spectrum turns by the same angle.'),
+    'anim_aperturesynthesis_outil': ('Pinceau', 'Brush'),
+    'anim_aperturesynthesis_outil_aide': (
+        'Dessiner pose la plus forte valeur de l’image (ou le plus fort module du spectre) au début du trait ; '
+        'gommer pose zéro. Dans le spectre, la phase de chaque case est gardée et le point symétrique est mis à jour '
+        '(V(−f) = V(f)*) : l’image refaite reste réelle.',
+        'Draw sets the largest value of the image (or the largest modulus of the spectrum) at the start of the '
+        'stroke; erase sets zero. In the spectrum, the phase of each cell is kept and the mirror point is updated '
+        '(V(−f) = V(f)*): the rebuilt image stays real.'),
+    'anim_aperturesynthesis_g_dessiner': ('dessiner', 'draw'),
+    'anim_aperturesynthesis_g_gommer': ('gommer', 'erase'),
+    'anim_aperturesynthesis_pinceau': ('Rayon du pinceau', 'Brush radius'),
+    'anim_aperturesynthesis_pinceau_aide': ('En pixels de l’image ou en cases du spectre (0 : une seule case).',
+                                            'In image pixels or spectrum cells (0: a single cell).'),
+    'anim_aperturesynthesis_charger': ('Charger une image…', 'Load an image…'),
+    'anim_aperturesynthesis_charger_aide': (
+        'Une image PNG ou JPEG, mise en niveaux de gris (luminance 0,299 R + 0,587 G + 0,114 B) et réduite à 256 × '
+        '256 pixels, proportions gardées, sur fond noir. Elle reste sur l’appareil.',
+        'A PNG or JPEG image, turned to greyscale (luminance 0.299 R + 0.587 G + 0.114 B) and scaled to 256 × 256 '
+        'pixels, keeping its proportions, on a black background. It stays on the device.'),
+    'anim_aperturesynthesis_fichiers': ('Images', 'Images'),
+    'anim_aperturesynthesis_zero': ('Remettre à zéro', 'Clear'),
+    'anim_aperturesynthesis_zero_aide': ('Efface l’image et son spectre : on dessine sur une page blanche.',
+                                         'Clears the image and its spectrum: draw on a blank page.'),
+    'anim_aperturesynthesis_echange': ('Échanger module et phase avec une image B',
+                                       'Swap modulus and phase with an image B'),
+    'anim_aperturesynthesis_echange_aide': (
+        'Deux hybrides : le module de l’image avec la phase de B, et l’inverse. Chacun ressemble à l’image qui lui '
+        'donne sa phase : c’est la phase qui porte la forme.',
+        'Two hybrids: the modulus of the image with the phase of B, and the reverse. Each looks like the image that '
+        'gives it its phase: the phase carries the shape.'),
+    'anim_aperturesynthesis_image_b': ('Image B', 'Image B'),
+    'anim_aperturesynthesis_image_b_aide': ('Une forme toute faite, avec les mêmes réglages a, p et orientation.',
+                                            'A ready-made shape, with the same a, p and orientation settings.'),
     # titres des panneaux
     'anim_aperturesynthesis_t_reseau': ('Le réseau ({n} antennes)', 'The array ({n} antennas)'),
     'anim_aperturesynthesis_t_uv': ('Le plan (u, v) mesuré (kλ)', 'The measured (u, v) plane (kλ)'),
@@ -165,6 +233,15 @@ ANIM_SYNTHESE = {
     'anim_aperturesynthesis_t_refaite': ('L’image refaite avec les composantes gardées',
                                          'The image rebuilt from the components kept'),
     'anim_aperturesynthesis_t_franges': ('Les franges du point ({u} ; {v})', 'The fringes of point ({u}; {v})'),
+    'anim_aperturesynthesis_t_b_image': ('L’image (dessinez ici)', 'The image (draw here)'),
+    'anim_aperturesynthesis_t_b_module': ('Module de sa transformée, échelle log (dessinez ici)',
+                                          'Modulus of its transform, log scale (draw here)'),
+    'anim_aperturesynthesis_t_b_phase': ('Phase de sa transformée (teinte, de −π à π)',
+                                         'Phase of its transform (hue, from −π to π)'),
+    'anim_aperturesynthesis_t_b_image_b': ('Image B : {f}', 'Image B: {f}'),
+    'anim_aperturesynthesis_t_b_ab': ('Module de l’image, phase de B', 'Modulus of the image, phase of B'),
+    'anim_aperturesynthesis_t_b_ba': ('Module de B, phase de l’image', 'Modulus of B, phase of the image'),
+    'anim_aperturesynthesis_axe_px': ('pixels', 'pixels'),
     'anim_aperturesynthesis_axe_x': ('décalage (″), est à gauche', 'offset (″), east to the left'),
     'anim_aperturesynthesis_axe_e': ('vers l’est (km)', 'east (km)'),
     'anim_aperturesynthesis_axe_n': ('nord (km)', 'north (km)'),
@@ -214,16 +291,56 @@ ANIM_SYNTHESE = {
                                        'period {p}, lines at {a}° from the horizontal'),
     'anim_aperturesynthesis_fond_uniforme': ('le centre : un fond uniforme (l’éclat moyen)',
                                              'the centre: a uniform background (the mean brightness)'),
+    'anim_aperturesynthesis_v_grille': ('Grille', 'Grid'),
+    'anim_aperturesynthesis_grille': ('{n} × {n} pixels (FFT)', '{n} × {n} pixels (FFT)'),
+    'anim_aperturesynthesis_v_contenu': ('L’image', 'The image'),
+    'anim_aperturesynthesis_c_forme': ('{f}', '{f}'),
+    'anim_aperturesynthesis_c_retouche': ('{f}, retouchée', '{f}, retouched'),
+    'anim_aperturesynthesis_c_dessin': ('un dessin', 'a drawing'),
+    'anim_aperturesynthesis_c_fichier': ('l’image chargée', 'the loaded image'),
+    'anim_aperturesynthesis_c_vide': ('vide', 'empty'),
+    'anim_aperturesynthesis_v_attendu': ('La théorie annonce', 'Theory predicts'),
+    'anim_aperturesynthesis_att_fente': ('un sinus cardinal : zéros tous les n / a = {f} cycles par champ',
+                                         'a sinc: zeros every n / a = {f} cycles per field'),
+    'anim_aperturesynthesis_att_double_fente': (
+        'des franges tous les n / d = {f} cycles par champ, sous l’enveloppe de la fente',
+        'fringes every n / d = {f} cycles per field, under the envelope of the slit'),
+    'anim_aperturesynthesis_att_reseau': ('des pics tous les n / p = {f} cycles par champ',
+                                          'peaks every n / p = {f} cycles per field'),
+    'anim_aperturesynthesis_att_sinusoide': ('le centre et deux pics à n / p = {f} cycles par champ',
+                                             'the centre and two peaks at n / p = {f} cycles per field'),
+    'anim_aperturesynthesis_att_disque': ('une tache d’Airy : premier anneau noir à 3,832 n / (2π a) = {f} cycles par '
+                                          'champ', 'an Airy pattern: first dark ring at 3.832 n / (2π a) = {f} cycles '
+                                          'per field'),
+    'anim_aperturesynthesis_att_anneau': ('presque J₀ (anneau fin, rayon moyen a − 1) : premier anneau noir vers '
+                                          '2,405 n / (2π (a − 1)) = {f} cycles par champ',
+                                          'nearly J₀ (thin ring, mean radius a − 1): first dark ring near 2.405 n / '
+                                          '(2π (a − 1)) = {f} cycles per field'),
+    'anim_aperturesynthesis_v_parseval': ('Énergie : Σ I² et Σ |V|² / n² (Parseval)',
+                                          'Energy: Σ I² and Σ |V|² / n² (Parseval)'),
+    'anim_aperturesynthesis_parseval': ('{a} et {b}', '{a} and {b}'),
+    'anim_aperturesynthesis_v_reelle': ('Image réelle (symétrie hermitienne)', 'Real image (Hermitian symmetry)'),
+    'anim_aperturesynthesis_reelle_oui': ('oui : partie imaginaire < 10⁻¹² du maximum',
+                                          'yes: imaginary part < 10⁻¹² of the maximum'),
+    'anim_aperturesynthesis_reelle_non': ('non : la symétrie est rompue', 'no: the symmetry is broken'),
+    'anim_aperturesynthesis_v_ab': ('Module de l’image, phase de B', 'Modulus of the image, phase of B'),
+    'anim_aperturesynthesis_v_ba': ('Module de B, phase de l’image', 'Modulus of B, phase of the image'),
+    'anim_aperturesynthesis_ressemble': ('corrélation {b} avec B, {a} avec l’image',
+                                         'correlation {b} with B, {a} with the image'),
     'anim_aperturesynthesis_souris': (
         'Synthèse : glissez une antenne pour la déplacer ; double-clic dans le réseau pour en ajouter une, sur une '
         'antenne pour la retirer. Optique de Fourier : cliquez ou glissez dans le plan de Fourier pour choisir le point '
-        'dont on voit les franges.',
+        'dont on voit les franges. Bricoler : dessinez au doigt ou à la souris dans l’image ou dans le module de sa '
+        'transformée ; l’autre panneau se refait en direct.',
         'Synthesis: drag an antenna to move it; double-click in the array to add one, on an antenna to remove it. '
-        'Fourier optics: click or drag in the Fourier plane to choose the point whose fringes are shown.'),
+        'Fourier optics: click or drag in the Fourier plane to choose the point whose fringes are shown. Tinker: draw '
+        'with a finger or the mouse in the image or in the modulus of its transform; the other panel is rebuilt live.'),
     'anim_aperturesynthesis_adapte': (
         'Propre à Coupole (pas dans ClassAction), inspirée des simulateurs de synthèse d’ouverture comme APSYNSIM '
-        '(I. Martí-Vidal, GPL v3) ; code et modèles de ciel propres',
+        '(I. Martí-Vidal, GPL v3) ; montage « bricoler » inspiré du site « 2D FFT » de monman53 '
+        '(https://monman53.github.io/2dfft/), cité en cours (idée seulement) ; code et modèles de ciel propres',
         'Specific to Coupole (not in ClassAction), inspired by aperture synthesis simulators such as APSYNSIM '
-        '(I. Martí-Vidal, GPL v3); own code and sky models'),
+        '(I. Martí-Vidal, GPL v3); “tinker” set-up inspired by the “2D FFT” site by monman53 '
+        '(https://monman53.github.io/2dfft/), cited in class (idea only); own code and sky models'),
     'anim_aperturesynthesis_lien': ('Sources : fichier NOTICE de Coupole', 'Sources: Coupole NOTICE file'),
 }

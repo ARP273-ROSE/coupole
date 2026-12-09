@@ -2,8 +2,11 @@
 de l'image du ciel ; la rotation de la Terre étire ces points en arcs d'ellipses ; la transformée inverse donne le
 « dirty beam » (réponse à un point) et la « dirty image » (le ciel vu par le réseau), nettoyée au besoin par CLEAN.
 Second montage, l'optique de Fourier : image, module de sa transformée, masque (centre ou extérieur), image refaite,
-et le réseau de franges d'un point choisi du plan.  Inspiré des simulateurs de synthèse d'ouverture utilisés en cours
-(dont APSYNSIM) ; code propre.  Calculs : ``synthese.py``."""
+et le réseau de franges d'un point choisi du plan.  Troisième montage, « bricoler » : on dessine au pinceau dans
+l'image ou dans le module de sa transformée (symétrie hermitienne gardée), formes toutes faites, image chargée, phase,
+échange module/phase entre deux images.  Inspiré des simulateurs de synthèse d'ouverture utilisés en cours (dont
+APSYNSIM) et, pour le troisième montage, du site « 2D FFT » cité en cours (idée seulement) ; code propre.  Calculs :
+``synthese.py``, ``bricolage.py``."""
 from __future__ import annotations
 
 import math
@@ -13,7 +16,7 @@ from PyQt6.QtCore import QPointF, QRectF, Qt
 from PyQt6.QtGui import QImage, QPainter
 
 from ....core.i18n import tr
-from .. import dessin, synthese as S
+from .. import bricolage as BR, dessin, synthese as S
 from ..base import Animation, nombre
 from ..graphe import Axes
 
@@ -22,6 +25,7 @@ NITER_MAX = 500
 GAIN_CLEAN = 0.1
 MAX_ANTENNES = 40
 MIN_ANTENNES = 2
+SEUIL_AFFICHAGE = 1e-9            # × n² : plancher du module sous lequel la phase est montrée en gris
 
 # palette des images (proche de « jet ») et niveaux de gris pour les franges
 _ARRETS = np.array([0.0, 0.15, 0.35, 0.5, 0.65, 0.85, 1.0])
@@ -79,6 +83,46 @@ def qimage(arr, mode: str = 'couleur', ciel: bool = True, attenue=None):
     return img.copy()
 
 
+def couleurs_phase(phi, defini):
+    """Phase (−π à π) → roue des teintes (rouge à 0, cyan à ±π) ; gris sombre là où elle n'est pas définie."""
+    h = (np.asarray(phi, dtype=float) / (2.0 * math.pi)) % 1.0 * 6.0
+    k = np.floor(h)
+    f = h - k
+    q, t = 1.0 - f, f
+    ki = k.astype(int) % 6
+    r = np.choose(ki, [1.0, q, 0.0, 0.0, t, 1.0])
+    g = np.choose(ki, [t, 1.0, 1.0, q, 0.0, 0.0])
+    b = np.choose(ki, [0.0, 0.0, t, 1.0, 1.0, q])
+    rgb = np.stack([r, g, b], axis=-1) * 255.0
+    rgb[~np.asarray(defini, dtype=bool)] = 48.0
+    return rgb
+
+
+def qimage_rgb(rgb):
+    """Tableau n × n × 3 (ligne = y vers le haut) → QImage (x vers la droite)."""
+    rgb = np.asarray(rgb)[::-1, :]
+    n0, n1 = rgb.shape[0], rgb.shape[1]
+    bgra = np.empty((n0, n1, 4), dtype=np.uint8)
+    bgra[..., 0] = rgb[..., 2]
+    bgra[..., 1] = rgb[..., 1]
+    bgra[..., 2] = rgb[..., 0]
+    bgra[..., 3] = 255
+    return QImage(np.ascontiguousarray(bgra).data, n1, n0, 4 * n1, QImage.Format.Format_ARGB32).copy()
+
+
+def module_log(V):
+    """log₁₀ du module du spectre, sur six décades sous le maximum."""
+    amp = np.log10(1e-12 + np.abs(V))
+    return np.clip(amp, float(amp.max()) - 6.0, None)
+
+
+def chiffres(x: float) -> str:
+    """Nombre avec quatre chiffres significatifs (au plus)."""
+    if x == 0 or not math.isfinite(x):
+        return nombre(x, 0)
+    return nombre(x, max(0, 3 - math.floor(math.log10(abs(x)))))
+
+
 def etirer(a, puissance: float = 0.5):
     """Étirement des images modèles : valeurs positives à la puissance donnée (les régions faibles ressortent)."""
     m = float(a.max())
@@ -96,7 +140,8 @@ class Synthese(Animation):
 
     def construire(self):
         self.montage = self.choix('montage', [('anim_aperturesynthesis_m_synthese', 'synthese'),
-                                              ('anim_aperturesynthesis_m_fourier', 'fourier')], 'synthese')
+                                              ('anim_aperturesynthesis_m_fourier', 'fourier'),
+                                              ('anim_aperturesynthesis_m_bricoler', 'bricoler')], 'synthese')
         self.reseau = self.choix('reseau', [('anim_aperturesynthesis_r_' + k, k) for k in S.RESEAUX], 'trois')
         self.modele = self.choix('modele', [('anim_aperturesynthesis_o_' + k, k) for k in S.MODELES], 'point')
         self.lat = self.curseur('lat', -90.0, 90.0, 45.0, dec=1, unite='°')
@@ -118,12 +163,27 @@ class Synthese(Animation):
         self.rayon = self.curseur('rayon', 1.0, 63.0, 8.0, dec=0)
         self.fu = self.curseur('fu', -40.0, 40.0, 4.0, dec=0)
         self.fv = self.curseur('fv', -40.0, 40.0, 0.0, dec=0)
+        # optique de Fourier à bricoler
+        self.forme = self.choix('forme', [('anim_aperturesynthesis_f_' + k, k) for k in BR.FORMES], 'double_fente')
+        self.taille = self.curseur('taille', *BR.TAILLE, dec=0, unite='px')
+        self.periode = self.curseur('periode_forme', *BR.PERIODE, dec=0, unite='px')
+        self.angle = self.curseur('angle', 0.0, 180.0, 0.0, dec=0, unite='°')
+        self.outil = self.choix('outil', [('anim_aperturesynthesis_g_dessiner', 'dessiner'),
+                                          ('anim_aperturesynthesis_g_gommer', 'gommer')], 'dessiner')
+        self.pinceau = self.curseur('pinceau', *BR.PINCEAU, dec=1, unite='px')
+        self.b_charger = self.bouton('anim_aperturesynthesis_charger', self.charger)
+        self.b_charger.setProperty('dialogue', True)      # ouvre un dialogue de fichier (modal)
+        self.b_zero = self.bouton('anim_aperturesynthesis_zero', self.remettre_a_zero)
+        self.c_echange = self.coche('echange', False)
+        self.image_b = self.choix('image_b', [('anim_aperturesynthesis_f_' + k, k) for k in BR.FORMES], 'radiogalaxie')
         self._reseau_applique = self.reseau.currentData()
         self.antennes = S.reseau(self._reseau_applique)
         self._caches = {}
         self._ax_reseau = None
         self._ax_spectre = None
         self._etendue_figee = None
+        self._ax_image = None
+        self._ax_module = None
         self.etat_initial()
         self.montage.currentIndexChanged.connect(self._reglages_utiles)
         self._reglages_utiles()
@@ -132,6 +192,10 @@ class Synthese(Animation):
         self.h_cour = None                 # angle horaire courant pendant la lecture (None : toute la plage)
         self._pause = 0.0
         self._tirage = S.Aleatoire(4242)   # positions des antennes ajoutées au bouton
+        self.brico = BR.Bricolage()        # optique de Fourier à bricoler : l'image et son spectre
+        self._cle_forme = None             # forme posée (forme, a, p, angle) ; une autre forme réglée la remplace
+        self.contenu = 'forme'             # forme, retouche, dessin, fichier, vide
+        self._trait = None                 # trait en cours : (cible, valeur, dernier point)
         if hasattr(self, 'reseau'):
             self._reseau_applique = self.reseau.currentData()
             self.antennes = S.reseau(self._reseau_applique)
@@ -139,18 +203,37 @@ class Synthese(Animation):
     def fourier(self) -> bool:
         return self.montage.currentData() == 'fourier'
 
+    def bricoler(self) -> bool:
+        return self.montage.currentData() == 'bricoler'
+
     def _reglages_utiles(self, *_):
-        """Chaque montage n'active que ses réglages (le modèle et le champ servent aux deux) : ceux de l'optique de
-        Fourier sont masqués pour la synthèse, ceux de la synthèse grisés pour l'optique de Fourier."""
-        f = self.fourier()
-        if getattr(self, '_montre', None) == f:
+        """Chaque montage n'active que ses réglages : ceux de la synthèse sont grisés hors de la synthèse, ceux de
+        l'optique de Fourier et du bricolage masqués hors de leur montage ; le modèle et le champ servent aux deux
+        premiers."""
+        m = self.montage.currentData()
+        if getattr(self, '_montre', None) == m:
             return
-        self._montre = f
+        self._montre = m
         for w in (self.reseau, self.lat, self.dec, self.h0, self.h1, self.lam, self.diametre, self.ponderation,
                   self.robuste, self.c_primaire, self.c_clean, self.niter, self.b_ajouter, self.b_retirer):
-            w.setEnabled(not f)
-        for w in (self.masque._boite, self.rayon, self.fu, self.fv):
-            w.setVisible(f)
+            w.setEnabled(m == 'synthese')
+        for w in (self.modele, self.champ):
+            w.setEnabled(m != 'bricoler')
+        # Qt réactive la disposition du parent à chaque widget montré (~20 ms chacun dans la fenêtre complète) :
+        # disposition suspendue pendant les bascules, puis une seule mise en place
+        lay = self.layout()
+        if lay is not None:
+            lay.setEnabled(False)
+        try:
+            for w in (self.masque._boite, self.rayon, self.fu, self.fv):
+                w.setVisible(m == 'fourier')
+            for w in (self.forme._boite, self.taille, self.periode, self.angle, self.outil._boite, self.pinceau,
+                      self.b_charger, self.b_zero, self.c_echange, self.image_b._boite):
+                w.setVisible(m == 'bricoler')
+        finally:
+            if lay is not None:
+                lay.setEnabled(True)
+                lay.activate()
 
     def reinitialiser(self):
         """Réglages remis un à un sans recalcul intermédiaire (CLEAN, FFT) : un seul calcul à la fin."""
@@ -204,6 +287,8 @@ class Synthese(Animation):
         return meilleur, ax
 
     def presser(self, pos, bouton):
+        if self.bricoler():
+            return self._commencer_trait(pos)
         if self.fourier():
             ax = self._ax_spectre
             if ax is not None and ax.r.contains(pos):
@@ -228,14 +313,24 @@ class Synthese(Animation):
             a[i] = (x, y)
             self.antennes = a
 
+    def glisser(self, pos, dx, dy):
+        if self._trait is not None and callable(self._glisse):
+            self._glisse(pos)
+            self.toile.update()            # la FFT est refaite à l'affichage (une par image), les valeurs au lâcher
+            return
+        super().glisser(pos, dx, dy)
+
     def relacher(self, pos):
         super().relacher(pos)
+        if self._trait is not None:
+            self._trait = None
+            self.rafraichir()
         if self._etendue_figee is not None:
             self._etendue_figee = None
             self.rafraichir()
 
     def double_clic(self, pos) -> bool:
-        if self.fourier():
+        if self.fourier() or self.bricoler():
             return False
         i, ax = self._antenne_sous(pos)
         if ax is None or not ax.r.contains(pos):
@@ -257,9 +352,107 @@ class Synthese(Animation):
         self.fu.setValue(max(self.fu.mini, min(self.fu.maxi, fu)))
         self.fv.setValue(max(self.fv.mini, min(self.fv.maxi, fv)))
 
+    # ------------------------------------------------------------ bricoler : pinceau, formes, image chargée
+    def _case(self, ax, pos):
+        """Position (colonne, ligne) continue de la case sous le pointeur, bornée à la grille."""
+        n = self.brico.n
+        x = max(ax.r.left(), min(ax.r.right(), pos.x()))
+        y = max(ax.r.top(), min(ax.r.bottom(), pos.y()))
+        return ax.x_de_px(x) + n // 2, ax.y_de_px(y) + n // 2
+
+    def _commencer_trait(self, pos) -> bool:
+        for cible, ax in (('image', self._ax_image), ('spectre', self._ax_module)):
+            if ax is not None and ax.r.contains(pos):
+                self._appliquer_forme()
+                gomme = self.outil.currentData() == 'gommer'
+                valeur = 0.0 if gomme else self.brico.valeur_pinceau(cible)
+                q = self._case(ax, pos)
+                self._trait = (cible, valeur, q, ax)
+                self.brico.trait(cible, [q], self.pinceau.value(), valeur)
+                self._retouche()
+                self._glisse = self._continuer_trait
+                return True
+        return False
+
+    def _continuer_trait(self, pos):
+        if self._trait is None:
+            return
+        cible, valeur, q0, ax = self._trait
+        q = self._case(ax, pos)
+        self.brico.trait(cible, [q0, q], self.pinceau.value(), valeur)
+        self._trait = (cible, valeur, q, ax)
+
+    def _retouche(self):
+        if self.contenu == 'forme':
+            self.contenu = 'retouche'
+        elif self.contenu == 'vide':
+            self.contenu = 'dessin'
+
+    def _cle_forme_reglee(self):
+        return (self.forme.currentData(), self.taille.value(), self.periode.value(), self.angle.value())
+
+    def _appliquer_forme(self):
+        """Pose la forme réglée si elle a changé depuis la dernière fois (sinon l'image dessinée ou chargée reste)."""
+        cle = self._cle_forme_reglee()
+        if cle != self._cle_forme:
+            self._cle_forme = cle
+            self.brico.poser(BR.forme(cle[0], self.brico.n, cle[1], cle[2], cle[3]))
+            self.contenu = 'forme'
+
+    def remettre_a_zero(self):
+        self._appliquer_forme()
+        self.brico.zero()
+        self.contenu = 'vide'
+        self.rafraichir()
+
+    def charger(self):
+        from ....gui import fichiers
+        chemin, _ = fichiers.choisir_fichier(self, tr('anim_aperturesynthesis_charger'), '',
+                                             tr('anim_aperturesynthesis_fichiers') + ' (*.png *.jpg *.jpeg)')
+        if chemin:
+            self.charger_fichier(chemin)
+
+    def charger_fichier(self, chemin: str) -> bool:
+        """Image PNG ou JPEG mise en niveaux de gris dans le carré n × n (proportions gardées, fond noir)."""
+        source = QImage(chemin)
+        if source.isNull():
+            return False
+        n = self.brico.n
+        x, y, lw, lh = BR.place_image(source.width(), source.height(), n)
+        carre = QImage(n, n, QImage.Format.Format_RGBA8888)
+        carre.fill(Qt.GlobalColor.black)
+        p = QPainter(carre)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
+        p.drawImage(QRectF(x, y, lw, lh), source)
+        p.end()
+        octets = carre.constBits()
+        octets.setsize(n * n * 4)
+        self._appliquer_forme()
+        self.brico.poser(BR.niveaux_de_gris(np.frombuffer(bytes(octets), dtype=np.uint8), n))
+        self.contenu = 'fichier'
+        self.rafraichir()
+        return True
+
+    def calcul_bricoler(self) -> dict:
+        self._appliquer_forme()
+        b = self.brico
+        I = b.image()
+        V = b.spectre()
+        out = {'I': I, 'V': V, 'module': self._cache('b_module', b.version, lambda: module_log(V))}
+        n = b.n
+        out['phase'] = self._cache('b_phase', b.version, lambda: couleurs_phase(
+            BR.phase(V), np.abs(V) > 1e-6 * max(float(np.abs(V).max()), SEUIL_AFFICHAGE * n * n)))
+        if self.c_echange.isChecked():
+            cle_b = (self.image_b.currentData(), self.taille.value(), self.periode.value(), self.angle.value())
+            Ib = self._cache('b_image_b', cle_b, lambda: BR.forme(cle_b[0], n, cle_b[1], cle_b[2], cle_b[3]))
+            Vb = self._cache('b_spectre_b', cle_b, lambda: BR.tf(Ib))
+            ab, ba = self._cache('b_echange', (b.version, cle_b), lambda: BR.echange(V, Vb))
+            out.update({'Ib': Ib, 'ab': ab, 'ba': ba})
+        return out
+
     # ------------------------------------------------------------ temps
     def avancer(self, dt):
-        if self.fourier():
+        if self.fourier() or self.bricoler():
             return
         h0, h1 = self.h0.value(), self.h1.value()
         if h1 <= h0:
@@ -336,6 +529,8 @@ class Synthese(Animation):
 
     # ------------------------------------------------------------ valeurs
     def valeurs(self):
+        if self.bricoler():
+            return self._valeurs_bricoler()
         if self.fourier():
             return self._valeurs_fourier()
         c = self.calcul()
@@ -398,6 +593,34 @@ class Synthese(Animation):
             out.append((tr('anim_aperturesynthesis_v_periode'), tr('anim_aperturesynthesis_fond_uniforme')))
         return out
 
+    def _valeurs_bricoler(self):
+        c = self.calcul_bricoler()
+        n = self.brico.n
+        cle = self.forme.currentData()
+        a, p_ = self.taille.value(), self.periode.value()
+        if self.contenu in ('forme', 'retouche'):
+            quoi = tr('anim_aperturesynthesis_c_' + self.contenu, f=tr('anim_aperturesynthesis_f_' + cle))
+        else:
+            quoi = tr('anim_aperturesynthesis_c_' + self.contenu)
+        out = [(tr('anim_aperturesynthesis_v_grille'), tr('anim_aperturesynthesis_grille', n=n)),
+               (tr('anim_aperturesynthesis_v_contenu'), quoi)]
+        att = BR.attendu(cle, n, a, p_) if self.contenu == 'forme' else None
+        if att is not None:
+            out.append((tr('anim_aperturesynthesis_v_attendu'), tr('anim_aperturesynthesis_att_' + att[0],
+                                                                   f=nombre(att[1], 1))))
+        e_i, e_v = BR.parseval(c['I'], c['V'])
+        out.append((tr('anim_aperturesynthesis_v_parseval'), tr('anim_aperturesynthesis_parseval', a=chiffres(e_i),
+                                                                b=chiffres(e_v))))
+        out.append((tr('anim_aperturesynthesis_v_reelle'), tr('anim_aperturesynthesis_reelle_oui'
+                                                              if self.brico.imag_max < 1e-12
+                                                              else 'anim_aperturesynthesis_reelle_non')))
+        if 'ab' in c:
+            out.append((tr('anim_aperturesynthesis_v_ab'), tr('anim_aperturesynthesis_ressemble', b=nombre(
+                BR.correlation(c['ab'], c['Ib']), 2), a=nombre(BR.correlation(c['ab'], c['I']), 2))))
+            out.append((tr('anim_aperturesynthesis_v_ba'), tr('anim_aperturesynthesis_ressemble', b=nombre(
+                BR.correlation(c['ba'], c['Ib']), 2), a=nombre(BR.correlation(c['ba'], c['I']), 2))))
+        return out
+
     # ------------------------------------------------------------ dessin
     @staticmethod
     def _grille(rect, n, rapports):
@@ -413,6 +636,9 @@ class Synthese(Animation):
         return [QRectF(rect.x() + (i % cols) * lw, rect.y() + (i // cols) * lh, lw, lh) for i in range(n)]
 
     def dessiner(self, p, rect):
+        if self.bricoler():
+            self._dessiner_bricoler(p, rect)
+            return
         if self.fourier():
             self._dessiner_fourier(p, rect)
             return
@@ -571,3 +797,39 @@ class Synthese(Animation):
             p.setBrush(dessin.c('accent3'))
             p.drawEllipse(ax.pt(sg * fu, sg * fv), 4.5, 4.5)
         p.restore()
+
+    # ------------------------------------------------------------ bricoler
+    def _panneau_pixels(self, p, r, img, lisse: bool, titre_x: str):
+        """Image n × n posée case pour case (x vers la droite, y vers le haut) ; rend ses axes (ou None)."""
+        if r.width() < 40 or r.height() < 40:
+            return None
+        c = self.brico.n // 2
+        q = self._carre(r)
+        ax = Axes(QRectF(q.x() - 36, q.y() - 2, q.width() + 42, q.height() + 30), -c - 0.5, c - 0.5, -c - 0.5,
+                  c - 0.5, marges=(36, 2, 6, 28))
+        ax.fond(p, titre_x, '', grille=False, fmt_x=lambda v: nombre(v, 0), fmt_y=lambda v: nombre(v, 0), n_x=4,
+                n_y=4)
+        p.save()
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, lisse)
+        p.drawImage(ax.r, img)
+        p.restore()
+        return ax
+
+    def _dessiner_bricoler(self, p, rect):
+        c = self.calcul_bricoler()
+        ech = 'ab' in c
+        z = self._grille(rect, 6 if ech else 3, ((3, 1.15), (2, 0.55)) if ech else ((3, 1.2), (2, 0.55)))
+        px_, f_ = tr('anim_aperturesynthesis_axe_px'), tr('anim_aperturesynthesis_axe_f')
+        self._ax_image = self._panneau_pixels(p, dessin.cadre(p, z[0], tr('anim_aperturesynthesis_t_b_image')),
+                                              qimage(c['I'], 'gris', False), False, px_)
+        self._ax_module = self._panneau_pixels(p, dessin.cadre(p, z[1], tr('anim_aperturesynthesis_t_b_module')),
+                                               qimage(c['module'], 'couleur', False), False, f_)
+        self._panneau_pixels(p, dessin.cadre(p, z[2], tr('anim_aperturesynthesis_t_b_phase')),
+                             qimage_rgb(c['phase']), False, f_)
+        if ech:
+            self._panneau_pixels(p, dessin.cadre(p, z[3], tr('anim_aperturesynthesis_t_b_image_b', f=tr(
+                'anim_aperturesynthesis_f_' + self.image_b.currentData()))), qimage(c['Ib'], 'gris', False), False, px_)
+            self._panneau_pixels(p, dessin.cadre(p, z[4], tr('anim_aperturesynthesis_t_b_ab')),
+                                 qimage(c['ab'], 'gris', False), False, px_)
+            self._panneau_pixels(p, dessin.cadre(p, z[5], tr('anim_aperturesynthesis_t_b_ba')),
+                                 qimage(c['ba'], 'gris', False), False, px_)

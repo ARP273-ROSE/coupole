@@ -1337,6 +1337,255 @@ def test_synthese_interface(app_qt):
     assert dict(a.valeurs())['Énergie de l’image gardée (Parseval)'] == '100,0 %'
 
 
+# ---------------------------------------------------------------- optique de Fourier à bricoler (synthèse, 3ᵉ montage)
+def test_bricolage_petite_grille_exacte():
+    """Sage, en arithmétique exacte (Q(ζ₈)) : Parseval, symétrie hermitienne, aller-retour, règle du pinceau ; la FFT
+    de l'animation redit tout cela sur la même image 8 × 8, aux arrondis près."""
+    import numpy as np
+    from coupole.modules.anim import bricolage as BR
+    s = sage('bricolage')['petit']
+    assert s['parseval_exact'] and s['hermitien_exact'] and s['aller_retour_exact']
+    assert s['pinceau_image_reelle'] and s['pinceau_modules']
+    img = np.array(s['image'], dtype=float)
+    V = BR.tf(img)
+    e_i, e_v = BR.parseval(img, V)
+    assert e_i == s['energie'] and e_v == pytest.approx(s['energie'], rel=1e-14)
+    assert BR.ecart_hermitien(V) < 1e-15
+    assert np.allclose(np.real(BR.tf_inverse_complexe(V)), img, atol=1e-13)
+    # le pinceau de l'animation sur la même grille : modules posés, symétrie gardée, image réelle
+    n = 8
+    m = np.zeros((n, n), dtype=bool)
+    for i, j in ((5, 6), (1, 4), (0, 4), (4, 4), (0, 0)):
+        m[i, j] = True
+    W = BR.peindre_spectre(V.copy(), m, 7.0)
+    for i, j in ((5, 6), (1, 4), (0, 4), (4, 4), (0, 0)):
+        mi, mj = BR.symetrique(i, j, n)
+        assert abs(W[i, j]) == pytest.approx(7.0, rel=1e-15) and W[mi, mj] == np.conj(W[i, j])
+    assert np.abs(np.imag(BR.tf_inverse_complexe(W))).max() < 1e-14
+
+
+def test_bricolage_formes_contre_sage():
+    """Fente (Dirichlet), double fente, réseau (pics tous les n/p, rien ailleurs), disque (sommes directes de Sage et
+    tache d'Airy), anneau (J₀), sinusoïde : la FFT de l'animation contre les sommes de Fourier directes de Sage."""
+    import numpy as np
+    from coupole.modules.anim import bricolage as BR
+    s = sage('bricolage')
+    n = BR.N_BRICOLE
+    c = n // 2
+    assert BR.J0_ZERO == pytest.approx(s['j0_zero'], abs=1e-13) and BR.V1 == pytest.approx(s['j1_zero'], abs=1e-13)
+
+    def module(img, f, fv=0):
+        return abs(BR.tf(img)[(c + fv) % n, (c + f) % n])          # f = n/2 : la case de Nyquist (−n/2)
+    f = s['fente']
+    img = BR.forme('fente', n, f['a'], 40.0, 0.0)
+    assert img.sum() == f['energie'] and BR.parseval(img, BR.tf(img))[1] == pytest.approx(f['energie'], rel=1e-12)
+    for e in f['u']:
+        assert module(img, int(e['f'])) == pytest.approx(e['module'], rel=1e-9, abs=1e-9), e
+        assert e['direct'] == pytest.approx(e['module'], rel=1e-12, abs=1e-9)
+    for e in f['v']:
+        assert module(img, 0, int(e['fv'])) == pytest.approx(e['module'], rel=1e-9, abs=1e-9), e
+    assert BR.attendu('fente', n, f['a'], 40.0)[1] == pytest.approx(f['premier_zero'])
+    d = s['double_fente']
+    img = BR.forme('double_fente', n, d['a'], d['d'], 0.0)
+    assert img.sum() == d['energie']
+    for e in d['u']:
+        assert module(img, int(e['f'])) == pytest.approx(e['module'], rel=1e-9, abs=1e-8), e
+        assert e['direct'] == pytest.approx(e['module'], rel=1e-12, abs=1e-8)
+    assert BR.attendu('double_fente', n, d['a'], d['d'])[1] == pytest.approx(d['interfrange'])
+    r = s['reseau']
+    img = BR.forme('reseau', n, r['a'], r['p'], 0.0)
+    assert img.sum() == r['energie']
+    V = BR.tf(img)
+    for e in r['u']:
+        assert abs(V[c, (c + int(e['f'])) % n]) == pytest.approx(e['module'], abs=1e-8), e
+    pics = np.argwhere(np.abs(V) > 1e-8 * np.abs(V).max())
+    assert all(i == c and (j - c) % r['pas_des_pics'] == 0 for i, j in pics)      # rien hors des pics, rien hors de l'axe
+    assert BR.attendu('reseau', n, r['a'], r['p'])[1] == r['pas_des_pics']
+    dq = s['disque']
+    img = BR.forme('disque', n, dq['R'], 40.0, 0.0)
+    assert img.sum() == dq['pixels']
+    V = BR.tf(img)
+    for e in dq['u']:
+        assert V[c, c + int(e['f'])].real == pytest.approx(e['module'], abs=1e-8), e
+        assert e['module'] == pytest.approx(e['airy'], abs=0.01 * dq['pixels'])      # Airy à 1 % du pic près
+    assert BR.attendu('disque', n, dq['R'], 40.0)[1] == pytest.approx(dq['premier_zero_airy_R'], rel=1e-12)
+    assert dq['premier_zero'] == pytest.approx(dq['premier_zero_airy_R'], rel=0.01)
+    an = s['anneau']
+    img = BR.forme('anneau', n, an['R'], 40.0, 0.0)
+    assert img.sum() == an['pixels']
+    V = BR.tf(img)
+    for e in an['u']:
+        assert V[c, c + int(e['f'])].real == pytest.approx(e['module'], abs=1e-8), e
+    assert BR.attendu('anneau', n, an['R'], 40.0)[1] == pytest.approx(an['premier_zero_j0_rmoyen'], rel=1e-12)
+    assert an['premier_zero'] == pytest.approx(an['premier_zero_j0_rmoyen'], rel=0.01)
+    si = s['sinusoide']
+    img = BR.forme('sinusoide', n, 10.0, si['p'], 0.0)
+    V = BR.tf(img)
+    assert abs(V[c, c]) == pytest.approx(si['centre'], rel=1e-14)
+    fp = int(si['f_pic'])
+    assert abs(V[c, c + fp]) == pytest.approx(si['pic'], rel=1e-13)
+    assert abs(V[c, c - fp]) == pytest.approx(si['pic'], rel=1e-13)
+    assert (np.abs(V) > 1e-9 * si['centre']).sum() == 3
+    assert BR.parseval(img, V)[0] == pytest.approx(si['energie'], rel=1e-13)
+
+
+def test_bricolage_pinceau_hermitien_et_aller_retour():
+    """Traits dans le spectre : le symétrique suit (V(−f) = V(f)*), l'image refaite reste réelle ; aller-retour
+    exact ; une seule FFT par lecture quel que soit le nombre de traits ; échange module/phase."""
+    import numpy as np
+    from coupole.modules.anim import bricolage as BR
+    n = BR.N_BRICOLE
+    for cle in BR.FORMES:
+        img = BR.forme(cle, n, 30.0, 24.0, 30.0)
+        assert img.min() >= 0.0 and img.max() <= 1.0 + 1e-12, cle
+        V = BR.tf(img)
+        assert np.allclose(np.real(BR.tf_inverse_complexe(V)), img, atol=1e-12), cle
+        e_i, e_v = BR.parseval(img, V)
+        assert e_v == pytest.approx(e_i, rel=1e-12), cle
+    b = BR.Bricolage()
+    b.poser(BR.forme('jwst', n, 60.0))
+    b.spectre()
+    k = b.n_fft
+    A = b.valeur_pinceau('spectre')
+    pts = [(128 + 20 + t, 128 + 10 - t / 2) for t in range(40)]
+    for q0, q1 in zip(pts, pts[1:]):
+        b.trait('spectre', [q0, q1], 2.5, A)
+    b.trait('spectre', [(0.0, 0.0), (5.0, 128.0)], 1.0, A)                      # bords de Nyquist compris
+    b.trait('spectre', [(128.0, 128.0)], 0.0, 0.0)                              # le centre gommé
+    assert b.n_fft == k                                                         # aucune FFT pendant les traits
+    I = b.image()
+    assert b.n_fft == k + 1 and b.imag_max < 1e-13
+    V = b.spectre()
+    assert b.n_fft == k + 1 and BR.ecart_hermitien(V) < 1e-15
+    assert V[128, 128] == 0 and abs(V[128 - 10 + 20, 128 + 20]) == pytest.approx(A, rel=1e-14)
+    e_i, e_v = BR.parseval(I, V)
+    assert e_v == pytest.approx(e_i, rel=1e-12)
+    # pinceau dans l'image : la valeur posée, les cases touchées
+    b.zero()
+    b.trait('image', [(10.0, 10.0), (30.0, 10.0)], 2.0, 1.0)
+    I = b.image()
+    assert I[10, 10] == 1.0 and I[10, 30] == 1.0 and I[12, 20] == 1.0 and I[13, 20] == 0.0 and I[10, 33] == 0.0
+    assert BR.cases_pinceau(n, [(5.2, 7.7)], 0.0).sum() == 1
+    assert b.valeur_pinceau('image') == 1.0 and b.valeur_pinceau('spectre') == pytest.approx(I.sum())
+    # échange module/phase : chaque hybride ressemble à l'image qui lui donne sa phase
+    A_ = BR.forme('radiogalaxie', n)
+    B_ = BR.forme('jwst', n, 60.0)
+    ab, ba = BR.echange(BR.tf(A_), BR.tf(B_))
+    assert BR.correlation(ab, B_) > 0.5 > BR.correlation(ab, A_)
+    assert BR.correlation(ba, A_) > 0.3 > BR.correlation(ba, B_)
+    assert BR.correlation(A_, A_) == pytest.approx(1.0)
+    # image chargée : luminance Rec. 601, ligne 0 en bas ; place gardant les proportions
+    rgba = np.zeros((n, n, 4), dtype=np.uint8)
+    rgba[0, :, :] = (255, 0, 0, 255)
+    rgba[n - 1, :, :] = (0, 0, 255, 128)
+    g = BR.niveaux_de_gris(rgba.ravel(), n)
+    assert g[n - 1, 0] == pytest.approx(0.299) and g[0, 0] == pytest.approx(0.114 * 128 / 255)
+    assert BR.place_image(2, 1, n) == (0, 64, 256, 128) and BR.place_image(300, 600, n) == (64, 0, 128, 256)
+
+
+def test_bricolage_durees():
+    """Chaque opération (forme, trait, FFT, échange, rendu du panneau) en moins de 100 ms."""
+    import time
+    from coupole.modules.anim import bricolage as BR
+    n = BR.N_BRICOLE
+
+    def duree(f):
+        t = time.perf_counter()
+        f()
+        return time.perf_counter() - t
+    b = BR.Bricolage()
+    for cle in BR.FORMES:
+        assert duree(lambda: b.poser(BR.forme(cle, n, 60.0, 24.0, 15.0))) < 0.1, cle
+    assert duree(b.spectre) < 0.1
+    A = b.valeur_pinceau('spectre')
+    assert duree(lambda: b.trait('spectre', [(140.0, 130.0), (200.0, 180.0)], 30.0, A)) < 0.1
+    assert duree(b.image) < 0.1
+    V = b.spectre()
+    assert duree(lambda: BR.echange(V, V)) < 0.1
+
+
+def test_bricolage_interface(app_qt):
+    """Troisième montage : réglages montrés, forme posée, trait à la souris dans l'image puis dans le spectre (FFT à
+    l'affichage seulement), gomme, remise à zéro, image chargée, échange module/phase."""
+    import time
+    import numpy as np
+    from PyQt6.QtCore import QPointF
+    from PyQt6.QtGui import QColor, QImage
+    from coupole.modules.anim.animations.synthese import Synthese
+    a = Synthese()
+    a.resize(1100, 760)
+    a.montage.setCurrentIndex(a.montage.findData('bricoler'))
+    assert not a.forme._boite.isHidden() and a.masque._boite.isHidden() and not a.modele.isEnabled()
+    v = dict(a.valeurs())
+    assert v['L’image'] == 'double fente (largeur a, écart d = p)'
+    assert v['La théorie annonce'] == 'des franges tous les n / d = 6,4 cycles par champ, sous l’enveloppe de la fente'
+    assert v['Énergie : Σ I² et Σ |V|² / n² (Parseval)'] == '1\u202f280 et 1\u202f280'
+    assert v['Image réelle (symétrie hermitienne)'].startswith('oui')
+    a.forme.setCurrentIndex(a.forme.findData('disque'))
+    assert dict(a.valeurs())['La théorie annonce'].endswith('= 15,6 cycles par champ')     # 3,832 × 256 / (2π × 10)
+    a.taille.setValue(20.0)
+    assert dict(a.valeurs())['Énergie : Σ I² et Σ |V|² / n² (Parseval)'] == '1\u202f257 et 1\u202f257'
+    t = time.perf_counter()
+    a.image(1100, 700)
+    assert time.perf_counter() - t < 0.1
+    ax = a._ax_image
+    n0 = a.brico.n_fft
+    t = time.perf_counter()
+    assert a.presser(QPointF(ax.px(-60), ax.py(-60)), None)
+    for k in range(20):
+        a.glisser(QPointF(ax.px(-60 + 3 * k), ax.py(-60)), 0, 0)
+    assert time.perf_counter() - t < 0.1 and a.brico.n_fft == n0                  # aucune FFT pendant le trait
+    a.relacher(QPointF(0, 0))
+    assert a.brico.n_fft == n0 + 1
+    assert dict(a.valeurs())['L’image'] == 'disque (rayon a), retouchée'
+    assert 'La théorie annonce' not in dict(a.valeurs())
+    a.image(1100, 700)
+    ax = a._ax_module
+    a.outil.setCurrentIndex(a.outil.findData('gommer'))
+    assert a.presser(QPointF(ax.px(40), ax.py(40)), None)
+    a.glisser(QPointF(ax.px(60), ax.py(20)), 0, 0)
+    a.relacher(QPointF(0, 0))
+    V = a.brico.spectre()
+    assert V[128 + 40, 128 + 40] == 0 and V[128 - 40, 128 - 40] == 0
+    assert dict(a.valeurs())['Image réelle (symétrie hermitienne)'].startswith('oui')
+    a.remettre_a_zero()
+    v = dict(a.valeurs())
+    assert v['L’image'] == 'vide' and v['Énergie : Σ I² et Σ |V|² / n² (Parseval)'] == '0 et 0'
+    a.outil.setCurrentIndex(a.outil.findData('dessiner'))
+    a.image(1100, 700)
+    ax = a._ax_module
+    assert a.presser(QPointF(ax.px(8), ax.py(0)), None)                          # un point du spectre vide
+    a.relacher(QPointF(0, 0))
+    assert dict(a.valeurs())['L’image'] == 'un dessin'
+    I = a.brico.image()
+    assert I.max() > 0 and I.min() < 0 and a.brico.imag_max < 1e-12             # des franges réelles
+    # image chargée : PNG écrit ici, moitié blanche
+    import tempfile, os
+    q = QImage(40, 20, QImage.Format.Format_RGB32)
+    q.fill(QColor('black'))
+    for x in range(20):
+        for y in range(20):
+            q.setPixelColor(x, y, QColor('white'))
+    chemin = os.path.join(tempfile.mkdtemp(), 'essai.png')
+    assert q.save(chemin)
+    assert a.charger_fichier(chemin)
+    v = dict(a.valeurs())
+    assert v['L’image'] == 'l’image chargée'
+    e = float(v['Énergie : Σ I² et Σ |V|² / n² (Parseval)'].split(' et ')[0].replace('\u202f', '').replace('\xa0', '')
+              .replace(' ', '').replace(',', '.'))
+    assert 12000 < e < 21000
+    assert not a.charger_fichier(chemin + '.absent')
+    # échange module/phase
+    a.forme.setCurrentIndex(a.forme.findData('jwst'))
+    a.taille.setValue(60.0)
+    a.c_echange.setChecked(True)
+    v = dict(a.valeurs())
+    assert v['Module de l’image, phase de B'].startswith('corrélation ')
+    assert not a.image(1100, 700).isNull() and not a.image(420, 900).isNull()
+    a.reinitialiser()
+    assert a.montage.currentData() == 'synthese' and a.contenu == 'forme'
+
+
 # ---------------------------------------------------------------- les miroirs du JWST
 def test_jwst_airy_et_anneau_par_fft():
     """Disque plein de 6,5 m et anneau de Hubble (sans bras) : la FFT de la pupille échantillonnée redonne la tache

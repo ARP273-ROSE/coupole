@@ -4,6 +4,19 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Non publié
 
+- **Synthèse d'ouverture : troisième montage « bricoler »** (optique de Fourier à bricoler, idée du site « 2D FFT »
+  de monman53 cité en cours, l'idée seulement) : on dessine au pinceau dans l'image ou dans le module de sa
+  transformée (dessiner, gommer, rayon réglable) et l'autre panneau se refait en direct ; dans le spectre, la phase est
+  gardée et le point symétrique reçoit le conjugué, V(−f) = V(f)*, pour que l'image reste réelle. Phase affichée
+  (teinte). Formes toutes faites : point, fente, double fente, réseau, disque, anneau, hexagones du JWST (géométrie de
+  `pupille.py`), sinusoïde d'orientation et de période réglables, radiogalaxie, nébuleuse ; image PNG ou JPEG chargée
+  (niveaux de gris, 256 × 256, proportions gardées) ; remise à zéro ; échange module/phase avec une image B (chaque
+  hybride ressemble à l'image qui lui donne sa phase). Valeurs : ce que la théorie annonce (n/a, n/d, n/p, Airy, J₀),
+  Parseval, image réelle. Grille de 256 × 256 ; traits posés tout de suite, FFT une fois par image affichée ; moins
+  de 100 ms par opération.
+- SageMath : `outils/verif_anim/bricolage_verif.sage` → `tests/bricolage_sage.json` (Parseval, symétrie hermitienne,
+  aller-retour et règle du pinceau en arithmétique exacte ; fente, double fente, réseau, disque, anneau, sinusoïde par
+  sommes de Fourier directes) ; 5 tests dans `tests/test_anim_cours.py` ; manuels FR/EN (section, 2 captures, PDF).
 - **Les aberrations optiques (Seidel)** (nouvelle animation `aberrations`, télescopes ; cours « Ondes et instruments »,
   séance 6, transparents II.38-II.45) : les cinq aberrations du troisième ordre, W₀₄₀ ρ⁴ (sphérique), W₁₃₁ H ρ³ cos θ
   (coma), W₂₂₂ H² ρ² cos² θ (astigmatisme), W₂₂₀ H² ρ² (courbure de champ), W₃₁₁ H³ ρ cos θ (distorsion), réglées en λ

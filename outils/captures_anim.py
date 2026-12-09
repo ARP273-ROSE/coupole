@@ -80,7 +80,11 @@ VARIANTES = (('daylightsimulator_nord', 'daylightsimulator', {'projection': 'nor
              # aberrations de Seidel : un point à H = 0,8 au meilleur foyer ; la grille du champ ; les combinaisons
              ('aberrations', 'aberrations', {'champ': 0.8}),
              ('aberrations_champ', 'aberrations', {'montage': 'champ', 'defocus': -0.5}),
-             ('aberrations_telescopes', 'aberrations', {'montage': 'telescopes', 'telescope': 'rc'}))
+             ('aberrations_telescopes', 'aberrations', {'montage': 'telescopes', 'telescope': 'rc'}),
+             # optique de Fourier à bricoler : double fente et un trait dans le spectre ; échange module/phase (JWST)
+             ('aperturesynthesis_bricoler', 'aperturesynthesis', {'montage': 'bricoler'}),
+             ('aperturesynthesis_echange', 'aperturesynthesis', {'montage': 'bricoler', 'forme': 'jwst',
+                                                                 'taille': 60.0, 'echange': True}))
 
 
 def contenu_question(qid):
@@ -269,6 +273,15 @@ def variantes(app, dossier, langue, catalogue, seul=''):
             a.x = 0.25 if reglages.get('montage') == 'advection' else 0.999
         if nom == 'aberrations':                        # le point du champ au meilleur foyer
             a.meilleur_foyer()
+        if nom == 'aperturesynthesis_bricoler':         # un trait au pinceau dans le spectre (et son symétrique)
+            from PyQt6.QtCore import QPointF
+            a.resize(1100, 760)
+            a.image(1100, 760)
+            ax = a._ax_module
+            a.presser(QPointF(ax.px(20), ax.py(30)), None)
+            for k in range(1, 21):
+                a.glisser(QPointF(ax.px(20 + k), ax.py(30 - 2 * k)), 0, 0)
+            a.relacher(QPointF(ax.px(40), ax.py(-10)))
         a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp', 'xraymirrors', 'numericalsim',
                                              'aberrations') else (1100, 760)))
         a.show()

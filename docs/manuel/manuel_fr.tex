@@ -2223,6 +2223,28 @@ du cours (base de 1~km à 106,5~mm : 9,39~k$\lambda$, franges de 22″), $1{,}02
 $(2J_1(x)/x)^2=1/2$, dirty beam par somme de Fourier directe sur les cases mesurées ($10^{-12}$ près), pondération de
 Briggs et ses limites.
 \capture{img/anim_fourier_fr.png}{0.9}
+\emph{Optique de Fourier à bricoler} (montage « bricoler », non publié), idée reprise du site « 2D FFT » de monman53
+cité en cours (l'idée seulement) : trois panneaux, l'image ($256\times256$ pixels), le module de sa transformée
+(échelle logarithmique, six décades) et sa phase (teinte, de $-\pi$ à $\pi$ ; gris où le module est nul). On dessine
+au doigt ou à la souris dans l'image ou dans le module : \emph{dessiner} pose la plus forte valeur de l'image (ou le
+plus fort module du spectre) au début du trait, \emph{gommer} pose zéro ; rayon du pinceau réglable. Dans le spectre,
+la phase de chaque case est gardée et le point symétrique reçoit le conjugué, $V(-f)=V(f)^*$ (les cases qui sont leur
+propre symétrique restent réelles) : l'image refaite reste réelle. L'autre panneau se refait en direct : les traits
+sont posés tout de suite, la FFT n'est refaite qu'une fois par image affichée (moins de 100~ms par opération). Formes
+toutes faites (taille $a$, période $p$, orientation) : point, fente ($a\times n/4$), double fente (écart $d=p$), réseau
+(traits de largeur $a$ tous les $p$ pixels), disque, anneau (2 pixels d'épaisseur), hexagones du JWST (géométrie de
+« Les miroirs du JWST », diamètre $2a$), sinusoïde, radiogalaxie et nébuleuse (racine carrée des modèles) ;
+\emph{Charger une image…} (PNG ou JPEG, luminance $0{,}299\,R+0{,}587\,G+0{,}114\,B$, réduite à 256 pixels,
+proportions gardées, fond noir) ; \emph{Remettre à zéro}. Valeurs : ce que la théorie annonce pour la forme (zéros
+tous les $n/a$ de la fente, franges tous les $n/d$, pics tous les $n/p$, premier anneau noir à $3{,}832\,n/(2\pi a)$
+pour le disque et vers $2{,}405\,n/(2\pi(a-1))$ pour l'anneau), énergie $\sum I^2$ et $\sum|V|^2/n^2$ (Parseval),
+image réelle. Option \emph{Échanger module et phase avec une image B} : deux hybrides, dont chacun ressemble à l'image
+qui lui donne sa phase (corrélations affichées) : c'est la phase qui porte la forme. Contrôlé sous SageMath
+(\texttt{bricolage\_verif.sage}) : Parseval, symétrie hermitienne, aller-retour et règle du pinceau en arithmétique
+exacte sur une grille $8\times8$ ; fente (noyau de Dirichlet), double fente, réseau (rien hors des pics), disque (tache
+d'Airy à 1~\% du pic près), anneau (premier zéro de $J_0$ à 0,2~\% près) et sinusoïde par sommes de Fourier directes.
+\capture{img/anim_aperturesynthesis_bricoler_fr.png}{0.9}
+\capture{img/anim_aperturesynthesis_echange_fr.png}{0.9}
 
 \paragraph{Les miroirs du JWST (non publié).} \textbf{Les miroirs du JWST} (Télescopes), propre à Coupole, pour le
 cours « Ondes et instruments » (transparents III.9 et III.10). \emph{Premier montage, le trajet de la lumière} : coupe à

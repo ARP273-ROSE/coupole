@@ -141,7 +141,7 @@ def _operations(a):
             yield cle, lambda w=w: w.setValue(w.maxi)
             yield cle, lambda w=w: w.setValue((w.mini + w.maxi) / 2)
     for b in a.findChildren(QPushButton):
-        if b.isVisibleTo(a) and b.isEnabled():
+        if b.isVisibleTo(a) and b.isEnabled() and not b.property('dialogue'):   # pas les dialogues modaux
             yield 'bouton ' + b.text(), b.click
     for _ in range(3):
         yield 'pas', lambda: a.pas(0.1)

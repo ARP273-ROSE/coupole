@@ -4,6 +4,18 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+- **Aperture synthesis: third “tinker” set-up** (tinkering with Fourier optics, idea of the “2D FFT” site by
+  monman53 cited in class, the idea only): draw with a brush in the image or in the modulus of its transform (draw,
+  erase, adjustable radius) and the other panel is rebuilt live; in the spectrum the phase is kept and the mirror point
+  gets the conjugate, V(−f) = V(f)*, so that the image stays real. Phase shown (hue). Ready-made shapes: point, slit,
+  double slit, grating, disc, ring, JWST hexagons (geometry of `pupille.py`), sinusoid with adjustable orientation and
+  period, radio galaxy, nebula; loaded PNG or JPEG image (greyscale, 256 × 256, proportions kept); clear; modulus/phase
+  swap with an image B (each hybrid looks like the image that gives it its phase). Values: what theory predicts (n/a,
+  n/d, n/p, Airy, J₀), Parseval, real image. 256 × 256 grid; strokes applied at once, FFT once per displayed frame;
+  under 100 ms per operation.
+- SageMath: `outils/verif_anim/bricolage_verif.sage` → `tests/bricolage_sage.json` (Parseval, Hermitian symmetry,
+  round trip and brush rule in exact arithmetic; slit, double slit, grating, disc, ring, sinusoid by direct Fourier
+  sums); 5 tests in `tests/test_anim_cours.py`; FR/EN manuals (section, 2 screenshots, PDF).
 - **Optical Aberrations (Seidel)** (new animation `aberrations`, telescopes; “Waves and instruments” course, session 6,
   slides II.38-II.45): the five third-order aberrations, W₀₄₀ ρ⁴ (spherical), W₁₃₁ H ρ³ cos θ (coma), W₂₂₂ H² ρ²
   cos² θ (astigmatism), W₂₂₀ H² ρ² (field curvature), W₃₁₁ H³ ρ cos θ (distortion), set in λ at f/8 at the edge of the

@@ -2141,6 +2141,27 @@ re-derived from geometry (symbolic identity), ellipse, lecture numbers (1~km bas
 fringes 22″ apart), $1.029\,\lambda/D$ from the root of $(2J_1(x)/x)^2=1/2$, dirty beam by direct Fourier sum over the
 measured cells (to $10^{-12}$), Briggs weighting and its limits.
 \capture{img/anim_fourier_en.png}{0.9}
+\emph{Tinkering with Fourier optics} (“tinker” set-up, unreleased), an idea taken from the “2D FFT” site by monman53
+cited in class (the idea only): three panels, the image ($256\times256$ pixels), the modulus of its transform
+(logarithmic scale, six decades) and its phase (hue, from $-\pi$ to $\pi$; grey where the modulus is zero). Draw with a
+finger or the mouse in the image or in the modulus: \emph{draw} sets the largest value of the image (or the largest
+modulus of the spectrum) at the start of the stroke, \emph{erase} sets zero; adjustable brush radius. In the spectrum,
+the phase of each cell is kept and the mirror point gets the conjugate, $V(-f)=V(f)^*$ (cells that are their own mirror
+stay real): the rebuilt image stays real. The other panel is rebuilt live: strokes are applied at once, the FFT is
+redone only once per displayed frame (under 100~ms per operation). Ready-made shapes (size $a$, period $p$,
+orientation): point, slit ($a\times n/4$), double slit (spacing $d=p$), grating (lines of width $a$ every $p$ pixels),
+disc, ring (2 pixels thick), JWST hexagons (geometry of “JWST's Mirrors”, diameter $2a$), sinusoid, radio galaxy and
+nebula (square root of the models); \emph{Load an image…} (PNG or JPEG, luminance $0.299\,R+0.587\,G+0.114\,B$, scaled
+to 256 pixels, proportions kept, black background); \emph{Clear}. Values: what theory predicts for the shape (zeros of
+the slit every $n/a$, fringes every $n/d$, peaks every $n/p$, first dark ring at $3.832\,n/(2\pi a)$ for the disc and
+near $2.405\,n/(2\pi(a-1))$ for the ring), energy $\sum I^2$ and $\sum|V|^2/n^2$ (Parseval), real image. Option
+\emph{Swap modulus and phase with an image B}: two hybrids, each of which looks like the image that gives it its phase
+(correlations shown): the phase carries the shape. Checked in SageMath (\texttt{bricolage\_verif.sage}): Parseval,
+Hermitian symmetry, round trip and the brush rule in exact arithmetic on an $8\times8$ grid; slit (Dirichlet kernel),
+double slit, grating (nothing outside the peaks), disc (Airy pattern to within 1~\% of the peak), ring (first zero of
+$J_0$ to within 0.2~\%) and sinusoid by direct Fourier sums.
+\capture{img/anim_aperturesynthesis_bricoler_en.png}{0.9}
+\capture{img/anim_aperturesynthesis_echange_en.png}{0.9}
 
 \paragraph{JWST's mirrors (unreleased).} \textbf{JWST's Mirrors} (Telescopes), Coupole's own, for the “Waves and
 instruments” course (slides III.9 and III.10). \emph{First set-up, the light path}: a to-scale cross-section of the
