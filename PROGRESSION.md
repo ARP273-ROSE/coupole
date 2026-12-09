@@ -1907,3 +1907,20 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   ouvertures lentes (seeing 246 ms, spectrum010 211, drivingthroughsnow 202 ; budget 200) : tirage de l'écran
   (~35 ms à chaud) + premiers tableaux à froid, sur machine chargée. Garde-fou de confidentialité vert.
 - **Reste** : foyers et trains de miroirs (P16) ; ouverture de `seeing` à alléger si le budget se resserre.
+
+## 09/12/2026 — « Foyers et trains de miroirs » (`telescopefoci`, 119 animations, non publié)
+- `coupole/modules/anim/trains_miroirs.py` (noyau sans Qt), `animations/foyers.py`, `textes_foyers.py`. Trois montages :
+  VLT à l'échelle (VLT Report 58 : R1, K1, R2, K2, distances, M3, M2 avancé de 28,2 mm au Cassegrain ; train coudé
+  M4-M8 aux coordonnées du Report 61) et ses quatre foyers, focales recalculées (120,01 m pour 120 ; 108,78 m pour
+  108,827), f/D, échelles, champs, obstruction, transmission Rⁿ (Al 0,85 vieilli, > 0,90 neuf, Ag protégé 0,939
+  déduit, 10 µm Boccas 2004) ; Newton / Cassegrain / RC par tracé exact de rayons méridiens (racines stables de la
+  conique, éventail, meilleur plan par moindres carrés ; à 10′ : 34,9″, 0,50″, 0,008″) ; rotation de champ alt-az
+  (Report 63 : Cassegrain −p, Nasmyth p + a, coudé −p − a + A ; ω IERS 2010), courbes déroulées sur ± 6 h.
+- SageMath `outils/verif_anim/foyers_verif.sage` → `tests/foyers_sage.json` : chaîne en rationnels exacts, distances
+  du coudé à 1 mm, tracé exact en 100 bits, coniques exactes du RC (−1,004 67 ; −1,669 00 pour −1,004 69 ; −1,669 26),
+  formules de rotation dérivées symboliquement (écart 6e-30), tableau 1 du Report 63 refait (26,04′/s pour 26,03 ;
+  −23,21 et −23,27″/s). 5 tests dans `tests/test_anim_cours.py` ; dessin < 16 ms par montage.
+- Fiche `telescopes_telescopes` liée ; manuels FR/EN (section + 3 captures via `captures_anim.py`, variantes
+  `telescopefoci*`, PDF recompilés) ; NOTICE (sources, déduit, choix de dessin), CHANGELOG FR/EN, README (119,
+  « vingt-deux animations tirées des cours »).
+- Chantier S06-S07 terminé (jwstmirrors, seeing, telescopefoci).

@@ -467,3 +467,35 @@ sous-harmoniques, donne en moyenne 89 à 94 % de 6,88 (r/r₀)^(5/3) jusqu'à 4 
 de Nyquist manque) et 81 % au quart de l'écran ; au-delà de D/r₀ = 64, le champ de l'image est réduit (affiché).  Pour D < r₀, la pose longue simulée reste
 d'environ 10 % plus étroite que la théorie (le basculement d'ensemble, porté par les grandes échelles, est un peu
 sous-représenté).
+
+Foyers et trains de miroirs / Telescope Foci and Mirror Trains (coupole/modules/anim/trains_miroirs.py, animations/foyers.py)
+-----------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Valeurs publiées (vérifiées
+par SageMath : outils/verif_anim/foyers_verif.sage → tests/foyers_sage.json) / published values:
+  - Merkle, Delabre et Enard, « Design of telescope optics », VLT Report 58, ESO (décembre 1989) : R1 = 28 800 mm,
+    K1 = −1,004 69, R2 = 4 553,57 mm, K2 = −1,669 26, M1–M2 12 396,4 mm, M3 → Nasmyth 6 800 mm, M3 → Cassegrain
+    5 000 mm, M2 avancé de 28,2 mm au Cassegrain, M3 plan de 866 × 1 242 mm, pas de foyer primaire ; § 13 :
+    efficacité visible moyenne ≈ 72 % (Cassegrain) et 61 % (Nasmyth) en aluminium, ≈ 75 % au Nasmyth avec M2 et M3
+    en argent protégé ;
+  - ESO, « Requirements for VLT UT Instruments », VLT-SPE-ESO-10000-2723, éd. 1 (2005) : Nasmyth f/15, 120 000 mm,
+    582 µm/″, champ 30′ ; Cassegrain f/13,4106 (pupille 8 115 mm), 108 827 mm, 528 µm/″, champ 15′ ; obstruction de
+    M2 1 116 mm ; réflectivité > 90 % à 670 nm à neuf, ≈ 85 % après 18 mois ; exigence de rotation de champ ;
+  - Avila, Delabre, Enard et Merkle, VLT Report 61, ESO (1990) : train coudé M4–M8 (coordonnées du tableau 4,
+    diamètres), F/49,9, 1 936 µm/″, focale 399 m, champ 2′, « high efficiency coatings are mandatory » ;
+  - Avila et Wirenstrand, VLT Report 63, ESO (1991) : formules de rotation de champ aux foyers Cassegrain, Nasmyth
+    et coudé d'une monture alt-azimutale (dérivées symboliquement par Sage ; tableau 1 refait : 26,04′/s pour 26,03,
+    −23,21″/s pour −23,21) ;
+  - Boccas et al., « Coating Gemini's mirrors with protected silver », Gemini Newsletter 29 (2004) : réflectivité à
+    10 µm, aluminium neuf 98,7 %, argent protégé 99,1 % ;
+  - D. J. Schroeder, « Astronomical Optics », 2ᵉ éd., Academic Press (2000), chap. 5-6 : coniques du Cassegrain
+    classique et du Ritchey-Chrétien au troisième ordre, coma d'un paraboloïde 3θ/(16 N²) ;
+  - vitesse de rotation de la Terre ω = 7,292 115 × 10⁻⁵ rad·s⁻¹ : IERS Conventions (2010), tableau 1.1.
+Recalculé, pas publié / recomputed, not published: focales et f/D (chaîne paraxiale ; 120,01 m pour 120, 108,78 m
+pour 108,827), coniques exactes du RC (Sage : −1,004 67 et −1,669 00, à comparer aux valeurs publiées), tracés
+exacts de rayons méridiens, éventails et étalements au meilleur plan.
+Déduit / deduced: réflectivité visible de l'argent protégé 0,939 = √(0,75/0,85) (déduite des 75 % du Report 58, en
+admettant 0,85 pour l'aluminium vieilli) ; 0,90 « aluminium neuf » est une borne inférieure (« > 90 % »).
+Choix de dessin ou de modèle, non mesurés / drawing or modelling choices, not measured: trou central de M1 dessiné
+schématiquement (± 0,5 m) ; diagonale du Newton à 5 m du foyer ; le foyer primaire (qui n'existe pas au VLT) est
+traité comme le Cassegrain pour la rotation ; latitude par défaut −24,62° (Paranal arrondi) ; focale du coudé non
+recalculée (valeur publiée) ; tracé de rayons restreint au plan méridien.

@@ -4,6 +4,19 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Non publié
 
+- **Foyers et trains de miroirs** (nouvelle animation `telescopefoci`, télescopes ; cours DU ECU « Ondes et
+  instruments », thèmes II.36-II.43) : trois montages. (1) Un télescope du VLT à l'échelle (VLT Report 58) et ses
+  quatre foyers, primaire, Cassegrain, Nasmyth et coudé (train M4–M8 du Report 61) : rayons tracés, focales recalculées
+  (120,01 m pour 120 au Nasmyth, 108,78 m pour 108,827 au Cassegrain), f/D, échelles, champs, obstruction ; transmission
+  Rⁿ selon le nombre de miroirs et le revêtement (aluminium vieilli ou neuf, argent protégé, à 10 µm). (2) Newton,
+  Cassegrain classique et Ritchey-Chrétien comparés par tracé exact de rayons méridiens à travers les coniques :
+  éventail des aberrations transverses, mise au point sur la surface focale courbe, étalement (à 10′ : 35″, 0,50″,
+  0,008″), coma 3θ/(16 N²), coniques du RC au troisième ordre (Schroeder) face aux publiées. (3) La rotation de champ
+  d'une monture alt-azimutale aux foyers Cassegrain, Nasmyth et coudé selon l'angle horaire et la déclinaison
+  (formules du VLT Report 63, dont cos φ cos A / cos a) : orientation et vitesse sur la nuit, rotation pendant la pose.
+- SageMath : `outils/verif_anim/foyers_verif.sage` → `tests/foyers_sage.json` (chaîne paraxiale en rationnels exacts,
+  distances du train coudé, tracé exact en 100 bits et coniques exactes du RC, formules de rotation dérivées
+  symboliquement, tableau 1 du Report 63 refait) ; tests dans `tests/test_anim_cours.py`.
 - **Seeing contre diffraction** (nouvelle animation `seeing`, télescopes ; cours DU ECU « Ondes et instruments »,
   transparents II.43-II.49) : un écran de phase de Kolmogorov (FFT de 512 × 512 et 5 × 8 sous-harmoniques, méthode
   de McGlamery 1976 et Lane et al. 1992) passe devant le télescope, poussé par le vent (turbulence figée de Taylor) ;

@@ -49,7 +49,11 @@ VARIANTES = (('daylightsimulator_nord', 'daylightsimulator', {'projection': 'nor
              ('gravite_echelle', 'gravityorbits', {'scenario': 'soleil_terre_lune', 'mode': 'echelle'}),
              ('gravite_iss', 'gravityorbits', {'scenario': 'terre_iss', 'grille': True, 'ruban': True,
                                                'vecteurs_vitesse': True}),
-             ('gravite_libre', 'gravityorbits', {'scenario': 'libre', 'grille': True}))
+             ('gravite_libre', 'gravityorbits', {'scenario': 'libre', 'grille': True}),
+             # foyers et trains de miroirs : coudé du VLT, Newton à 10′, rotation de champ au Nasmyth
+             ('telescopefoci', 'telescopefoci', {'foyer': 'coude'}),
+             ('telescopefoci_newton', 'telescopefoci', {'montage': 'combinaisons', 'combinaison': 'newton'}),
+             ('telescopefoci_rotation', 'telescopefoci', {'montage': 'rotation'}))
 
 
 def contenu_question(qid):

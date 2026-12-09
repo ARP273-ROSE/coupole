@@ -4,6 +4,19 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+- **Telescope Foci and Mirror Trains** (new animation `telescopefoci`, telescopes; DU ECU “Waves and instruments”
+  course, themes II.36-II.43): three set-ups. (1) A VLT unit telescope to scale (VLT Report 58) and its four foci,
+  prime, Cassegrain, Nasmyth and coudé (M4–M8 train of Report 61): ray paths, recomputed focal lengths (120.01 m for
+  120 at Nasmyth, 108.78 m for 108.827 at Cassegrain), f-ratios, plate scales, fields, obstruction; transmission Rⁿ by
+  number of mirrors and coating (aged or fresh aluminium, protected silver, at 10 µm). (2) Newtonian, classical
+  Cassegrain and Ritchey-Chrétien compared by exact meridional ray tracing through the conics: transverse ray fan,
+  refocusing on the curved focal surface, spread (at 10′: 35″, 0.50″, 0.008″), coma 3θ/(16 N²), third-order RC conics
+  (Schroeder) against the published ones. (3) Field rotation of an alt-azimuth mount at the Cassegrain, Nasmyth and
+  coudé foci as a function of hour angle and declination (formulas of VLT Report 63, including cos φ cos A / cos a):
+  orientation and rate over the night, rotation during the exposure.
+- SageMath: `outils/verif_anim/foyers_verif.sage` → `tests/foyers_sage.json` (paraxial chain in exact rationals, coudé
+  train distances, exact ray trace at 100 bits and exact RC conics, rotation formulas derived symbolically, Table 1 of
+  Report 63 recomputed); tests in `tests/test_anim_cours.py`.
 - **Seeing versus Diffraction** (new `seeing` animation, telescopes; “Waves and instruments” course, slides
   II.43-II.49): a Kolmogorov phase screen (512 × 512 FFT and 5 × 8 subharmonics, the method of McGlamery 1976 and Lane
   et al. 1992) is blown across the telescope (Taylor frozen turbulence); short exposure (an Airy spot that dances when

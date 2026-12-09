@@ -64,6 +64,7 @@ ANIMATIONS = (
     ('aperturesynthesis', 'telescopes', 'Aperture Synthesis', 'Coupole', 'synthese:Synthese'),
     ('jwstmirrors', 'telescopes', "JWST's Mirrors", 'Coupole', 'jwst:Jwst'),
     ('seeing', 'telescopes', 'Seeing versus Diffraction', 'Coupole', 'seeing:Seeing'),
+    ('telescopefoci', 'telescopes', 'Telescope Foci and Mirror Trains', 'Coupole', 'foyers:Foyers'),
     # fin des animations de cours 0.12.0
     ('smallangledemo', 'ancientastro', 'Small-Angle Approximation Demonstrator', 'ancientastro/smallangledemo.swf',
      'petits_angles:PetitsAngles'),
@@ -253,6 +254,7 @@ HORS_CLASSACTION = {'antikythera': ('Anticythere3D', 'https://github.com/ARP273-
                     'aperturesynthesis': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'jwstmirrors': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'seeing': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
+                    'telescopefoci': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'resonances': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'precession': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'libration': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
@@ -264,10 +266,11 @@ HORS_CLASSACTION = {'antikythera': ('Anticythere3D', 'https://github.com/ARP273-
 # (Renaissance : lois de Kepler et de Newton), étoiles filantes et radiant (petits corps du Système solaire) ;
 # 0.11.0 : interférences et interférométrie (Télescopes), occultation stellaire (petits corps), mécanisme de
 # Kozai-Lidov et points de Lagrange (Renaissance) ; 0.13.0 : synthèse d'ouverture (Télescopes) ; ensuite : les
-# miroirs du JWST, seeing contre diffraction (Télescopes)
+# miroirs du JWST, seeing contre diffraction, foyers et trains de miroirs (Télescopes)
 LOT9 = ('resolution', 'orbitalelements', 'hohmann', 'meteorradiant', 'interferometry', 'occultation', 'kozai', 'lagrange',
         'aediagram', 'gravityassist', 'impactcrater', 'libration', 'precession', 'resonances', 'roche',
-        'secularprecession', 'mutualevents', 'meteoroidtrails', 'aperturesynthesis', 'jwstmirrors', 'seeing')
+        'secularprecession', 'mutualevents', 'meteoroidtrails', 'aperturesynthesis', 'jwstmirrors', 'seeing',
+        'telescopefoci')
 ORDRE = LOT1 + LOT1_BIS + LOT2 + LOT2_BIS + LOT3 + LOT4 + LOT5 + LOT6 + LOT7 + LOT8 + LOT9
 
 

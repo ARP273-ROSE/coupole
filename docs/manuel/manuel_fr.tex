@@ -2281,6 +2281,39 @@ pour $D<r_0$, où la largeur vient surtout de ce basculement, porté par les gra
 10~\% plus étroite.
 \capture{img/anim_seeing_petit_fr.png}{0.9}
 
+\paragraph{Foyers et trains de miroirs (non publié).} \textbf{Foyers et trains de miroirs} (Télescopes), propre à
+Coupole, pour le cours « Ondes et instruments » (thèmes II.36 à II.43). Trois montages. \emph{Foyers du VLT} : un
+télescope unitaire du VLT à l'échelle, d'après sa prescription publiée (VLT Report 58 : $R_1=28\,800$~mm,
+$K_1=-1{,}00469$, $R_2=4\,553{,}57$~mm, $K_2=-1{,}66926$), et ses quatre foyers : primaire (que le VLT n'a pas),
+Cassegrain sous M1 (M2 avancé de 28,2~mm), Nasmyth sur le côté par le miroir plan M3, coudé par le train M4--M8 du
+VLT Report 61, dessiné avec les coordonnées publiées. Les focales sont recalculées par la chaîne paraxiale
+(120,01~m pour 120 au Nasmyth, 108,78~m pour 108,827 au Cassegrain) ; f/D, échelle, champ et obstruction sont donnés
+avec les valeurs de l'ESO. Les barres montrent la transmission $R^n$ selon le nombre de miroirs : aluminium vieilli
+(0,85, qui redonne les 72 et 61~\% du Report 58), neuf ($>0{,}90$), argent protégé (0,939, \emph{déduit} des 75~\% du
+Report 58 au Nasmyth), et à 10~µm (Boccas 2004).
+\capture{img/anim_telescopefoci_fr.png}{0.9}
+\emph{Newton, Cassegrain, RC} : tracé exact de rayons méridiens à travers les coniques (intersection exacte avec
+$x^2-2Rw+(1+K)w^2=0$), pour un champ de 0 à 15$'$ ; l'éventail des aberrations transverses est montré au plan
+focal paraxial et au meilleur plan pour ce champ (la surface focale est courbe). À 10$'$ du centre, le Newton
+(paraboloïde f/1,8) étale l'image sur 35$''$ (coma $3\theta/(16N^2)$), le Cassegrain classique sur 0,50$''$, le
+Ritchey-Chrétien sur 0,008$''$. Les coniques du RC au troisième ordre (Schroeder 2000) sont affichées à côté des
+publiées.
+\capture{img/anim_telescopefoci_newton_fr.png}{0.9}
+\emph{Rotation de champ} : pour une monture alt-azimutale, l'orientation du champ et sa vitesse au fil de la nuit aux
+foyers Cassegrain ($-p$), Nasmyth ($p+a$) et coudé ($-p-a+A$), avec les formules du VLT Report 63 :
+$\mathrm{d}p/\mathrm{d}t=\omega\cos\varphi\cos A/\cos a$ (azimut compté du sud vers l'ouest),
+$\mathrm{d}a/\mathrm{d}t=-\omega\sin A\cos\varphi$, $\omega=7{,}292115\times10^{-5}$~rad\,s$^{-1}$ (IERS 2010) ;
+bande colorée : la pose, et la rotation pendant celle-ci, avec la traînée qu'elle laisserait au bord du champ sans
+dérotateur. La vitesse s'envole quand l'astre passe près du zénith.
+\capture{img/anim_telescopefoci_rotation_fr.png}{0.9}
+Contrôlé sous SageMath (\texttt{foyers\_verif.sage}) : la chaîne paraxiale en rationnels exacts ; les distances du
+train coudé (à 1~mm des publiées) et son échelle (1934 pour 1936~µm$/''$) ; les transmissions ; le tracé exact en
+100~bits (mêmes éventails à $10^{-6}$~µm près), les coniques exactes du RC ($-1{,}00467$ et $-1{,}66900$) ; les
+formules de rotation dérivées symboliquement, et le tableau~1 du Report 63 refait (26,04$'$ par seconde pour 26,03 ;
+$-23{,}21''$ par seconde pour $-23{,}21$). Valeurs déduites ou choisies (argent protégé, trou de M1 dessiné, diagonale
+du Newton à 5~m du foyer, foyer primaire traité comme le Cassegrain pour la rotation) : voir NOTICE.
+
+
 
 \paragraph{Temps sidéral et angle horaire : l'hémisphère Sud.} L'arc de l'angle horaire est affiché par défaut (un
 choix déjà fait est gardé). La fiche « Ce qu'il faut voir » porte un encadré \emph{Dans l'hémisphère Sud} :

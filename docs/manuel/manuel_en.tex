@@ -2197,6 +2197,38 @@ few per cent when $D\gg r_0$ (after enough exposures: the overall tilt converges
 comes mostly from that tilt, carried by the large scales, the simulation stays about 10~\% narrower.
 \capture{img/anim_seeing_petit_en.png}{0.9}
 
+\paragraph{Telescope foci and mirror trains (unreleased).} \textbf{Telescope Foci and Mirror Trains} (Telescopes),
+Coupole's own, for the “Waves and instruments” course (themes II.36 to II.43). Three set-ups. \emph{VLT foci}: a VLT
+unit telescope to scale, from its published prescription (VLT Report 58: $R_1=28\,800$~mm, $K_1=-1.00469$,
+$R_2=4\,553.57$~mm, $K_2=-1.66926$), and its four foci: prime (which the VLT does not have), Cassegrain below M1 (M2
+moved by 28.2~mm), Nasmyth on the side through the flat mirror M3, coudé through the M4--M8 train of VLT Report 61,
+drawn with the published coordinates. Focal lengths are recomputed by the paraxial chain (120.01~m for 120 at Nasmyth,
+108.78~m for 108.827 at Cassegrain); f-ratio, plate scale, field and obstruction are given with ESO's values. The bars
+show the transmission $R^n$ by number of mirrors: aged aluminium (0.85, which gives back the 72 and 61~\% of Report
+58), fresh ($>0.90$), protected silver (0.939, \emph{deduced} from the 75~\% of Report 58 at Nasmyth), and at
+10~µm (Boccas 2004).
+\capture{img/anim_telescopefoci_en.png}{0.9}
+\emph{Newton, Cassegrain, RC}: exact meridional ray tracing through the conics (exact intersection with
+$x^2-2Rw+(1+K)w^2=0$), for a field of 0 to 15$'$; the transverse ray fan is shown at the paraxial focal plane and at
+the best plane for that field (the focal surface is curved). 10$'$ off axis, the Newtonian (an f/1.8 paraboloid)
+spreads the image over 35$''$ (coma $3\theta/(16N^2)$), the classical Cassegrain over 0.50$''$, the
+Ritchey-Chrétien over 0.008$''$. The third-order RC conics (Schroeder 2000) are shown next to the published ones.
+\capture{img/anim_telescopefoci_newton_en.png}{0.9}
+\emph{Field rotation}: for an alt-azimuth mount, the field orientation and its rate through the night at the
+Cassegrain ($-p$), Nasmyth ($p+a$) and coudé ($-p-a+A$) foci, with the formulas of VLT Report 63:
+$\mathrm{d}p/\mathrm{d}t=\omega\cos\varphi\cos A/\cos a$ (azimuth counted from south towards west),
+$\mathrm{d}a/\mathrm{d}t=-\omega\sin A\cos\varphi$, $\omega=7.292115\times10^{-5}$~rad\,s$^{-1}$ (IERS 2010);
+shaded band: the exposure, and the rotation during it, with the trail it would leave at the edge of the field without
+a derotator. The rate soars when the object passes near the zenith.
+\capture{img/anim_telescopefoci_rotation_en.png}{0.9}
+Checked in SageMath (\texttt{foyers\_verif.sage}): the paraxial chain in exact rationals; the coudé train distances
+(within 1~mm of the published ones) and its scale (1934 for 1936~µm$/''$); the transmissions; the exact ray trace at
+100~bits (same fans within $10^{-6}$~µm), the exact RC conics ($-1.00467$ and $-1.66900$); the rotation formulas
+derived symbolically, and Table~1 of Report 63 recomputed (26.04$'$ per second for 26.03; $-23.21''$ per second for
+$-23.21$). Deduced or chosen values (protected silver, drawn M1 hole, Newtonian diagonal 5~m from the focus, prime
+focus treated as Cassegrain for rotation): see NOTICE.
+
+
 
 \paragraph{Sidereal time and hour angle: the southern hemisphere.} The hour angle arc is shown by default (a choice
 already made is kept). The “What to look for” card has an \emph{In the southern hemisphere} box:

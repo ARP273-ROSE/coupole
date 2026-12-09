@@ -1652,3 +1652,170 @@ def test_seeing_interface(app_qt):
     assert dict(a.valeurs())['Temps de cohérence τ₀ = 0,314 r₀/v'] == '—'
     a.reinitialiser()
     assert a.graine == 1 and a.d.value() == 1.0
+
+
+# ---------------------------------------------------------------- foyers et trains de miroirs
+def test_foyers_chaine_paraxiale_vlt():
+    """Focales Nasmyth et Cassegrain recalculées depuis le Report 58 (Sage, rationnels exacts) et comparées aux
+    valeurs de l'ESO ; M3 retombe à 2,5 m (Report 61) et le foyer Cassegrain à 5 m sous M3 (Report 58)."""
+    from coupole.modules.anim import trains_miroirs as T
+    s = sage('foyers')['chaine']
+    n, c = T.chaine(), T.chaine(T.DEPLACEMENT_M2)
+    for k in ('a2', 'b2', 'm', 'efl', 'z_foyer'):
+        kk = 'y_foyer' if k == 'z_foyer' else k
+        assert n[kk] == pytest.approx(s['nasmyth'][k], rel=1e-12), k
+        assert c[kk] == pytest.approx(s['cassegrain'][k], rel=1e-12), k
+    assert T.y_m3() == pytest.approx(s['z_m3'], rel=1e-12)
+    assert abs(T.y_m3() - 2.5) < 0.003 and abs(s['ecart_cass_mm']) < 4.0
+    assert abs(s['ecart_nasmyth_publie']) < 2e-4 and abs(s['ecart_cass_publie']) < 5e-4
+    assert T.foyer('nasmyth')['f_d'] == pytest.approx(s['f_nasmyth'], rel=1e-12)
+    assert T.foyer('cassegrain')['f_d'] == pytest.approx(s['f_cass_8115'], rel=1e-12)
+    assert T.foyer('cassegrain')['f_d'] == pytest.approx(T.F_CASSEGRAIN_PUBLIE, abs=0.006)
+    assert T.foyer('nasmyth')['echelle_um'] == pytest.approx(s['echelle_nasmyth_um'], rel=1e-12)
+    assert round(T.foyer('nasmyth')['echelle_um']) == T.ECHELLE_PUBLIEE['nasmyth']
+    assert abs(T.foyer('cassegrain')['echelle_um'] - T.ECHELLE_PUBLIEE['cassegrain']) < 1.0
+    assert T.foyer('primaire')['f_d'] == pytest.approx(s['f_primaire'])
+
+
+def test_foyers_coude_et_transmissions():
+    from coupole.modules.anim import trains_miroirs as T
+    s = sage('foyers')
+    c = s['coude']
+    # distances entre miroirs recalculées des coordonnées : à 1 mm des valeurs publiées
+    assert c['ecart_max_mm'] <= 1.0
+    assert T.foyer('coude')['echelle_um'] == pytest.approx(c['echelle_um'], rel=1e-12)
+    assert abs(c['echelle_um'] - T.ECHELLE_PUBLIEE['coude']) < 2.0
+    for k, r in T.REVETEMENTS:
+        for n in (1, 2, 3, 8):
+            assert T.transmission(r, n) == pytest.approx(s['transmission'][k][str(n)], rel=1e-12), (k, n)
+    t = s['transmission']
+    assert T.R_ARGENT_VISIBLE == pytest.approx(t['r_ag_deduit'], rel=1e-12)
+    # 0,85 redonne les 72 % et 61 % du Report 58 (racines à 0,2 % près)
+    assert abs(t['racines_report58']['cass_72'] - 0.85) < 0.002 and abs(t['racines_report58']['nasmyth_61'] - 0.85) < 0.002
+    assert T.obstruction() == pytest.approx(s['obstruction'], rel=1e-12)
+    assert [T.N_MIROIRS[k] for k in T.FOYERS] == [1, 2, 3, 8]
+
+
+def test_foyers_trace_exact_et_coniques():
+    """Tracé exact (Sage : racines du polynôme en 100 bits) : éventails aux mêmes points, étalements, mise au point ;
+    coniques du Ritchey-Chrétien (3ᵉ ordre de Schroeder, Sage) proches des valeurs publiées."""
+    import math as m
+    from coupole.modules.anim import trains_miroirs as T
+    s = sage('foyers')
+    ev = s['eventails']
+    assert T.N_EVENTAIL == ev['grille_n']
+    for comb, cas in ev['cas'].items():
+        for th, w in cas.items():
+            t = float(th) / 60.0 * m.pi / 180.0
+            ref = 0.5 * (T.tracer(comb, 1e-3, t)[1] + T.tracer(comb, -1e-3, t)[1])
+            for p, e in zip(ev['p'], w['eps_um']):
+                assert (T.tracer(comb, p, t)[1] - ref) * 1e6 == pytest.approx(e, abs=1e-6), (comb, th, p)
+            e = T.eventail(comb, float(th))
+            assert e['etalement'] * 1e6 == pytest.approx(w['etalement_um'], abs=1e-6)
+            assert e['etalement_net'] * 1e6 == pytest.approx(w['etalement_net_um'], abs=1e-6)
+            assert e['mise_au_point'] * 1e3 == pytest.approx(w['mise_au_point_mm'], abs=1e-6)
+    # sur l'axe : Newton et Cassegrain classique parfaits ; RC publié à quelques µm
+    assert ev['cas']['newton']['0']['etalement_um'] < 1e-6 and ev['cas']['cassegrain']['0']['etalement_um'] < 1e-5
+    assert ev['cas']['rc']['0']['etalement_um'] < 5.0
+    # à 10′ au meilleur plan : Newton ≈ 35″, Cassegrain ≈ coma d'un f/15 (0,5″), RC < 0,01″
+    assert 34 < ev['cas']['newton']['10']['etalement_net_sec'] < 36
+    assert ev['cas']['cassegrain']['10']['etalement_net_sec'] == pytest.approx(
+        T.coma_parabole_sec(10, T.chaine()['efl'] / 8.0), rel=0.03)
+    assert ev['cas']['rc']['10']['etalement_net_sec'] < 0.01
+    co = s['coma']
+    assert T.coma_parabole_sec(10, 1.8) == pytest.approx(co['newton_10'], rel=1e-12)
+    assert co['cassegrain_2_mesure_sec'] == pytest.approx(co['cassegrain_2_theorie_sec'], rel=0.005)
+    rc = s['rc']
+    k1, k2 = T.rc_troisieme_ordre()
+    assert k1 == pytest.approx(rc['K1_3e_ordre'], rel=1e-12) and k2 == pytest.approx(rc['K2_3e_ordre'], rel=1e-12)
+    assert T.k2_cassegrain_classique() == pytest.approx(rc['K2_cassegrain_classique'], rel=1e-12)
+    for k in ('K1', 'K2'):
+        assert abs(rc[k + '_exact'] - rc[k + '_publie']) < abs(rc[k + '_3e_ordre'] - rc[k + '_publie'])
+    assert (T.K1, T.K2) == (rc['K1_publie'], rc['K2_publie'])
+
+
+def test_foyers_rotation_de_champ():
+    """Formules du Report 63 confirmées par dérivation symbolique ; tableau 1 du Report 63 refait (Sage) ; positions,
+    vitesses et rotation pendant une pose comparées à Sage (intégrale numérique)."""
+    from coupole.modules.anim import trains_miroirs as T
+    import math as m
+    s = sage('foyers')
+    r = s['rotation']
+    assert r['formules_ecart_max'] < 1e-20
+    assert T.OMEGA_SEC == pytest.approx(r['omega_sec'], rel=1e-12)
+    for c in r['cas']:
+        a, A, p = T.positions(c['phi'], c['dec'], c['h'])
+        assert m.degrees(a) == pytest.approx(c['hauteur'], abs=1e-9)
+        assert m.degrees(A) == pytest.approx(c['azimut_sud'], abs=1e-9)
+        assert m.degrees(p) == pytest.approx(c['parallactique'], abs=1e-9)
+        assert T.taux_rotation(c['foyer'], c['phi'], c['dec'], c['h']) == pytest.approx(c['taux_sec'], rel=1e-9)
+        assert T.rotation_pendant(c['foyer'], c['phi'], c['dec'], c['h'], c['pose']) == pytest.approx(
+            c['rotation_deg'], abs=1e-6), c
+    t = s['report63']
+    assert t['cass_ON_min_par_s'] == pytest.approx(t['publie']['cass_ON'], rel=0.002)
+    assert t['nasmyth_ON_min_par_s'] == pytest.approx(t['publie']['nasmyth_ON'], rel=0.002)
+    assert t['cass_OS_min_par_s'] == pytest.approx(t['publie']['cass_OS'], rel=0.002)
+    assert t['coude_ON_sec_par_s'] == pytest.approx(t['publie']['coude_ON'], rel=0.001)
+    assert t['coude_OS_sec_par_s'] == pytest.approx(t['publie']['coude_OS'], rel=0.001)
+    # le noyau avec ω₀ = 15″/s redonne la même chose
+    lat = -(24 + 37 / 60)
+    assert T.taux_rotation('cassegrain', lat, -(24 + 7 / 60), 0.0) / T.OMEGA_SEC * 15 / 60 == pytest.approx(
+        t['cass_ON_min_par_s'], rel=1e-9)
+    assert T.taux_rotation('coude', lat, -(24 + 7 / 60), -6.0) / T.OMEGA_SEC * 15 == pytest.approx(
+        t['coude_ON_sec_par_s'], rel=1e-9)
+    # courbe déroulée : continue malgré le passage près du zénith
+    c = T.courbe_angle('cassegrain', -24.62, -24.0, -1.0, 1.0, 240)
+    assert all(abs(c[i + 1][1] - c[i][1]) < 30.0 for i in range(len(c) - 1))
+    assert 150.0 < abs(c[-1][1] - c[0][1]) < 180.0          # presque un demi-tour en deux heures
+
+
+def test_foyers_interface(app_qt):
+    import time
+    from coupole.modules.anim.animations.foyers import Foyers
+    a = Foyers()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Focale équivalente'] == '120,01 m calculée (publiée : 120 m)'
+    assert v['Transmission des miroirs Rⁿ'] == '61,4 % (R = 0,850, n = 3)'
+    assert v['Échelle au foyer'] == '582 µm par seconde d’arc, soit 1,72″ par mm (publiée : 582 µm)'
+    assert v['Champ total (publié)'] == '30′, soit 1 047 mm au foyer'
+    assert not a.image(1100, 700).isNull()
+    a.foyer.setCurrentIndex(a.foyer.findData('cassegrain'))
+    assert dict(a.valeurs())['Rapport f/D'] == 'f/13,41 (publié : f/13,4106, pupille de 8,115 m)'
+    a.foyer.setCurrentIndex(a.foyer.findData('coude'))
+    a.revetement.setCurrentIndex(a.revetement.findData('ag_visible'))
+    v = dict(a.valeurs())
+    assert v['Focale équivalente'].startswith('399 m') and v['Transmission des miroirs Rⁿ'].startswith('60,6 %')
+    assert not a.image(700, 900).isNull()
+    a.montage.setCurrentIndex(a.montage.findData('combinaisons'))
+    assert not a.latitude.isEnabled() and a.champ.isEnabled()
+    v = dict(a.valeurs())
+    assert v['Coniques K₁, K₂'] == 'K₁ = −1,00469 ; K₂ = −1,66926 (publiées, VLT Report 58)'
+    assert v['Étalement au meilleur plan pour ce champ'].startswith('4,4 µm = 0,008″')
+    for k in ('newton', 'cassegrain', 'rc'):
+        a.combinaison.setCurrentIndex(a.combinaison.findData(k))
+        for th in (0.0, 15.0):
+            a.champ.setValue(th)
+            assert not a.image(900, 700).isNull()
+    a.combinaison.setCurrentIndex(a.combinaison.findData('newton'))
+    a.champ.setValue(10.0)
+    assert dict(a.valeurs())['Coma d’un paraboloïde 3θ/(16 N²)'] == '34,72″'
+    a.montage.setCurrentIndex(a.montage.findData('rotation'))
+    a.foyer.setCurrentIndex(a.foyer.findData('nasmyth'))
+    v = dict(a.valeurs())
+    assert v['Vitesse en ce moment'] == '24,70″ par seconde, soit 24,70° par heure'
+    assert v['Rotation pendant la pose'] == '25,45° en 60 min'
+    a.declinaison.setValue(-24.6)
+    a.horaire.setValue(0.0)
+    assert 'zénith' in dict(a.valeurs())['Position (azimut compté du sud vers l’ouest)']
+    a.horaire.setValue(6.0)
+    a.declinaison.setValue(60.0)
+    assert 'horizon' in dict(a.valeurs())['Position (azimut compté du sud vers l’ouest)']
+    # budget : chaque dessin bien sous 100 ms
+    for m in ('foyers', 'combinaisons', 'rotation'):
+        a.montage.setCurrentIndex(a.montage.findData(m))
+        t0 = time.perf_counter()
+        assert not a.image(1100, 760).isNull()
+        assert time.perf_counter() - t0 < 0.1, m
+    a.reinitialiser()
+    assert a.montage.currentData() == 'foyers' and a.declinaison.value() == -40.0
