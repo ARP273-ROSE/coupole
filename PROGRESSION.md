@@ -2185,3 +2185,23 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
 - Test : `tests/test_audit_physique.py` (jumeau web `tests/unit/audit_physique.test.ts`).
 - À décider (non modifiés) : voir le rapport (chirp au-delà de l'ISCO, exemples de cratères sans valeur réelle,
   Laplace-Lagrange aux fortes e, Maréchal au-delà de σ² = 1, sources d'Alnitak, R argent, 2,09 m…).
+
+## 10/12/2026 — audit physique : suite donnée aux 12 approximatifs et 6 non sourcés (non publié)
+- Approximations dites là où la valeur s'affiche (FR et EN, jumeau web à l'identique) : foyers « meilleur plan …
+  (rayons méridiens) » ; JWST « segments hexagonaux parfaits » (26,28 m² contre 25,4 publiés, ~3 %) ; optique
+  adaptative « (approximation : σ² > 1 rad², hors du domaine de Maréchal) » sur le bilan et le Strehl du résidu ;
+  chirp « formule prolongée au-delà de la dernière orbite stable, 62,3 Hz » ; Roche « 2,44 arrondi ; 2,455 »
+  (ellipsoïdes de Roche, μ max = 0,0901 recalculé sous Sage) ; rayons X : λ comparable aux distances entre atomes
+  entre 4 et 12 keV ; résolution « rayon d'Airy 1,22 λ/D = seeing (largeur à mi-hauteur) » ; cratère : 1 Mt pris à
+  4,18 × 10¹⁵ J (définition 4,184), ligne « Cratère réel » quand l'exemple est réglé tel quel (Meteor Crater 1,18 km,
+  Chicxulub 150 à 180 km : Earth Impact Database, Hildebrand et al. 1991) ; précession séculaire « ordre de grandeur
+  aux fortes excentricités » au-delà de e = 0,3 (seuil choisi, dit dans l'aide) ; phénomènes mutuels : angle de phase
+  12° au plus (11,8° recalculé), curseur porté de 11 à 12°.
+- Sources trouvées et citées : VLT-SPE-ESO-10000-2723 tab. 3 p. 10 (surface image du Nasmyth 2 089,6 mm, concave
+  vers M2 ; surface médiane du 3ᵉ ordre, 2,07 m recalculé) et § 3.3.6 p. 16 (dérotation à 0,1″ en une heure) ; Gemini
+  Newsletter 29 p. 12 (argent protégé neuf 90–93 % à 470 nm, cité à côté du 0,94 déduit, gardé) ; Hummel et al. 2013,
+  A&A 554, A52 § 3 (Alnitak 387 ± 54 pc). Sans source : largeur des bras du JWST et seuil de 200 m du cratère,
+  présentés comme estimations du modèle.
+- Calculs inchangés (seul le curseur d'angle de phase s'élargit). NOTICE complété. Tests : `test_audit_physique.py`
+  (+11), libellés mis à jour dans `test_anim_cours.py` ; `recherche_cas.json` régénéré ; pytest ciblé 299 réussis.
+- Scripts Sage de la suite : `08_suite_donnee.sage`, `09_roche_ellipsoide.sage` (dossier de l'audit, hors dépôt).
