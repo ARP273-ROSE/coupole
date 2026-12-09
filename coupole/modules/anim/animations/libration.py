@@ -60,8 +60,8 @@ class Libration(Animation):
         mois, annees = self.fractions()
         approx = math.degrees(2.0 * e * math.sin(self.m()))
         out = [(tr('anim_libration_v_jour'), tr('anim_libration_jours', n=nombre(self.jours, 1))),
-               (tr('anim_libration_v_l'), '%s (2e sin M : %s)' % (angle(l, 2), angle(approx, 2)) if self.synchrone()
-                else angle(l, 1)),
+               (tr('anim_libration_v_l'), '%s (2e sin M : %s)' % (angle(l, 2), angle(approx, 2))) if self.synchrone()
+               else (tr('anim_libration_v_l_sans'), angle(l, 1)),
                (tr('anim_libration_v_b'), angle(b, 2)),
                (tr('anim_libration_v_distance'), '%s km' % nombre(lb.distance(self.m(), e), 0)),
                (tr('anim_libration_v_mois'), '%s %%' % nombre(100.0 * mois, 1)),
