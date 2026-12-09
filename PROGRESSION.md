@@ -2175,3 +2175,13 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
 - Réinitialiser : valeurs recalculées une seule fois, à la fin (`_en_reinit`) ; la simulation numérique
   réintégrait ses orbites pour chaque défaut reposé (78 ms → 3 ms ; le test de fluidité dépassait le budget sur
   machine chargée).
+
+## 09/12/2026 — audit physique des animations propres à Coupole (non publié)
+- 35 animations auditées (formules, constantes, recalcul indépendant sous SageMath, textes) : 108 constats,
+  2 FAUX, 12 approximatifs, 6 non sourcés, 88 OK. Rapport et scripts Sage hors dépôt (dossier `_docs` local,
+  `Coupole-audit-physique-2026-12`).
+- FAUX corrigés (`4cb539b`) : précession, « Recul du point vernal » sur une valeur négative → « Décalage … (négatif :
+  recul) » ; libration sans rotation, libellé « l = ν − M » sur la valeur ν → libellé propre à ce mode.
+- Test : `tests/test_audit_physique.py` (jumeau web `tests/unit/audit_physique.test.ts`).
+- À décider (non modifiés) : voir le rapport (chirp au-delà de l'ISCO, exemples de cratères sans valeur réelle,
+  Laplace-Lagrange aux fortes e, Maréchal au-delà de σ² = 1, sources d'Alnitak, R argent, 2,09 m…).
