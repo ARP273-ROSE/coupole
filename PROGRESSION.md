@@ -2092,3 +2092,30 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   parent à chaque widget montré, ~20 ms chacun) ; disposition suspendue pendant les bascules → ~15 ms (et l'optique
   de Fourier 125 → 13 ms).
 - Manuels FR/EN : paragraphe « Optique de Fourier à bricoler », 2 captures par langue, PDF recompilés.
+
+## 09/12/2026 — 0.15.0 préparée : relief par tuiles de terrain, journal, versions
+- `td/relief.py` aligné sur le web (coupole-web 7a25f6b) : « Terrain Tiles » d'AWS (Terrarium, z10, source
+  `relief.tuiles`, hôte ajouté aux domaines admis, sources.json v8) ; `pixel_monde`, `altitude_terrarium`,
+  `tuiles_necessaires`, `altitudes_tuiles` (mêmes opérations, même ordre que le TS), `decoder_png` par QImage
+  (RGB888, sans conversion de couleur), `telecharger_tuiles` (4 fils, `threading.Event` d'annulation, lectures en vol
+  abandonnées), `obtenir` (cache → tuiles → repli Open-Meteo avec `bascule()`, jamais de repli après annulation) ;
+  fournisseur dans `meta` du cache (même fichier, même version ; ancien profil = Open-Meteo).
+- Panneau : bouton « Annuler » pendant le téléchargement, « tuile k sur n », texte de bascule, source affichée
+  (`rl_obtenu_tuiles`). Textes `rl_mnt_aide` (quelques secondes), `rl_en_cours_tuiles`, `rl_bascule`,
+  `rl_obtenu_tuiles` exportés vers le web (les clés `web_rl_*` du web supprimées).
+- Mesures réelles : Chamonix en 1,5 s (9 tuiles) ; écart à l'horizon Open-Meteo 0,54° en moyenne, 2,57° au plus.
+  Tuile 10/531/364 décodée : SHA-256 des octets RVB identique par Qt, Pillow, Chromium, Firefox et WebKit
+  (af08621f…).
+- Tests `tests/test_td_relief_tuiles.py` (9) + panneau (annulation) ; parité Python ↔ TS sur une tuile synthétique en
+  entiers (`outils/verif_meteores/relief_tuiles_parite.py` → `tests/relief_tuiles_parite.json`, copié par
+  l'exporteur du web) : écart 6e-10 m sur les altitudes, 8e-11° sur l'horizon (dernier bit de sin/log).
+- NOTICE (attribution joerd mot pour mot), manuels FR/EN (paragraphe Relief, « (non publié) » → 0.14.0/0.15.0, PDF),
+  CHANGELOG FR/EN 0.15.0, VERSION, README.
+- Pytest complet : 2 047 réussis, 31 sautés, 1 échec : `test_animations_sans_gel_ni_exception` (charge, voir
+  ci-dessous).
+- Test de fluidité relancé seul (charge 2,0 après 30 min d'attente, godot d'une autre session en fond) : réussi en
+  301 s ; même test sur le commit 0.14.0 (worktree, charge 2,7) : réussi en 296 s → pas de régression. Dans la suite
+  complète (charge 4 à 27), il dépassait sur d'anciennes animations : seeing « ouvrir » 252 ms (budget 200),
+  meteoroidtrails 137, resolution 129, occultation 123, libration 113, seeing r0 110, secularprecession 100 ms
+  (budget 100).
+- Reste avant le tag : rien côté code ; tag v0.15.0 et Release à poser.

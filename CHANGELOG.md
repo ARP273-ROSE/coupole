@@ -2,46 +2,44 @@
 
 Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
-## Non publié
+## 0.15.0 — 9 décembre 2026 — Planificateur de nuit des météores, aberrations optiques (127 animations), optique de Fourier à bricoler
 
-- **Synthèse d'ouverture : troisième montage « bricoler »** (optique de Fourier à bricoler, idée du site « 2D FFT »
-  de monman53 cité en cours, l'idée seulement) : on dessine au pinceau dans l'image ou dans le module de sa
-  transformée (dessiner, gommer, rayon réglable) et l'autre panneau se refait en direct ; dans le spectre, la phase est
-  gardée et le point symétrique reçoit le conjugué, V(−f) = V(f)*, pour que l'image reste réelle. Phase affichée
-  (teinte). Formes toutes faites : point, fente, double fente, réseau, disque, anneau, hexagones du JWST (géométrie de
-  `pupille.py`), sinusoïde d'orientation et de période réglables, radiogalaxie, nébuleuse ; image PNG ou JPEG chargée
-  (niveaux de gris, 256 × 256, proportions gardées) ; remise à zéro ; échange module/phase avec une image B (chaque
-  hybride ressemble à l'image qui lui donne sa phase). Valeurs : ce que la théorie annonce (n/a, n/d, n/p, Airy, J₀),
-  Parseval, image réelle. Grille de 256 × 256 ; traits posés tout de suite, FFT une fois par image affichée ; moins
-  de 100 ms par opération.
-- SageMath : `outils/verif_anim/bricolage_verif.sage` → `tests/bricolage_sage.json` (Parseval, symétrie hermitienne,
-  aller-retour et règle du pinceau en arithmétique exacte ; fente, double fente, réseau, disque, anneau, sinusoïde par
-  sommes de Fourier directes) ; 5 tests dans `tests/test_anim_cours.py` ; manuels FR/EN (section, 2 captures, PDF).
-- **Les aberrations optiques (Seidel)** (nouvelle animation `aberrations`, télescopes ; cours « Ondes et instruments »,
-  séance 6, transparents II.38-II.45) : les cinq aberrations du troisième ordre, W₀₄₀ ρ⁴ (sphérique), W₁₃₁ H ρ³ cos θ
-  (coma), W₂₂₂ H² ρ² cos² θ (astigmatisme), W₂₂₀ H² ρ² (courbure de champ), W₃₁₁ H³ ρ cos θ (distorsion), réglées en λ
-  à f/8 au bord du champ, avec leurs lois en ouverture et en champ ; image d'un point (front d'onde, tache de
-  diffraction par FFT, rayons ε = −2∇W), rapport de Strehl selon la défocalisation et meilleur foyer ; grille de
-  points vue à travers l'instrument, surfaces focales sagittale, tangentielle et de Petzval, distorsion en barillet
-  ou en coussinet ; ce que corrigent le paraboloïde, le Cassegrain classique, le Ritchey-Chrétien (aplanétique) et
-  l'anastigmat à trois miroirs (JWST), coma 3θ/(16 N²) du paraboloïde. Renvoie à « Foyers et trains de miroirs » et à
-  « Lentilles, chromatisme et rapport f/D » sans les refaire. Conventions de Wyant et Creath (1992).
-- SageMath : `outils/verif_anim/seidel_verif.sage` → `tests/seidel_sage.json` (formes des fronts d'onde et des
-  rayons, variances exactes et formule par les polynômes de Zernike, meilleur foyer, Strehl exact face à
-  exp(−(2πσ)²), tailles des taches géométriques publiées) ; tests dans `tests/test_anim_cours.py` ; 127 animations.
-- **Pluies de météores : le planificateur d'une nuit d'observation** (calculateurs de TD) : relief de l'horizon
-  du lieu (`td/relief.py`) calculé depuis le modèle de terrain Copernicus 90 m d'Open-Meteo (1 512 points, environ
-  2 min, en tâche de fond, puis gardé sur l'appareil) ou saisi à la main ; le radiant ne compte qu'au-dessus du relief,
-  la Lune se lève et se couche derrière lui (bord supérieur, réfraction) ; crépuscules civil, nautique et
-  astronomique ; « Où regarder » bloc par bloc, champ tenu fixe en α, δ (à noter pour l'IMO) et en az/h, à 30-40° du
-  radiant et 50-70° de hauteur, sans aligner les radiants voisins ni viser les lueurs données ; tableau heure par
-  heure (radiant, relief, ZHR, taux, Lune, champs de magnitude limite de l'IMO à plus de 40°, champ conseillé) en CSV
-  et en page HTML imprimable ; magnitude limite par comptage d'étoiles (30 champs et tableau de conversion de l'IMO,
-  sauts de plus de 0,3 mag, valeur aberrante écartée) ; onglet « Séance IMO » : repères dictés pendant la nuit,
-  découpés en intervalles (15 min près du maximum), T_eff, F, LM, ZHR, export pour le formulaire ; lieux gardés (LM
-  habituelle, lueurs) ; calendrier IMO 2026 et note sur les Géminides. Chaque hypothèse est affichée.
+- **Les aberrations optiques (Seidel)** (nouvelle animation `aberrations`, télescopes ; cours « Ondes et
+  instruments », séance 6, transparents II.38-II.45) : sphérique W₀₄₀ ρ⁴, coma W₁₃₁ H ρ³ cos θ, astigmatisme
+  W₂₂₂ H² ρ² cos² θ, courbure de champ W₂₂₀ H² ρ² et distorsion W₃₁₁ H³ ρ cos θ, réglées en λ à f/8 au bord du champ ;
+  image d'un point (front d'onde, tache de diffraction par FFT, rayons ε = −2∇W), rapport de Strehl selon la
+  défocalisation et meilleur foyer ; grille vue à travers l'instrument, surfaces focales sagittale, tangentielle et de
+  Petzval ; ce que corrigent le paraboloïde, le Cassegrain, le Ritchey-Chrétien et l'anastigmat à trois miroirs
+  (JWST). Conventions de Wyant et Creath (1992).
+- SageMath : `outils/verif_anim/seidel_verif.sage` → `tests/seidel_sage.json` (fronts d'onde et rayons, variances
+  exactes et polynômes de Zernike, meilleur foyer, Strehl exact face à exp(−(2πσ)²), tailles des taches publiées) ;
+  tests dans `tests/test_anim_cours.py`.
+- **Pluies de météores : le planificateur d'une nuit d'observation** (calculateurs de TD). Relief de l'horizon du
+  lieu (`td/relief.py`, 72 azimuts × 21 distances jusqu'à 25 km) : le radiant ne compte qu'au-dessus de lui, la Lune
+  se lève et se couche derrière lui ; profil lu en quelques secondes dans les « Terrain Tiles » publiques d'AWS
+  (Mapzen/Tilezen, une dizaine de tuiles PNG décodées par Qt, quatre à la fois, annulable), repli sur le MNT
+  Copernicus 90 m d'Open-Meteo (environ 2 min), source affichée, gardé sur l'appareil, ou hauteurs saisies à la main.
+  À Chamonix, les tuiles s'écartent de 0,5° en moyenne de l'horizon d'Open-Meteo, 2,6° au plus. Crépuscules civil,
+  nautique et astronomique ; « Où regarder » bloc par bloc (champ fixe en α, δ et en az/h, à 30-40° du radiant, sans
+  viser les lueurs données) ; tableau heure par heure (ZHR, taux, Lune, champs de magnitude limite de l'IMO) en CSV
+  et en page imprimable ; magnitude limite par comptage d'étoiles (30 champs et tables de l'IMO) ; onglet « Séance
+  IMO » (repères de la nuit, intervalles, T_eff, F, ZHR, export pour le formulaire) ; lieux gardés ; calendrier IMO
+  2026. Chaque hypothèse est affichée. Attribution des Terrain Tiles dans `NOTICE`.
 - SageMath : `outils/verif_meteores/planificateur_verif_sage.py` (Skyfield, DE440s) → `tests/meteores_planif_sage.json`
-  (relief, crépuscules, Lune, blocs, tableau horaire, LM, séances) ; tests dans `tests/test_td_meteores_planif.py`.
+  (relief, crépuscules, Lune, blocs, tableau horaire, LM, séances) ; tests dans `tests/test_td_meteores_planif.py` et
+  `tests/test_td_relief_tuiles.py` (décodage PNG à l'octet près, relief plan exact, repli, annulation, parité avec le
+  web sur une tuile synthétique : `outils/verif_meteores/relief_tuiles_parite.py`).
+- **Synthèse d'ouverture : troisième montage « bricoler »** (optique de Fourier, d'après l'idée du site « 2D FFT »
+  de monman53 cité en cours) : on dessine au pinceau dans l'image ou dans le module de sa transformée et l'autre
+  panneau se refait en direct (symétrie hermitienne gardée : l'image reste réelle) ; phase affichée ; formes toutes
+  faites (fente, double fente, réseau, disque, anneau, hexagones du JWST, sinusoïde, radiogalaxie…), image PNG ou JPEG
+  chargée, échange module/phase avec une image B ; valeurs théoriques et Parseval. Grille de 256 × 256, moins de
+  100 ms par opération.
+- SageMath : `outils/verif_anim/bricolage_verif.sage` → `tests/bricolage_sage.json` (Parseval, symétrie hermitienne,
+  règle du pinceau en arithmétique exacte, formes par sommes de Fourier directes) ; tests dans
+  `tests/test_anim_cours.py`.
+- Manuels FR/EN : sections du planificateur, des aberrations et du montage « bricoler », captures, PDF.
+- Aussi dans Coupole Web, où les dates de la nuit et de la campagne se choisissent au calendrier.
 
 ## 0.14.0 — 9 décembre 2026 — Dix animations des cours d’optique et d’instruments (126 animations), Gaia DR4
 

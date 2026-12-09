@@ -291,10 +291,12 @@ TEXTES_METEORES = {
                      'en': 'The radiant only counts above the terrain (and 20°), the Moon sets behind it, the '
                            'suggested fields avoid directions where it is high.'},
     'rl_mnt': {'fr': 'Profil du terrain', 'en': 'Terrain profile'},
-    'rl_mnt_aide': {'fr': 'Calcule l’horizon du lieu depuis le modèle de terrain Copernicus 90 m (Open-Meteo) : 1 512 '
-                          'points, environ 2 min la première fois, puis gardé sur cet appareil (hors ligne aussi).',
-                    'en': 'Computes the horizon of the place from the Copernicus 90 m terrain model (Open-Meteo): '
-                          '1,512 points, about 2 min the first time, then kept on this device (offline too).'},
+    'rl_mnt_aide': {'fr': 'Calcule l’horizon du lieu depuis les tuiles de terrain publiques d’AWS (Terrain Tiles, '
+                          'pixel ≈ 100 m) : quelques secondes, puis gardé sur cet appareil (hors ligne aussi). Repli : '
+                          'MNT Copernicus 90 m d’Open-Meteo, environ 2 min.',
+                    'en': 'Computes the horizon of the place from the public AWS Terrain Tiles (pixel ≈ 100 m): a few '
+                          'seconds, then kept on this device (offline too). Fallback: Copernicus 90 m DEM from '
+                          'Open-Meteo, about 2 min.'},
     'rl_manuel': {'fr': 'Hauteurs saisies', 'en': 'Typed heights'},
     'rl_manuel_aide': {'fr': 'Repli sans réseau : hauteur du relief par azimut, « az:h » en degrés, ex. « 0:8 90:25 '
                              '180:3 270:6 » (interpolée entre deux azimuts) ; une seule valeur : partout. Prioritaire '
@@ -304,8 +306,15 @@ TEXTES_METEORES = {
                              'of the terrain profile when filled in.'},
     'rl_manuel_indice': {'fr': 'ex. 0:8 90:25 180:3 270:6', 'en': 'e.g. 0:8 90:25 180:3 270:6'},
     'rl_en_cours': {'fr': 'Profil du relief : requête {k} sur {n}…', 'en': 'Terrain profile: request {k} of {n}…'},
+    'rl_en_cours_tuiles': {'fr': 'Profil du relief : tuile {k} sur {n}…', 'en': 'Terrain profile: tile {k} of {n}…'},
+    'rl_bascule': {'fr': 'Tuiles de terrain indisponibles : repli sur Open-Meteo (environ 2 min)…',
+                   'en': 'Terrain tiles unavailable: falling back to Open-Meteo (about 2 min)…'},
     'rl_obtenu': {'fr': 'Relief : MNT Copernicus 90 m (Open-Meteo), {quand} ; le plus haut : {h}° à l’azimut {az}°.',
                   'en': 'Terrain: Copernicus 90 m DEM (Open-Meteo), {quand}; highest: {h}° at azimuth {az}°.'},
+    'rl_obtenu_tuiles': {'fr': 'Relief : tuiles de terrain AWS (Terrarium, pixel ≈ 100 m), {quand} ; le plus haut : '
+                               '{h}° à l’azimut {az}°.',
+                         'en': 'Terrain: AWS Terrain Tiles (Terrarium, pixel ≈ 100 m), {quand}; highest: {h}° at '
+                               'azimuth {az}°.'},
     'rl_du_cache': {'fr': 'relu sur cet appareil (obtenu le {date})', 'en': 'read from this device (obtained {date})'},
     'rl_telecharge': {'fr': 'téléchargé le {date}', 'en': 'downloaded {date}'},
     'rl_manuel_ok': {'fr': 'Relief saisi à la main ({n} azimuts) ; le plus haut : {h}° à l’azimut {az}°.',

@@ -428,12 +428,39 @@ d'après le Yale Bright Star Catalogue (CDS V/50) ; hypothèse affichée pour le
 d'observation et de découpage des intervalles : guide d'observation visuelle de l'IMO.  Calendrier des pluies : IMO
 Meteor Shower Calendar 2026 et 2027 (J. Rendtel éd.).  Relief de l'horizon : Open-Meteo, API elevation (CC BY 4.0),
 modèle Copernicus DEM GLO-90 (© DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, licence COPERNICUS,
-Union européenne et ESA) ; profil enregistré pour les tests : tests/relief_chamonix.json (mêmes licences).
+Union européenne et ESA), en repli ; profil enregistré pour les tests : tests/relief_chamonix.json (mêmes licences).
 Vérification indépendante : outils/verif_meteores/planificateur_verif_sage.py (SageMath, Skyfield, éphémérides
 DE440s du JPL) → tests/meteores_planif_sage.json.
 Limiting-magnitude fields and tables: IMO LM_Tables.pdf (tables 1 and 2, in full); corners from BSC5; observing and
 interval rules: IMO visual observing guide; terrain: Open-Meteo elevation API, Copernicus DEM GLO-90 (CC BY 4.0,
-COPERNICUS licence).
+COPERNICUS licence), as a fallback.
+
+Relief de l'horizon, source principale (depuis le 9 décembre 2026) / terrain horizon, main source : « Terrain Tiles »
+de Mapzen/Tilezen (projet joerd, https://github.com/tilezen/joerd), servies par AWS Open Data (Registry of Open Data on
+AWS, https://registry.opendata.aws/terrain-tiles/), format Terrarium, niveau 10 (pixel ≈ 150 m · cos φ), lues en
+quelques secondes (coupole/modules/td/relief.py, source « relief.tuiles »).  Comparées au MNT Copernicus GLO-90
+d'Open-Meteo à Chamonix (tests/relief_chamonix.json), elles donnent un horizon à 0,5° près en moyenne, 2,6° au plus
+(pentes toutes proches, sous la résolution des deux MNT).  Attribution exigée par la documentation du projet
+(https://github.com/tilezen/joerd/blob/master/docs/attribution.md), reproduite telle quelle / required attribution,
+verbatim :
+  * ArcticDEM terrain data DEM(s) were created from DigitalGlobe, Inc., imagery and
+    funded under National Science Foundation awards 1043681, 1559691, and 1542736;
+  * Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017;
+  * Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM)
+    Österreich;
+  * Canada terrain data contains information licensed under the Open Government
+    Licence – Canada;
+  * Europe terrain data produced using Copernicus data and information funded by the
+    European Union - EU-DEM layers;
+  * Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration
+  * Mexico terrain data source: INEGI, Continental relief, 2016;
+  * New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New
+    Zealand and the New Zealand Government (All rights reserved);
+  * Norway terrain data © Kartverket;
+  * United Kingdom terrain data © Environment Agency copyright and/or database right
+    2015. All rights reserved;
+  * United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data
+    courtesy of the U.S. Geological Survey.
 
 Météo des créneaux / weather for the slots (coupole/modules/td/meteo.py ; planificateur de parallaxe, pluies de
 météores) : données « Weather data by Open-Meteo.com » (https://open-meteo.com/), licence Creative Commons

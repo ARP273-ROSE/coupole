@@ -11,10 +11,14 @@ z0 : sol du lieu (MNT), œil à 1,5 m ; d² / 2R : courbure de la Terre ; 0,87 =
 (méthode et résultats : fiche « Géminides 2026 », calculs.sage, section 3).  Entre deux azimuts, interpolation
 linéaire.  Repli : hauteurs saisies par azimut (« 0:5 60:20 90:25 180:3 »), interpolées de même.
 
-Réseau : l'API refuse (HTTP 429) au-delà d'environ 600 points par minute (mesuré) ; les cinq premières requêtes
-partent l'une après l'autre sans attendre, les suivantes toutes les 10 s (≈ 2 min en tout), avec une attente plus longue
-après un refus.  Le nombre de valeurs reçues est vérifié.  Le profil est gardé
-dans le cache de Coupole (un fichier par lieu, à 10 m près) : la seconde fois, et hors ligne, il est relu sans réseau.
+Altitudes : d'abord les « Terrain Tiles » publiques d'AWS (Open Data, Mapzen/Tilezen, format Terrarium, niveau 10,
+pixel ≈ 150 m · cos φ), une dizaine de tuiles PNG lues quatre à la fois et interpolées bilinéairement aux mêmes
+points : quelques secondes.  Repli si une tuile manque : l'API d'Open-Meteo, qui refuse (HTTP 429) au-delà d'environ
+600 points par minute (mesuré) ; les cinq premières requêtes partent l'une après l'autre sans attendre, les suivantes
+toutes les 10 s (≈ 2 min en tout), avec une attente plus longue après un refus.  Le nombre de valeurs reçues est
+vérifié.  Comparées au MNT d'Open-Meteo à Chamonix, les tuiles donnent un horizon à 0,5° près en moyenne, 2,6° au plus
+(pentes toutes proches, sous la résolution des deux MNT).  Le profil est gardé dans le cache de Coupole (un fichier
+par lieu, à 10 m près) : la seconde fois, et hors ligne, il est relu sans réseau.
 Jumeau : ``src/calc/td_relief.ts`` de Coupole Web.
 """
 from __future__ import annotations
@@ -24,7 +28,9 @@ import json
 import math
 import os
 import re
+import threading
 import time
+from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -39,6 +45,9 @@ PAR_REQUETE = 100                 # points par requête (limite de l'API)
 RAFALE = 5                        # les 5 premières requêtes (500 points) partent sans attendre…
 ESPACEMENT_S = 10.0               # … les suivantes toutes les 10 s : 600 points par minute au plus
 ATTENTES_429_S = (30.0, 60.0)     # après un refus : on attend, puis on réessaie (deux fois au plus)
+ZOOM_TUILES = 10                  # tuiles de terrain : niveau 10, pixel ≈ 150 m · cos φ
+TAILLE_TUILE = 256
+TUILES_SIMULTANEES = 4            # téléchargements de tuiles en parallèle
 VERSION_CACHE = 1
 
 
@@ -194,17 +203,24 @@ def _lire(url: str) -> list:
     return json.loads(reseau.lire_texte(url, delai=20)).get('elevation') or []
 
 
-def telecharger(lat: float, lon: float, lire=None, attendre=time.sleep, progression=None,
-                espacement_s: float = ESPACEMENT_S) -> Horizon:
-    """Profil par le réseau, requêtes l'une après l'autre ; ``lire(url) → liste d'altitudes`` (tests),
-    ``progression(k, n)`` après chaque requête.  ReliefIndisponible si une réponse manque ou est incomplète."""
+def telecharger(lat: float, lon: float, lire=None, attendre=None, progression=None,
+                espacement_s: float = ESPACEMENT_S, arret: threading.Event | None = None) -> Horizon:
+    """Profil par l'API d'Open-Meteo, requêtes l'une après l'autre ; ``lire(url) → liste d'altitudes`` (tests),
+    ``progression(k, n)`` après chaque requête, ``arret`` : annulation (attentes comprises).  ReliefIndisponible si
+    une réponse manque ou est incomplète."""
     from ...core import reseau
     lire = lire or _lire
+    if attendre is None:
+        attendre = arret.wait if arret is not None else time.sleep
     U = urls(lat, lon)
     valeurs = []
     for k, u in enumerate(U):
+        if arret is not None and arret.is_set():
+            raise ReliefIndisponible('rl_err_annule')
         if k >= RAFALE:
             attendre(espacement_s)
+            if arret is not None and arret.is_set():
+                raise ReliefIndisponible('rl_err_annule')
         n_attendu = u.split('latitude=')[1].split('&')[0].count(',') + 1
         for essai in range(len(ATTENTES_429_S) + 1):
             try:
@@ -221,18 +237,166 @@ def telecharger(lat: float, lon: float, lire=None, attendre=time.sleep, progress
         if progression:
             progression(k + 1, len(U))
     obtenu = D.datetime.now(D.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
-    return depuis_mnt(valeurs[0], valeurs[1:], obtenu, {'lat': lat, 'lon': lon, 'mnt': 'Copernicus GLO-90 (Open-Meteo)'})
+    return depuis_mnt(valeurs[0], valeurs[1:], obtenu, {'lat': lat, 'lon': lon, 'mnt': 'Copernicus GLO-90 (Open-Meteo)',
+                                                         'fournisseur': 'open-meteo'})
 
 
-def obtenir(lat: float, lon: float, reseau_permis: bool = True, lire=None, attendre=time.sleep,
-            progression=None) -> tuple[Horizon, bool]:
-    """(profil, lu dans le cache ?) : le cache d'abord, sinon le réseau (si permis), gardé ensuite."""
-    H = lire_cache(lat, lon) if lire is None else None
+# ================================================================================================= tuiles de terrain
+# Format Terrarium : altitude = R·256 + V + B/256 − 32 768 m ; niveau 10, pixel ≈ 150 m · cos φ (≈ 106 m à 46° N) ;
+# interpolation bilinéaire aux 1 + 72 × 21 points ; le calcul de l'horizon (depuis_altitudes) est inchangé.
+def pixel_monde(lat: float, lon: float, z: int = ZOOM_TUILES) -> tuple[float, float]:
+    """Pixel monde (x, y) en Web Mercator au niveau z (le centre du pixel 0 est à 0,5) ; mêmes opérations que le web."""
+    n = 2 ** z * TAILLE_TUILE
+    s = math.sin(lat * (math.pi / 180))
+    return (lon + 180) / 360 * n, (0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n
+
+
+def altitude_terrarium(r, g, b):
+    return r * 256 + g + b / 256 - 32768
+
+
+def _tuile_de(px: int, py: int, z: int) -> tuple[int, int]:
+    n = 2 ** z
+    return (px // TAILLE_TUILE) % n, min(n - 1, max(0, py // TAILLE_TUILE))
+
+
+def tuiles_necessaires(pts, z: int = ZOOM_TUILES) -> list[tuple[int, int]]:
+    """Tuiles (x, y) nécessaires aux points (lat, lon), interpolation bilinéaire comprise, dans l'ordre du web."""
+    vu, out = set(), []
+    for la, lo in pts:
+        X, Y = pixel_monde(la, lo, z)
+        x0, y0 = math.floor(X - 0.5), math.floor(Y - 0.5)
+        for px, py in ((x0, y0), (x0 + 1, y0), (x0, y0 + 1), (x0 + 1, y0 + 1)):
+            t = _tuile_de(px, py, z)
+            if t not in vu:
+                vu.add(t)
+                out.append(t)
+    return out
+
+
+def altitudes_tuiles(pts, tuiles: dict, z: int = ZOOM_TUILES) -> list[float]:
+    """Altitudes (m) interpolées aux points, depuis des tuiles décodées (tableaux 256 × 256 × 3 ou × 4, octets R, V, B
+    en tête ; clé (x, y)).  Mêmes opérations, dans le même ordre, que ``altitudesTuiles`` du web."""
+    def px(x: int, y: int) -> float:
+        d = tuiles.get(_tuile_de(x, y, z))
+        if d is None:
+            raise ReliefIndisponible('rl_err_incomplet')
+        p = d[y % TAILLE_TUILE, x % TAILLE_TUILE]
+        return altitude_terrarium(int(p[0]), int(p[1]), int(p[2]))
+    out = []
+    for la, lo in pts:
+        X, Y = pixel_monde(la, lo, z)
+        x, y = X - 0.5, Y - 0.5
+        x0, y0 = math.floor(x), math.floor(y)
+        fx, fy = x - x0, y - y0
+        out.append(px(x0, y0) * (1 - fx) * (1 - fy) + px(x0 + 1, y0) * fx * (1 - fy) + px(x0, y0 + 1) * (1 - fx) * fy
+                   + px(x0 + 1, y0 + 1) * fx * fy)
+    return out
+
+
+def decoder_png(octets: bytes) -> np.ndarray:
+    """Tuile PNG → tableau 256 × 256 × 3 (R, V, B), décodé par Qt (QImage), sans conversion de couleur ni d'alpha :
+    les octets RVB SONT l'altitude.  ReliefIndisponible si l'image est illisible ou n'a pas la bonne taille."""
+    from PyQt6.QtGui import QImage
+    img = QImage.fromData(octets, 'PNG')
+    if img.isNull() or img.width() != TAILLE_TUILE or img.height() != TAILLE_TUILE:
+        raise ReliefIndisponible('rl_err_incomplet')
+    img = img.convertToFormat(QImage.Format.Format_RGB888)        # réarrangement des octets, sans gestion de couleur
+    bpl = img.bytesPerLine()
+    brut = np.frombuffer(img.constBits().asstring(bpl * TAILLE_TUILE), np.uint8).reshape(TAILLE_TUILE, bpl)
+    return brut[:, :3 * TAILLE_TUILE].reshape(TAILLE_TUILE, TAILLE_TUILE, 3).copy()
+
+
+def url_tuile(x: int, y: int, z: int = ZOOM_TUILES) -> str:
+    from ...core import sources
+    return sources.valeur('relief.tuiles').format(z=z, x=x, y=y)
+
+
+def _lire_tuile(url: str) -> bytes:
+    from ...core import reseau
+    try:
+        with reseau.requete(url, delai=20) as r:
+            return r.read(2_000_000)
+    except Exception as e:                       # réseau absent, DNS, HTTP 403/404, délai dépassé…
+        raise reseau.ServiceInjoignable('%s: %s' % (type(e).__name__, e)) from e
+
+
+def telecharger_tuiles(lat: float, lon: float, lire_tuile=None, progression=None,
+                       arret: threading.Event | None = None) -> Horizon:
+    """Profil depuis les tuiles de terrain, quatre téléchargements à la fois (fils de fond) ; ``lire_tuile(url) →
+    octets PNG`` (tests), ``progression(k, n)`` après chaque tuile, ``arret`` : annulation.  ReliefIndisponible en cas
+    d'échec (réseau, tuile illisible, annulation : ``rl_err_annule``)."""
+    lire_tuile = lire_tuile or _lire_tuile
+    arret = arret or threading.Event()
+    pts = [(lat, lon)] + [(p[2], p[3]) for p in points(lat, lon)]
+    T = tuiles_necessaires(pts)
+    tuiles, fait, verrou, stop = {}, [0], threading.Lock(), threading.Event()
+
+    def une(t):
+        if arret.is_set() or stop.is_set():
+            return
+        try:
+            octets = lire_tuile(url_tuile(*t))
+        except ReliefIndisponible:
+            raise
+        except Exception as e:
+            raise ReliefIndisponible('rl_err_reseau', detail=str(e)[:120]) from e
+        d = decoder_png(octets)
+        with verrou:
+            tuiles[t] = d
+            fait[0] += 1
+            k = fait[0]
+        if progression:
+            progression(k, len(T))
+
+    ex = ThreadPoolExecutor(max_workers=min(TUILES_SIMULTANEES, len(T)), thread_name_prefix='relief')
+    futurs = [ex.submit(une, t) for t in T]
+    en_cours = set(futurs)
+    while en_cours:
+        fini, en_cours = wait(en_cours, timeout=0.1, return_when=FIRST_EXCEPTION)
+        if arret.is_set() or any(f.exception() for f in fini):
+            stop.set()
+            break
+    # sans attendre les lectures en vol (délai de 20 s au plus) : leur résultat sera ignoré
+    ex.shutdown(wait=False, cancel_futures=True)
+    if arret.is_set():
+        raise ReliefIndisponible('rl_err_annule')
+    for f in futurs:
+        if not f.cancelled() and f.done() and f.exception() is not None:
+            raise f.exception()
+    z = altitudes_tuiles(pts, tuiles)
+    if not all(math.isfinite(v) for v in z):
+        raise ReliefIndisponible('rl_err_incomplet')
+    obtenu = D.datetime.now(D.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+    return depuis_mnt(z[0], z[1:], obtenu, {'lat': lat, 'lon': lon, 'fournisseur': 'tuiles',
+                                            'mnt': 'Terrain Tiles (AWS Open Data, Terrarium, z%d)' % ZOOM_TUILES})
+
+
+def fournisseur(H: Horizon) -> str:
+    """'tuiles' ou 'open-meteo' (profils gardés avant les tuiles : Open-Meteo)."""
+    return (H.meta or {}).get('fournisseur', 'open-meteo')
+
+
+def obtenir(lat: float, lon: float, reseau_permis: bool = True, lire=None, attendre=None,
+            progression=None, lire_tuile=None, arret: threading.Event | None = None, bascule=None) -> tuple[Horizon, bool]:
+    """(profil, lu dans le cache ?) : le cache d'abord, sinon les tuiles de terrain (secondes), sinon Open-Meteo
+    (minutes ; ``bascule()`` est appelé au passage), gardé ensuite.  Annulation par ``arret`` : jamais de repli."""
+    tests = lire is not None or lire_tuile is not None
+    H = None if tests else lire_cache(lat, lon)
     if H is not None:
         return H, True
-    if lire is None and (not reseau_permis or os.environ.get('COUPOLE_SANS_RESEAU')):
+    if not tests and (not reseau_permis or os.environ.get('COUPOLE_SANS_RESEAU')):
         raise ReliefIndisponible('rl_err_hors_ligne')
-    H = telecharger(lat, lon, lire, attendre, progression)
-    if lire is None:
+    try:
+        if lire is not None and lire_tuile is None:
+            raise ReliefIndisponible('rl_err_reseau', detail='tuiles non demandées')
+        H = telecharger_tuiles(lat, lon, lire_tuile, progression, arret)
+    except ReliefIndisponible as e:
+        if e.cle == 'rl_err_annule':
+            raise
+        if bascule:
+            bascule()
+        H = telecharger(lat, lon, lire, attendre, progression, arret=arret)
+    if not tests:
         garder(lat, lon, H)
     return H, False

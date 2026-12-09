@@ -41,6 +41,8 @@ DOMAINES_AUTORISES = ('obspm.fr', 'unistra.fr', 'u-strasbg.fr', 'nasa.gov', 'cal
                       'celestrak.org', 'ariss.org', 'astrometry.net',
                       # choix d'un lieu (0.12.0) : altitude du terrain (Open-Meteo, données Copernicus DEM)
                       'open-meteo.com',
+                      # relief du planificateur de météores (12/2026) : Terrain Tiles d'AWS (Open Data), ce seul hôte
+                      'elevation-tiles-prod.s3.amazonaws.com',
                       # Gaia DR4 (07/12/2026) : archive Gaia de l'ESA (centre ESAC), outil outils/gaia_dr4
                       'esac.esa.int')
 CLES_TEXTE = {'ohp.collection', 'maj.depot', 'ohp.telechargement.de', 'ohp.telechargement.vers',

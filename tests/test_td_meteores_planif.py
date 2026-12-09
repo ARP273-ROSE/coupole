@@ -336,13 +336,41 @@ def test_panneau_planificateur(qapp_planif, monkeypatch):
     from coupole.core import config
     monkeypatch.setattr(config.reglages(), 'get', lambda cle, d=None: True if cle == 'services_en_ligne' else d)
     p.e_relief.setText('')
-    p.telecharger_relief()
-    fin = time.time() + 30
-    while not p.b_relief.isEnabled() and time.time() < fin:
+
+    def attendre_relief():
+        fin = time.time() + 30
+        while p._rl_arret is not None and time.time() < fin:
+            qapp_planif.processEvents()
+            time.sleep(0.01)
         qapp_planif.processEvents()
-        time.sleep(0.01)
-    qapp_planif.processEvents()
+    p.telecharger_relief()
+    assert p.b_relief.text() in ('Annuler', 'Cancel')     # pendant le téléchargement, le bouton annule
+    attendre_relief()
     assert p.H_mnt is H_CHAMONIX and 'Copernicus' in p.l_relief.text() and p.N.horizon is H_CHAMONIX
+    assert p.b_relief.text() in ('Profil du terrain', 'Terrain profile')
+    # tuiles de terrain : fournisseur affiché ; puis un téléchargement annulé au bouton
+    import dataclasses
+    H_TUILES = dataclasses.replace(H_CHAMONIX, meta={'fournisseur': 'tuiles'})
+    monkeypatch.setattr(R, 'obtenir', lambda lat, lon, progression=None, **k: (H_TUILES, False))
+    p.telecharger_relief()
+    attendre_relief()
+    assert p.H_mnt is H_TUILES and 'AWS' in p.l_relief.text()
+
+    def lent(lat, lon, progression=None, arret=None, **k):
+        progression(2, 9)
+        arret.wait(10)
+        raise R.ReliefIndisponible('rl_err_annule')
+    monkeypatch.setattr(R, 'obtenir', lent)
+    p.telecharger_relief()
+    time.sleep(0.05)
+    p._relief_progression()
+    assert '2' in p.l_relief.text() and '9' in p.l_relief.text()
+    p.telecharger_relief()                                  # second clic : annuler
+    attendre_relief()
+    assert p.l_relief.text() in ('Profil du relief annulé.', 'Terrain profile cancelled.')
+    monkeypatch.setattr(R, 'obtenir', lambda lat, lon, progression=None, **k: (H_CHAMONIX, False))
+    p.telecharger_relief()
+    attendre_relief()
     # magnitude limite par comptage
     p.e_lmc.setText('2:12 17:9 18:15')
     p.lm_par_comptage()

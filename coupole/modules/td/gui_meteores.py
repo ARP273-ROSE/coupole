@@ -8,6 +8,7 @@ import datetime as D
 import html
 import math
 import re
+import threading
 
 from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen
@@ -445,7 +446,8 @@ class PanneauMeteores(QWidget):
         fr_.addRow(self.l_relief)
         vg.addWidget(g)
         self.H_mnt = None                                  # profil du terrain du lieu courant (cache ou réseau)
-        self._rl_prog = None
+        self._rl_prog = None                               # [k, n, clé du texte] pendant un téléchargement
+        self._rl_arret = None                              # threading.Event : annulation du téléchargement en cours
         self._rl_minuteur = QTimer(self)
         self._rl_minuteur.setInterval(400)
         self._rl_minuteur.timeout.connect(self._relief_progression)
@@ -791,7 +793,8 @@ class PanneauMeteores(QWidget):
         elif self.H_mnt is not None:
             h, az = self.H_mnt.maximum()
             quand = tr('rl_du_cache' if du_cache else 'rl_telecharge', date=self.H_mnt.obtenu.replace('T', ' '))
-            txt = tr('rl_obtenu', quand=quand, h=_n(h, 0), az=_n(az, 0))
+            cle = 'rl_obtenu_tuiles' if RL.fournisseur(self.H_mnt) == 'tuiles' else 'rl_obtenu'
+            txt = tr(cle, quand=quand, h=_n(h, 0), az=_n(az, 0))
         elif self.c_relief.isChecked():
             txt = tr('rl_absent')
         self.l_relief.setText(txt)
@@ -808,6 +811,11 @@ class PanneauMeteores(QWidget):
         return self.H_mnt, self.H_mnt is None
 
     def telecharger_relief(self):
+        """Profil du terrain en tâche de fond (tuiles de terrain, quelques secondes ; repli Open-Meteo, environ 2 min) ;
+        pendant le téléchargement, le bouton devient « Annuler »."""
+        if self._rl_arret is not None:
+            self._rl_arret.set()
+            return
         try:
             s = self.site()
         except K.CoordonneeIllisible as ex:
@@ -816,14 +824,22 @@ class PanneauMeteores(QWidget):
         if not config.reglages().get('services_en_ligne', True):
             self.l_relief.setText(tr('rl_err_hors_ligne'))
             return
-        self.b_relief.setEnabled(False)
-        self._rl_prog = [0, len(RL.urls(s.lat, s.lon))]
-        prog = self._rl_prog
+        self._rl_prog = prog = [0, '…', 'rl_en_cours_tuiles']
+        self._rl_arret = arret = threading.Event()
+        self.b_relief.setText(tr('dlg_annuler'))
         self._relief_progression()
         self._rl_minuteur.start()
 
+        def progression(k, n):
+            prog[0], prog[1] = k, n
+            if prog[2] == 'rl_bascule':
+                prog[2] = 'rl_en_cours'
+
+        def bascule():
+            prog[:] = [0, len(RL.urls(s.lat, s.lon)), 'rl_bascule']
+
         def travail():
-            return RL.obtenir(s.lat, s.lon, progression=lambda k, n: prog.__setitem__(0, k))
+            return RL.obtenir(s.lat, s.lon, progression=progression, arret=arret, bascule=bascule)
         t = Tache(travail, parent=self)
         t.quand_fini(lambda r, s=s: self._relief_recu(s, r))
         t.quand_erreur(lambda texte: self._relief_echec(texte))
@@ -831,14 +847,20 @@ class PanneauMeteores(QWidget):
         t.start()
 
     def _relief_progression(self):
-        if self._rl_prog:
-            self.l_relief.setText(tr('rl_en_cours', k=self._rl_prog[0] + (1 if self._rl_prog[0] < self._rl_prog[1] else 0),
-                                     n=self._rl_prog[1]))
+        if not self._rl_prog or self._rl_arret is None or self._rl_arret.is_set():
+            return
+        k, n, cle = self._rl_prog
+        if cle == 'rl_en_cours':                           # Open-Meteo : la requête en cours
+            k = min(k + 1, n)
+        self.l_relief.setText(tr(cle, k=k, n=n))
+
+    def _relief_fin(self):
+        self._rl_minuteur.stop()
+        self._rl_prog = self._rl_arret = None
+        self.b_relief.setText(tr('rl_mnt'))
 
     def _relief_recu(self, s, r):
-        self._rl_minuteur.stop()
-        self._rl_prog = None
-        self.b_relief.setEnabled(True)
+        self._relief_fin()
         try:
             ici = self.site(False)
         except K.CoordonneeIllisible:
@@ -852,9 +874,7 @@ class PanneauMeteores(QWidget):
             self.calculer_nuit()
 
     def _relief_echec(self, texte):
-        self._rl_minuteur.stop()
-        self._rl_prog = None
-        self.b_relief.setEnabled(True)
+        self._relief_fin()
         m = re.search(r"ReliefIndisponible: (rl_err_\w+)", texte)
         cle = m.group(1) if m else 'rl_err_reseau'
         self.l_relief.setText(tr(cle, detail=texte.strip().splitlines()[-1][:100] if texte.strip() else ''))

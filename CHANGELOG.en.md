@@ -2,44 +2,40 @@
 
 French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
-## Unreleased
+## 0.15.0 — 9 December 2026 — Meteor night planner, optical aberrations (127 animations), Fourier optics to tinker with
 
-- **Aperture synthesis: third “tinker” set-up** (tinkering with Fourier optics, idea of the “2D FFT” site by
-  monman53 cited in class, the idea only): draw with a brush in the image or in the modulus of its transform (draw,
-  erase, adjustable radius) and the other panel is rebuilt live; in the spectrum the phase is kept and the mirror point
-  gets the conjugate, V(−f) = V(f)*, so that the image stays real. Phase shown (hue). Ready-made shapes: point, slit,
-  double slit, grating, disc, ring, JWST hexagons (geometry of `pupille.py`), sinusoid with adjustable orientation and
-  period, radio galaxy, nebula; loaded PNG or JPEG image (greyscale, 256 × 256, proportions kept); clear; modulus/phase
-  swap with an image B (each hybrid looks like the image that gives it its phase). Values: what theory predicts (n/a,
-  n/d, n/p, Airy, J₀), Parseval, real image. 256 × 256 grid; strokes applied at once, FFT once per displayed frame;
-  under 100 ms per operation.
-- SageMath: `outils/verif_anim/bricolage_verif.sage` → `tests/bricolage_sage.json` (Parseval, Hermitian symmetry,
-  round trip and brush rule in exact arithmetic; slit, double slit, grating, disc, ring, sinusoid by direct Fourier
-  sums); 5 tests in `tests/test_anim_cours.py`; FR/EN manuals (section, 2 screenshots, PDF).
 - **Optical Aberrations (Seidel)** (new animation `aberrations`, telescopes; “Waves and instruments” course, session 6,
-  slides II.38-II.45): the five third-order aberrations, W₀₄₀ ρ⁴ (spherical), W₁₃₁ H ρ³ cos θ (coma), W₂₂₂ H² ρ²
-  cos² θ (astigmatism), W₂₂₀ H² ρ² (field curvature), W₃₁₁ H³ ρ cos θ (distortion), set in λ at f/8 at the edge of the
-  field, with their laws in aperture and field; image of a point (wavefront, diffraction spot by FFT, rays
-  ε = −2∇W), Strehl ratio versus defocus and best focus; grid of points seen through the instrument, sagittal,
-  tangential and Petzval focal surfaces, barrel or pincushion distortion; what the paraboloid, the classical
-  Cassegrain, the Ritchey-Chrétien (aplanatic) and the three-mirror anastigmat (JWST) correct, paraboloid coma
-  3θ/(16 N²). Points to “Telescope Foci and Mirror Trains” and “Lenses, Chromatism and Focal Ratio” without redoing
-  them. Wyant and Creath (1992) conventions.
-- SageMath: `outils/verif_anim/seidel_verif.sage` → `tests/seidel_sage.json` (wavefront and ray shapes, exact
-  variances and Zernike formula, best focus, exact Strehl against exp(−(2πσ)²), published geometric spot sizes);
-  tests in `tests/test_anim_cours.py`; 127 animations.
-- **Meteor showers: the observing-night planner** (TD calculators): terrain horizon of the place (`td/relief.py`)
-  computed from Open-Meteo's Copernicus 90 m terrain model (1,512 points, about 2 min, in the background, then kept on
-  the device) or typed in; the radiant only counts above the terrain, the Moon rises and sets behind it (upper limb,
-  refraction); civil, nautical and astronomical twilights; “Where to look” block by block, field kept fixed in α, δ
-  (to note for the IMO) and in az/alt, 30-40° from the radiant and 50-70° high, without lining up neighbouring
-  radiants nor aiming at given light domes; hour-by-hour table (radiant, terrain, ZHR, rate, Moon, IMO
-  limiting-magnitude fields above 40°, suggested field) as CSV and printable HTML; limiting magnitude by star count (the
-  IMO's 30 fields and conversion table, gaps over 0.3 mag, outlier discarded); “IMO session” tab: marks dictated during
-  the night, split into intervals (15 min near the maximum), T_eff, F, LM, ZHR, export for the form; saved places
-  (usual LM, light domes); IMO 2026 calendar and Geminids note. Every assumption is shown.
+  slides II.38-II.45): spherical W₀₄₀ ρ⁴, coma W₁₃₁ H ρ³ cos θ, astigmatism W₂₂₂ H² ρ² cos² θ, field curvature
+  W₂₂₀ H² ρ² and distortion W₃₁₁ H³ ρ cos θ, set in λ at f/8 at the edge of the field; image of a point (wavefront,
+  diffraction spot by FFT, rays ε = −2∇W), Strehl ratio versus defocus and best focus; grid seen through the
+  instrument, sagittal, tangential and Petzval focal surfaces; what the paraboloid, the Cassegrain, the
+  Ritchey-Chrétien and the three-mirror anastigmat (JWST) correct. Wyant and Creath (1992) conventions.
+- SageMath: `outils/verif_anim/seidel_verif.sage` → `tests/seidel_sage.json` (wavefronts and rays, exact variances and
+  Zernike polynomials, best focus, exact Strehl against exp(−(2πσ)²), published spot sizes); tests in
+  `tests/test_anim_cours.py`.
+- **Meteor showers: the observing-night planner** (TD calculators). Terrain horizon of the place (`td/relief.py`,
+  72 azimuths × 21 distances up to 25 km): the radiant only counts above it, the Moon rises and sets behind it;
+  profile read in a few seconds from the public AWS Terrain Tiles (Mapzen/Tilezen, about ten PNG tiles decoded by Qt,
+  four at a time, cancellable), falling back to Open-Meteo's Copernicus 90 m DEM (about 2 min), source shown, kept on
+  the device, or heights typed in. At Chamonix the tiles differ from Open-Meteo's horizon by 0.5° on average, 2.6° at
+  most. Civil, nautical and astronomical twilights; “Where to look” block by block (field fixed in α, δ and in az/alt,
+  30-40° from the radiant, away from given light domes); hour-by-hour table (ZHR, rate, Moon, IMO limiting-magnitude
+  fields) as CSV and printable page; limiting magnitude by star count (the IMO's 30 fields and tables); “IMO
+  session” tab (marks of the night, intervals, T_eff, F, ZHR, export for the form); saved places; IMO 2026 calendar.
+  Every assumption is shown. Terrain Tiles attribution in `NOTICE`.
 - SageMath: `outils/verif_meteores/planificateur_verif_sage.py` (Skyfield, DE440s) → `tests/meteores_planif_sage.json`
-  (terrain, twilights, Moon, blocks, hourly table, LM, sessions); tests in `tests/test_td_meteores_planif.py`.
+  (terrain, twilights, Moon, blocks, hourly table, LM, sessions); tests in `tests/test_td_meteores_planif.py` and
+  `tests/test_td_relief_tuiles.py` (byte-exact PNG decoding, exact flat terrain, fallback, cancellation, parity with
+  the web on a synthetic tile: `outils/verif_meteores/relief_tuiles_parite.py`).
+- **Aperture synthesis: third “tinker” set-up** (Fourier optics, after the idea of the “2D FFT” site by monman53 cited
+  in class): draw with a brush in the image or in the modulus of its transform and the other panel is rebuilt live
+  (Hermitian symmetry kept: the image stays real); phase shown; ready-made shapes (slit, double slit, grating, disc,
+  ring, JWST hexagons, sinusoid, radio galaxy…), loaded PNG or JPEG image, modulus/phase swap with an image B;
+  theoretical values and Parseval. 256 × 256 grid, under 100 ms per operation.
+- SageMath: `outils/verif_anim/bricolage_verif.sage` → `tests/bricolage_sage.json` (Parseval, Hermitian symmetry,
+  brush rule in exact arithmetic, shapes by direct Fourier sums); tests in `tests/test_anim_cours.py`.
+- FR/EN manuals: sections on the planner, the aberrations and the “tinker” set-up, screenshots, PDF.
+- Also in Coupole Web, where the dates of the night and of the campaign are picked from a calendar.
 
 ## 0.14.0 — 9 December 2026 — Ten animations from the optics and instruments lectures (126 animations), Gaia DR4
 
