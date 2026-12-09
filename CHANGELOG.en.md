@@ -4,6 +4,20 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+- **X-ray Telescopes: Grazing Incidence** (new animation `xraymirrors`, telescopes; “Waves and instruments” course,
+  session 7, slides III.37-III.43): index n = 1 − δ − iβ of gold and iridium from the Henke factors (CXRO), Fresnel
+  reflectivity versus grazing angle and energy, critical angle θc ≈ √(2δ), the course's d sin θ sketch; Wolter I
+  optics of XMM-Newton (58 gold shells, ESA) and Chandra (4 iridium pairs, Proposers' Guide) traced exactly,
+  effective area versus energy compared with the published values, shell angles against θc; gamma-ray coded mask
+  (MURA pattern of order 53 as on IBIS): shadow, sky rebuilt by correlation, 12′ resolution.
+- **Numerical Simulation: Time Step and Stability** (new animation `numericalsim`, Renaissance; session 7 course):
+  Kepler orbit or oscillator integrated by explicit Euler, symplectic Euler, leapfrog and RK4: energy drift, error
+  versus step (slopes 1, 2, 4), stability thresholds h = 2 and 2√2; advection on a grid (upwind, Lax-Friedrichs,
+  Lax-Wendroff, centred), Courant condition, von Neumann amplification factor, N⁴ cost (course box).
+- SageMath: `outils/verif_anim/rayons_x_verif.sage` → `tests/rayons_x_sage.json` (indices and reflectivities against
+  the CXRO calculator, Wolter foci, XMM-Newton, Chandra, MURA pattern) and `outils/verif_anim/simulation_num_verif.sage`
+  → `tests/simulation_num_sage.json` (one-step matrices, thresholds, 100-bit integrations, von Neumann); tests in
+  `tests/test_anim_cours.py`.
 - **Gravitational Microlensing** (new animation `microlensing`, extrasolar planets; “Waves and instruments” course,
   session 7, slides III.1-III.19): on the sky, in Einstein radii, the source passes behind the lens star, crosses the
   Einstein ring and splits into two images drawn with their shape; Paczyński light curve versus u₀ and tE, with the

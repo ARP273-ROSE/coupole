@@ -2383,3 +2383,223 @@ def test_chirp_interface(app_qt):
             assert time.perf_counter() - t0 < 0.1, (cle, k)
     a.reinitialiser()
     assert a.systeme.currentData() == 'gw150914' and a.f0.value() == 30.0
+
+
+# ---------------------------------------------------------------- télescopes X : l'incidence rasante
+def test_rayons_x_indices_et_reflectivites():
+    from coupole.modules.anim import rayons_x as X
+    s = sage('rayons_x')
+    assert X.HC_EV_M * 1e9 == pytest.approx(s['hc_ev_nm'], rel=1e-15)
+    for rev, pts in s['indices'].items():
+        for p in pts:
+            d, b = X.indice(rev, p['E'])
+            assert d == pytest.approx(p['delta'], rel=1e-12) and b == pytest.approx(p['beta'], rel=1e-12)
+            assert p['ecart_delta'] < 1e-6 and p['ecart_beta'] < 5e-4          # contre le calculateur du CXRO
+    for p in s['reflectivites']:
+        r = X.reflectivite(p['rev'], p['E'], math.radians(p['deg']))
+        assert r == pytest.approx(p['R'], abs=1e-10)
+        assert r == pytest.approx(p['cxro'], abs=1e-4), p                    # sorties du CXRO
+    for rev, pts in s['angles_critiques_arcmin'].items():
+        for e, tc in pts:
+            assert X.angle_critique(rev, e) / X.ARCMIN == pytest.approx(tc, rel=1e-12)
+    assert s['fresnel']['theta_c_sur_racine_2delta'].startswith('3/160*de^2 + 1/12*de + 1')
+    # sous θc, presque tout est réfléchi ; à 3 θc, presque rien
+    tc = X.angle_critique('au', 6400.0)
+    assert X.reflectivite('au', 6400.0, 0.5 * tc) > 0.8 and X.reflectivite('au', 6400.0, 3 * tc) < 0.01
+
+
+def test_rayons_x_wolter():
+    from coupole.modules.anim import rayons_x as X
+    s = sage('rayons_x')
+    assert s['parabole_focale'] and s['hyperbole_focale']
+    for c in s['traces']:
+        r0, F, L, r = c['cas']
+        q = X.coquille(r0, F, L)
+        t = X.tracer(q, r)
+        assert q['r_entree'] == pytest.approx(c['re'], rel=1e-12)
+        for k in ('z2', 'r2', 'a1', 'a2', 'sortie'):
+            assert t[k] == pytest.approx(c[k], rel=1e-9), (c['cas'], k)
+        assert t['dans_miroir']
+    x = s['xmm']
+    assert X.jeu_xmm() == pytest.approx(x['jeu_mm'], rel=1e-9) and 0.0 < x['jeu_mm'] < 1.0
+    a = X.angles_coquilles('xmm')
+    assert len(a) == 58 and [a[0], a[-1]] == pytest.approx(x['alpha_arcmin'], rel=1e-10)
+    assert a[0] < x['publie_angle_arcmin'] < a[-1]                                 # ESA : « 30′ »
+    assert X.surface_geometrique('xmm') == pytest.approx(x['surface_geometrique'], rel=1e-10)
+    for e, v, pub in x['surfaces']:
+        assert X.surface_efficace('xmm', 'au', e) == pytest.approx(v, rel=1e-10)
+        assert 1.0 < v / pub < 1.25                                               # modèle sans défauts
+    c = s['chandra']
+    assert X.surface_geometrique('chandra') == pytest.approx(c['surface_geometrique'], rel=1e-10)
+    assert c['surface_geometrique'] == pytest.approx(c['publie_surface_libre'], rel=0.01)
+    for e, v, pub in c['surfaces']:
+        assert X.surface_efficace('chandra', 'ir', e) == pytest.approx(v, rel=1e-10)
+        assert 1.0 < v / pub < 1.25
+    for (h, b), (sh, sb), pc, pd in zip(X.cones_sortie('chandra'), c['cones'], c['publie_cones_c'], c['publie_cones_d']):
+        assert h == pytest.approx(sh, rel=1e-9) and b == pytest.approx(sb, rel=1e-9)
+        assert abs(h - pd) < 0.06 and abs(b - pc) < 0.06                          # tableau 4.1 du guide de Chandra
+    assert X.angles_coquilles('chandra') == pytest.approx(c['alpha_arcmin'], rel=1e-10)
+    courbe = X.courbe_surface('xmm', 'au')
+    assert courbe[0][1] > courbe[-1][1] and len(courbe) == 120
+
+
+def test_rayons_x_masque_code():
+    from coupole.modules.anim import rayons_x as X
+    m = sage('rayons_x')['masque']
+    M, G = X.motif_mura(), X.decodage(X.motif_mura())
+    assert sum(M) == m['ouverts'] == 26 and sum(G) == m['somme_G']
+    corr = [sum(M[i] * G[(i + k) % 53] for i in range(53)) for k in range(53)]
+    assert corr[0] == m['pic'] and sorted(set(corr)) == m['correlation'] == [0, 26]
+    assert X.resolution_arcmin() == pytest.approx(m['resolution_arcmin'], rel=1e-12)
+    assert round(m['resolution_arcmin']) == m['publie_resolution_arcmin']
+    sc = m['scene']
+    d = X.ombre([tuple(x) for x in sc['sources']], sc['fond'])
+    assert d == sc['D'] and X.correler(d) == sc['correlation']
+    r = X.reconstruire(d)
+    assert r[3] == pytest.approx(200.0) and r[10] == pytest.approx(100.0)
+    assert all(abs(v) < 1e-9 for k, v in enumerate(r) if k not in (3, 10))
+    src = X.scene('trois', -20, 500.0)
+    assert src[0][0] == -20 and src[1][0] == -9 and src[2][0] == 15
+    assert X.scene('une', 26, 1.0)[0][0] == 26 and X.scene('deux', 20, 1.0)[1][0] == 7
+    bruit = X.bruiter(X.ombre(src, 250.0), 1234)
+    pic = X.reconstruire(bruit)
+    assert max(range(53), key=lambda k: pic[k]) == (-20) % 53
+
+
+def test_rayons_x_interface(app_qt):
+    import time
+    from coupole.modules.anim.animations.rayons_x import RayonsX
+    a = RayonsX()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Photon'].startswith('E = 1,00 keV, λ = hc/E = 1,240 nm')
+    assert v['Angle critique θc ≈ √(2δ)'].startswith('223,1′')
+    a.montage.setCurrentIndex(a.montage.findData('wolter'))
+    v = dict(a.valeurs())
+    assert v['Télescope'].startswith('XMM-Newton : 58 miroirs')
+    assert v['Angles rasants à la jonction'].startswith('de 17,4′ (coquille intérieure) à 39,7′')
+    assert not a.angle.isEnabled() and a.telescope.isEnabled()
+    a.telescope.setCurrentIndex(a.telescope.findData('chandra'))
+    assert a.revetement.currentData() == 'ir'
+    v = dict(a.valeurs())
+    assert v['Surface géométrique (anneaux d’entrée)'] == '1\u202f154 cm² (publiée : 1\u202f145 cm²)'
+    a.revetement.setCurrentIndex(a.revetement.findData('au'))
+    assert dict(a.valeurs())['Surface efficace sur l’axe'].endswith('(le vrai revêtement est l’iridium)')
+    a.montage.setCurrentIndex(a.montage.findData('masque'))
+    v = dict(a.valeurs())
+    assert v['Résolution'].startswith('arctan(11,2 mm / 3\u202f200 mm) = 12,0′')
+    for mont in ('reflexion', 'wolter', 'masque'):
+        a.montage.setCurrentIndex(a.montage.findData(mont))
+        for e in (0.1, 2.0, 12.0):
+            a.energie.setValue(e)
+            t0 = time.perf_counter()
+            assert not a.image(1100, 760).isNull()
+            assert time.perf_counter() - t0 < 0.1, (mont, e)
+    a.reinitialiser()
+    assert a.montage.currentData() == 'reflexion' and a.energie.value() == 1.0
+
+
+# ---------------------------------------------------------------- simulation numérique : pas de temps et stabilité
+def test_simulation_num_oscillateur():
+    from coupole.modules.anim import simulation_num as S
+    o = sage('simulation_num')['oscillateur']
+    assert o['symplectique']['det'] == o['leapfrog']['det'] == '1'
+    assert o['euler']['det'] == 'h^2 + 1' and o['symplectique']['seuil'] == o['leapfrog']['seuil'] == ['2']
+    assert o['rk4']['seuil'] == ['2*sqrt(2)'] and o['rk4']['module_carre'] == '1/576*h^8 - 1/72*h^6 + 1'
+    assert S.H_LIMITE['rk4'] == pytest.approx(2.0 * math.sqrt(2.0))
+    for h, *rayons in o['rayons']:
+        for sch, r in zip(S.SCHEMAS, rayons):
+            assert S.rayon_spectral(sch, h) == pytest.approx(r, rel=1e-12), (sch, h)
+    # Euler explicite : énergie multipliée exactement par 1 + h² à chaque pas
+    tr_ = S.integrer('oscillateur', 'euler', 0.0, 20, 1.0)
+    h = S.DEUX_PI / 20
+    for k in (1, 7, 20):
+        assert S.energie('oscillateur', tr_[k]) == pytest.approx(0.5 * (1 + h * h) ** k, rel=1e-12)
+    # au-delà du seuil, la solution diverge et le calcul s'arrête
+    assert len(S.integrer('oscillateur', 'leapfrog', 0.0, 3, 10.0)) < 31
+    assert len(S.integrer('oscillateur', 'leapfrog', 0.0, 4, 10.0)) == 41
+
+
+def test_simulation_num_kepler():
+    from coupole.modules.anim import simulation_num as S
+    s = sage('simulation_num')
+    assert S.energie('kepler', S.depart('kepler', 0.6)) == pytest.approx(s['energie_kepler'], rel=1e-14)
+    for e, t, ref in s['exact']:
+        assert S.exact('kepler', e, t) == pytest.approx(tuple(ref), abs=1e-12)
+    for c in s['cas']:
+        tr_ = S.integrer(c['systeme'], c['schema'], c['e'], c['N'], c['n'] / c['N'])
+        assert len(tr_) == c['n'] + 1
+        assert tr_[-1] == pytest.approx(tuple(c['etat']), rel=1e-9, abs=1e-11), (c['systeme'], c['schema'], c['N'])
+        assert S.energie(c['systeme'], tr_[-1]) == pytest.approx(c['energie'], rel=1e-9, abs=1e-12)
+        t = S.DEUX_PI * c['n'] / c['N']
+        assert S.ecart_position(c['systeme'], c['e'], tr_[-1], t) == pytest.approx(c['ecart'], rel=1e-6, abs=1e-11)
+    p = s['pentes_kepler_e03']
+    assert round(p['euler']) == 1 and round(p['leapfrog']) == 2 and round(p['rk4']) == 4
+    for sch, pente in p.items():
+        e1 = S.erreur_une_periode('kepler', sch, 0.3, 256)
+        e2 = S.erreur_une_periode('kepler', sch, 0.3, 1024)
+        assert math.log(e1 / e2) / math.log(4) == pytest.approx(pente, abs=1e-3), sch
+    # les schémas symplectiques ne dérivent pas : |ΔE/E| borné sur 10 périodes ; Euler dérive
+    for sch in ('symplectique', 'leapfrog'):
+        de = S.derive_energie('kepler', S.integrer('kepler', sch, 0.5, 200, 10.0))
+        assert max(de[-200:]) < 2.0 * max(de[:200])
+    assert S.derive_energie('kepler', S.integrer('kepler', 'euler', 0.5, 200, 3.0))[-1] > 0.1
+
+
+def test_simulation_num_advection():
+    import numpy as np
+    from coupole.modules.anim import simulation_num as S
+    s = sage('simulation_num')
+    vn = s['von_neumann']
+    assert vn['amont']['moins_un'] == '-2*(Cn - 1)*Cn*(cos(th) - 1)'
+    assert vn['ftcs']['moins_un'] == '-1/2*Cn^2*(cos(2*th) - 1)'
+    for sch, c, g in s['amplification_max']:
+        assert S.amplification_max(sch, c) == pytest.approx(g, rel=1e-12), (sch, c)
+        assert (g <= 1 + 1e-12) == (sch != 'ftcs' and c <= 1.0)
+    for c in s['advection_exacte']:
+        u = np.array([0.0, 1, 1, 0, 0, 0, 0, 0])
+        for _ in range(5):
+            u = S.pas_advection(c['schema'], u, c['C'])
+        assert u.tolist() == pytest.approx(c['u5'], abs=1e-12) and u.sum() == pytest.approx(c['masse'], abs=1e-12)
+    a = S.Advection('amont', 'gauss', 100, 1.0)                 # C = 1 : décalage exact d'une case par pas
+    a.avancer_jusqua(S.pas_pour(100, 1.0, 1.0))
+    assert a.k == 100 and a.erreur() < 1e-12 and a.masse() == pytest.approx(a.masse0, rel=1e-12)
+    a = S.Advection('lax_wendroff', 'creneau', 100, 1.2)
+    a.avancer_jusqua(2000)
+    assert a.explose is not None and a.explose < 2000
+    assert S.gain_resolution(1000.0, 3) == pytest.approx(s['cout']['gain_1000_3d'], rel=1e-14)
+    assert S.cout_relatif(2.0, 3) == 16 == int(s['cout']['doubler_3d'])
+
+
+def test_simulation_num_interface(app_qt):
+    import time
+    from coupole.modules.anim.animations.simulation_num import SimulationNum
+    a = SimulationNum()
+    a.arreter()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Pas de temps'].startswith('h = 0,1571 (40 pas par période)')
+    assert v['Stabilité d’un pas'].startswith('choisissez l’oscillateur')
+    a.systeme.setCurrentIndex(a.systeme.findData('oscillateur'))
+    a.pas_n.setValue(3.0)
+    assert not a.excentricite.isEnabled()
+    assert '|λ| = 1,844271' in dict(a.valeurs())['Stabilité d’un pas']
+    a.montage.setCurrentIndex(a.montage.findData('advection'))
+    assert a.courant.isEnabled() and not a.pas_n.isEnabled()
+    a.courant.setValue(1.2)
+    assert dict(a.valeurs())['Amplification maximale |g| (von Neumann)'].endswith('à chaque pas')
+    a.courant.setValue(1.0)
+    a.schema.setCurrentIndex(a.schema.findData('amont'))
+    a.x = 1.0
+    assert dict(a.valeurs())['Résultat'].startswith('écart quadratique')
+    v = dict(a.valeurs())
+    assert v['Coût selon la résolution (cours)'].endswith('grille que 5,6 fois plus fine en 3D (10,0 en 2D, 31,6 en 1D)')
+    for mont in ('orbite', 'advection'):
+        a.montage.setCurrentIndex(a.montage.findData(mont))
+        for k in range(8):
+            a.avancer(1.3)
+            t0 = time.perf_counter()
+            assert not a.image(1100, 760).isNull()
+            assert time.perf_counter() - t0 < 0.1, (mont, k)
+    a.reinitialiser()
+    assert a.montage.currentData() == 'orbite' and a.pas_n.value() == 40.0

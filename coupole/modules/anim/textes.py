@@ -1111,6 +1111,10 @@ from .textes_microlentille import ANIM_MICROLENTILLE  # noqa: E402  (microlentil
 TEXTES.update({k: _t(*v) for k, v in ANIM_MICROLENTILLE.items()})
 from .textes_chirp import ANIM_CHIRP  # noqa: E402  (ondes gravitationnelles : le chirp)
 TEXTES.update({k: _t(*v) for k, v in ANIM_CHIRP.items()})
+from .textes_rayons_x import ANIM_RAYONS_X  # noqa: E402  (télescopes X : l'incidence rasante)
+TEXTES.update({k: _t(*v) for k, v in ANIM_RAYONS_X.items()})
+from .textes_simulation_num import ANIM_SIMULATION_NUM  # noqa: E402  (simulation numérique : pas de temps et stabilité)
+TEXTES.update({k: _t(*v) for k, v in ANIM_SIMULATION_NUM.items()})
 
 for _cle, _fr, _en in (('buenos_aires', 'Buenos Aires', 'Buenos Aires'), ('lima', 'Lima', 'Lima'),
                        ('casablanca', 'Casablanca', 'Casablanca'), ('monrovia', 'Monrovia', 'Monrovia'),

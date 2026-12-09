@@ -4,6 +4,22 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Non publié
 
+- **Télescopes X : l'incidence rasante** (nouvelle animation `xraymirrors`, télescopes ; cours « Ondes et
+  instruments », séance 7, transparents III.37-III.43) : indice n = 1 − δ − iβ de l'or et de l'iridium d'après les
+  facteurs de Henke (CXRO), réflectivité de Fresnel selon l'angle rasant et l'énergie, angle critique θc ≈ √(2δ),
+  schéma d sin θ du cours ; optique de Wolter I de XMM-Newton (58 coquilles d'or, ESA) et de Chandra (4 paires en
+  iridium, guide des observateurs) tracée exactement, surface efficace selon l'énergie comparée aux valeurs publiées,
+  angles des coquilles face à θc ; masque codé des rayons γ (motif MURA d'ordre 53 comme IBIS) : ombre, ciel
+  reconstruit par corrélation, résolution de 12′.
+- **Simulation numérique : pas de temps et stabilité** (nouvelle animation `numericalsim`, Renaissance ; cours de la
+  séance 7) : orbite de Kepler ou oscillateur intégrés par Euler explicite, Euler symplectique, saute-mouton et RK4 :
+  dérive de l'énergie, erreur selon le pas (pentes 1, 2, 4), seuils de stabilité h = 2 et 2√2 ; advection sur une
+  grille (décentré amont, Lax-Friedrichs, Lax-Wendroff, centré), condition de Courant, facteur d'amplification de
+  von Neumann, coût en N⁴ (encadré du cours).
+- SageMath : `outils/verif_anim/rayons_x_verif.sage` → `tests/rayons_x_sage.json` (indices et réflectivités contre le
+  calculateur du CXRO, foyers de Wolter, XMM-Newton, Chandra, motif MURA) et `outils/verif_anim/simulation_num_verif.sage`
+  → `tests/simulation_num_sage.json` (matrices d'un pas, seuils, intégrations en 100 bits, von Neumann) ; tests dans
+  `tests/test_anim_cours.py`.
 - **Microlentille gravitationnelle** (nouvelle animation `microlensing`, planètes extrasolaires ; cours « Ondes et
   instruments », séance 7, transparents III.1-III.19) : sur le ciel, en rayons d'Einstein, la source passe derrière
   l'étoile lentille, traverse l'anneau d'Einstein et se dédouble en deux images dessinées avec leur forme ; courbe de

@@ -2332,6 +2332,46 @@ Checked with SageMath (\texttt{chirp\_verif.sage}): the $\dot f$ law integrated 
 phase, number of cycles, exponents $-3/8$ and $-1/4$), values of both events. Circular orbit, no spins, no
 post-Newtonian terms, the merger itself is not computed; see NOTICE.
 
+\paragraph{X-ray telescopes: grazing incidence (unpublished).} \textbf{X-ray telescopes: grazing incidence}
+(Telescopes), Coupole's own, for course S07. For X-rays, the index of a metal is $n = 1-\delta-i\beta$ with $\delta$
+of the order of $10^{-3}$ to $10^{-5}$: a mirror only reflects when grazed below the critical angle
+$\theta_c\approx\sqrt{2\delta}$ (a few tenths of a degree to a few degrees). The index of gold and iridium is computed
+from the Henke scattering factors distributed by CXRO, the reflectivity from the exact Fresnel formula. First set-up:
+the reflectivity versus grazing angle and versus energy, and the course sketch (the distance $d$ between atoms is
+only seen as $d\sin\theta$).
+\capture{img/anim_xraymirrors_en.png}{0.9}
+Second set-up: the Wolter~I optics (a paraboloid then a hyperboloid, two grazing reflections) traced exactly for
+XMM-Newton (58 nested gold shells, focal length 7.5~m, radii from 153 to 350~mm, after ESA) and Chandra (4 iridium
+pairs, focal length 10.07~m, after the Proposers' Guide). The computed effective area follows the energy: it
+collapses when the outer shells exceed $\theta_c$; the published values are marked (the model, without roughness or
+supports, exceeds them by 10 to 20~\%).
+\capture{img/anim_xraymirrors_wolter_en.png}{0.9}
+Third set-up: beyond a few hundred keV there is no mirror any more; the coded mask (a MURA pattern of order 53, as on
+IBIS aboard INTEGRAL, here along one line) casts a shadow that is decoded by correlation; the resolution is the size
+of one element seen from the detector, $\arctan(11.2/3\,200) = 12'$.
+\capture{img/anim_xraymirrors_masque_en.png}{0.9}
+Checked with SageMath (\texttt{rayons\_x\_verif.sage}): indices and reflectivities compared with the CXRO calculator
+(difference $<10^{-4}$), foci of the parabola and the hyperbola, ray traces, geometries of XMM-Newton and Chandra,
+correlation of the MURA pattern. Assumptions (roughness, supports, shells without mutual shadowing, one dimension
+for the mask): see NOTICE.
+
+\paragraph{Numerical simulation: time step and stability (unpublished).} \textbf{Numerical simulation: time step and
+stability} (Renaissance), Coupole's own, for course S07. First set-up: a Kepler orbit (or an oscillator) integrated
+with a fixed step by four schemes, explicit Euler, symplectic Euler, leapfrog and Runge-Kutta~4, compared with the
+exact solution. One sees the energy drift (Euler gains energy at every step, the symplectic schemes do not drift),
+the error after one period versus the number of steps (slopes 1, 2 and 4: the order of the schemes) and, for the
+oscillator, the blow-up beyond the critical step ($h = 2$, or $2\sqrt2$ for RK4).
+\capture{img/anim_numericalsim_en.png}{0.9}
+Second set-up: a profile carried along a periodic grid ($u_t + c\,u_x = 0$) by the upwind, Lax-Friedrichs,
+Lax-Wendroff and centred schemes; the von Neumann amplification factor shows the Courant condition
+$C = c\,\Delta t/\Delta x \le 1$ (exceeded here, the solution diverges); the last panel recalls the course box: in
+3D the cost grows as $N^4$, and 1\,000 times more computing makes the grid only 5.6 times finer.
+\capture{img/anim_numericalsim_advection_en.png}{0.9}
+Checked with SageMath (\texttt{simulation\_num\_verif.sage}): one-step matrices of the oscillator and stability
+thresholds in symbolic form, integrations redone with 100 bits, convergence slopes, von Neumann factors, exact
+advection in rationals. Reduced units; the schemes themselves are not in the chapter (which speaks of explicit
+schemes and of a step limited by the crossing of a cell): see NOTICE.
+
 
 
 

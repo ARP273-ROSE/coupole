@@ -69,7 +69,14 @@ VARIANTES = (('daylightsimulator_nord', 'daylightsimulator', {'projection': 'nor
              ('microlensing_ogle', 'microlensing', {'evenement': 'ogle390'}),
              # chirp : GW150914 vers la fin de la montée ; GW170817 (enveloppe de 2 600 cycles)
              ('gwchirp', 'gwchirp', {}),
-             ('gwchirp_gw170817', 'gwchirp', {'systeme': 'gw170817'}))
+             ('gwchirp_gw170817', 'gwchirp', {'systeme': 'gw170817'}),
+             # télescopes X : réflexion rasante (or, 1 keV) ; optique de Wolter de XMM-Newton à 7 keV ; masque codé
+             ('xraymirrors', 'xraymirrors', {}),
+             ('xraymirrors_wolter', 'xraymirrors', {'montage': 'wolter', 'energie': 7.0}),
+             ('xraymirrors_masque', 'xraymirrors', {'montage': 'masque'}),
+             # simulation numérique : orbite (fin de la 3e période) ; advection au-delà de la condition de Courant
+             ('numericalsim', 'numericalsim', {}),
+             ('numericalsim_advection', 'numericalsim', {'montage': 'advection', 'courant': 1.05}))
 
 
 def contenu_question(qid):
@@ -206,7 +213,11 @@ def main():
         if ident == 'gwchirp':
             a.arreter()
             a.x = 0.82
-        a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp') else (1100, 760)))
+        if ident == 'numericalsim':                     # orbite : fin du calcul ; advection : avant l'explosion
+            a.arreter()
+            a.x = 0.25 if reglages.get('montage') == 'advection' else 0.999
+        a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp', 'xraymirrors', 'numericalsim')
+                   else (1100, 760)))
         a.show()
         if ident != 'hydrogenatom':
             for _ in range(12):
@@ -249,7 +260,11 @@ def variantes(app, dossier, langue, catalogue, seul=''):
         if ident == 'gwchirp':
             a.arreter()
             a.x = 0.82
-        a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp') else (1100, 760)))
+        if ident == 'numericalsim':                     # orbite : fin du calcul ; advection : avant l'explosion
+            a.arreter()
+            a.x = 0.25 if reglages.get('montage') == 'advection' else 0.999
+        a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp', 'xraymirrors', 'numericalsim')
+                   else (1100, 760)))
         a.show()
         attendre(app, 0.2)
         if nom.endswith('_fiche'):                      # fiche au survol de l'objet le plus brillant

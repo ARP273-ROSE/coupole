@@ -629,3 +629,57 @@ plages sont publiées) ; pour GW150914, rapport des masses à la source ; amplit
 détecteur (la mesure de GW150914, 1,0 × 10⁻²¹, est plus faible : orientation et réponse des détecteurs) ; à cet ordre,
 le nombre de cycles de GW170817 jusqu'à la dernière orbite stable (≈ 3 800 depuis 24 Hz) dépasse les ≈ 3 000 publiés ;
 « libre » : source proche (z = 0).
+
+Télescopes X : l'incidence rasante / X-ray Telescopes: Grazing Incidence (coupole/modules/anim/rayons_x.py,
+animations/rayons_x.py, donnees/henke_au_ir.json)
+-------------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Données et valeurs citées
+(vérifiées par SageMath : outils/verif_anim/rayons_x_verif.sage → tests/rayons_x_sage.json) / data and quoted values:
+  - facteurs de diffusion atomique f₁, f₂ de l'or et de l'iridium, 30 eV – 30 keV : B. L. Henke, E. M. Gullikson et
+    J. C. Davis, Atomic Data and Nuclear Data Tables 54, 181 (1993), tables au.nff et ir.nff diffusées par le CXRO
+    (Lawrence Berkeley National Laboratory, henke.lbl.gov/optical_constants), interpolées linéairement en ln E ;
+    masses volumiques 19,32 (or) et 22,42 g/cm³ (iridium) du calculateur du CXRO ; masses atomiques CIAAW ; rₑ
+    (CODATA 2018), N_A, h, c, e (SI) ; indice n = 1 − δ − iβ, δ = rₑ λ² nₐ f₁/(2π) ; contrôle contre le calculateur
+    en ligne du CXRO : δ à 6 × 10⁻⁷ près en relatif, β à 4 × 10⁻⁴, réflectivité à 10⁻⁴ près ;
+  - θc ≈ √(2δ), incidence de 0,3 à 1°, focale de XMM-Newton 7,5 m, résolution d'IBIS 12′, d sin θ : cours S07
+    (transparents III.37-III.43 et encadré « comprendre ») ;
+  - XMM-Newton : ESA, « The Telescopes of XMM-Newton » (cosmos.esa.int/web/xmm-newton/technical-details-mirrors) —
+    58 miroirs de Wolter I emboîtés, focale 7 500 mm, rayon extérieur 350 mm, intérieur 153 mm, longueur axiale
+    600 mm, épaisseur 0,47 mm (diamètre 306 mm) à 1,07 mm (700 mm), revêtement d'or, angle rasant d'environ 30′ ;
+    surfaces collectrices visées 1 900 cm² jusqu'à 150 eV, 1 500 cm² à 2 keV, 900 cm² à 7 keV, 350 cm² à 10 keV ;
+  - Chandra : CXC, Proposers' Observatory Guide, chapitre 4, tableau 4.1 — 4 paires paraboloïde-hyperboloïde,
+    iridium (330 Å), diamètres 1,23 / 0,99 / 0,87 / 0,65 m, longueur 84 cm, focale 10,070 m, ouverture libre
+    1 145 cm², surface efficace 800 cm² à 0,25 keV, 400 cm² à 5 keV, 100 cm² à 8 keV, angles des cônes de sortie ;
+  - masque codé : A. Goldwurm et al., A&A 411, L223 (2003) — masque d'IBIS répliqué à partir d'un motif MURA 53 × 53,
+    éléments de tungstène de 11,2 mm, détecteur à 3 200 mm, résolution arctan(11,2/3 200) = 12′, décodage G = 2M − 1,
+    D = S ⋆ M + B ; ESA, page d'IBIS (3,2 m, 12′).
+Hypothèses, signalées à l'écran / assumptions, shown on screen: surfaces parfaitement lisses (ni rugosité ni
+contamination), polarisation s, revêtement épais ; Wolter I à angles égaux (tan 4α = r₀/F), paraboloïde et
+hyperboloïde de même longueur (300 mm pour XMM-Newton, la moitié des 600 mm ; 840 mm pour Chandra), diamètres de
+Chandra pris à l'entrée des paraboloïdes ; épaisseur des coquilles de XMM-Newton linéaire en rayon entre les deux
+valeurs publiées, jeu constant entre coquilles ajusté pour loger les 58 entre 153 et 350 mm ; source sur l'axe,
+araignée et supports ignorés, chaque anneau d'entrée réduit de l'épaisseur de la coquille intérieure : le modèle
+dépasse les valeurs publiées de 10 à 20 % ; masque sur une ligne (motif d'ordre 53 au lieu de 53 × 53), pixels de la
+taille d'un élément, sources sur la grille, fond uniforme égal à la moitié du flux de la source principale, bruit de
+Poisson approché par une loi normale (générateur pseudo-aléatoire à graine fixe).
+
+Simulation numérique : pas de temps et stabilité / Numerical Simulation: Time Step and Stability
+(coupole/modules/anim/simulation_num.py, animations/simulation_num.py)
+-------------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Méthodes et valeurs citées
+(vérifiées par SageMath : outils/verif_anim/simulation_num_verif.sage → tests/simulation_num_sage.json) / methods
+and quoted values:
+  - cours S07 : schémas explicites, pas de temps limité par la traversée d'une maille, tests contre des solutions
+    analytiques (transparent M35) ; encadré « comprendre » après le transparent M13 : coût ∝ N⁴ en 3D, 1 000 fois
+    plus de calcul pour une grille 5,6 fois plus fine (cet encadré n'est pas sur le transparent M28, qui traite de
+    l'énergie et de l'eau) ; les schémas eux-mêmes (Euler, Euler symplectique, saute-mouton, RK4, décentré amont,
+    Lax-Friedrichs, Lax-Wendroff, centré) ne sont pas nommés dans le chapitre ;
+  - stabilité de l'oscillateur (Euler explicite jamais stable, schémas symplectiques pour h ≤ 2, RK4 pour h ≤ 2√2) :
+    E. Hairer, C. Lubich et G. Wanner, Acta Numerica 12, 399 (2003) ; E. Hairer, S. P. Nørsett et G. Wanner,
+    « Solving Ordinary Differential Equations I », Springer, §II.1 ; recalculée par SageMath ;
+  - condition de Courant : R. Courant, K. Friedrichs et H. Lewy, Math. Ann. 100, 32 (1928) ; facteurs
+    d'amplification de von Neumann recalculés symboliquement par SageMath.
+Hypothèses, signalées à l'écran / assumptions, shown on screen: unités réduites (GM = 1, a = 1, période 2π ; ω = 1 ;
+c = 1, boîte périodique de longueur 1), pas fixe, double précision ; un schéma « part » quand la solution dépasse
+10⁶ (orbite) ou 10⁸ (advection) ; profils de départ choisis (gaussienne de largeur 0,06 centrée en 0,3, créneau
+de 0,2 à 0,4) ; coût rapporté à N = 100.

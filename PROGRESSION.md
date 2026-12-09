@@ -1991,3 +1991,33 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   `stellarevolution_pulsars`, `stellarevolution_schwarzschild` (gwchirp) ; modules Planètes extrasolaires, Évolution
   stellaire, Étoiles doubles ; manuels FR/EN (sections + 4 captures, PDF recompilés), NOTICE, CHANGELOG FR/EN, README
   (124, « vingt-sept animations tirées des cours »), comptes 124, `recherche_cas.json`.
+
+## 09/12/2026 — « Télescopes X : l'incidence rasante » (`xraymirrors`) et « Simulation numérique : pas de temps et stabilité » (`numericalsim`), 126 animations, non publié
+- `coupole/modules/anim/rayons_x.py` et `simulation_num.py` (noyaux sans Qt), `animations/rayons_x.py` et
+  `animations/simulation_num.py`, `textes_rayons_x.py` et `textes_simulation_num.py` (dont `_adapte` et `_lien`),
+  `donnees/henke_au_ir.json` (facteurs f₁, f₂ de Henke, tables au.nff / ir.nff du CXRO, 30 eV – 30 keV).
+- `xraymirrors` : trois montages. Réflexion : δ, β, Fresnel exact (polarisation s), θc ≈ √(2δ), schéma d sin θ ;
+  contrôle contre le calculateur en ligne du CXRO (δ 6 × 10⁻⁷, β 4 × 10⁻⁴ en relatif, R 7 × 10⁻⁵). Wolter I à angles
+  égaux tracé exactement (racines stables) : XMM-Newton (ESA : 58 coquilles, F 7 500 mm, r 153-350 mm, épaisseurs
+  0,47-1,07 mm ; jeu constant 0,352 mm trouvé par la sécante ; angles 17,4-39,7′ ; surface géométrique 2 171 cm² ;
+  modèle 2 090 / 1 721 / 1 014 / 412 cm² contre 1 900 / 1 500 / 900 / 350 publiés) et Chandra (POG tab. 4.1 :
+  1 154 cm² contre 1 145 ; 909 / 478 / 120 contre 800 / 400 / 100 ; cônes de sortie à 0,06° près). Masque codé MURA 53
+  (Goldwurm et al. 2003), M ⋆ G = 26 δ, bruit Park-Miller, résolution 12,0′.
+- `numericalsim` : Euler, Euler symplectique, saute-mouton, RK4 sur Kepler (solution exacte par `resoudre_kepler`) ou
+  oscillateur ; dérive d'énergie, erreur après une période (pentes Sage 0,79 / 2,00 / 2,00 / 4,12 pour e = 0,3),
+  rayons spectraux (seuils 2 et 2√2) ; advection amont / Lax-Friedrichs / Lax-Wendroff / FTCS, |g| de von Neumann,
+  CFL ; coût N⁴ = encadré « comprendre » après M13 (la consigne citait M28, qui traite de l'énergie et de l'eau).
+  Les schémas ne sont pas nommés dans le chapitre : signalé dans NOTICE.
+- Légendes empilées (une ligne par courbe, couleur de la courbe) pour tenir dans un panneau de téléphone ; libellés
+  sans couleur dépendant du thème (« plein : tungstène »).
+- SageMath `rayons_x_verif.sage` et `simulation_num_verif.sage` → `tests/*_sage.json` ; 8 tests dans
+  `tests/test_anim_cours.py`.
+- Performance (conteneur, scénario de `test_passe_finale`, temps de processeur) : ouverture 44 / 48 ms, pire opération
+  26 ms (`xraymirrors`, changement de montage) et 35 ms (`numericalsim`, Réinitialiser) ; surface efficace vectorisée
+  (courbe de 120 énergies : 11 ms) ; advection la plus longue (4 000 pas × 400 cases) 47-56 ms, atteinte seulement
+  pas à pas pendant la lecture.
+- Fiches liées : `telescopes_reflection`, `light_slide1` (xraymirrors), `renaissance_canon_newton`,
+  `renaissance_ellipse` (numericalsim) ; modules Télescopes et Renaissance ; manuels FR/EN (sections + 5 captures,
+  PDF recompilés), NOTICE, CHANGELOG FR/EN, README (126, « vingt-neuf animations tirées des cours »), comptes 126,
+  `recherche_cas.json`.
+
