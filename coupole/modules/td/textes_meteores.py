@@ -200,10 +200,14 @@ TEXTES_METEORES = {
                                 'needed, up to LM − 1).'},
     'mt_r_calculer': {'fr': 'Calculer le ZHR', 'en': 'Compute the ZHR'},
     'mt_r_r_calc': {'fr': 'Estimer r', 'en': 'Estimate r'},
-    'mt_sources': {'fr': 'Données : calendrier 2027 de l’IMO (J. Rendtel éd.) ; pentes d’activité : Jenniskens '
-                         '(1994). Profil indicatif quand la pente n’est pas publiée.',
-                   'en': 'Data: IMO 2027 calendar (J. Rendtel ed.); activity slopes: Jenniskens (1994). '
-                         'Indicative profile when no slope is published.'},
+    'mt_sources': {'fr': 'Données : calendriers 2027 et 2026 de l’IMO (J. Rendtel éd. ; mêmes paramètres pour les '
+                         'Géminides) ; pentes d’activité : Jenniskens (1994) — un modèle : les maxima réels varient. '
+                         'Profil indicatif quand la pente n’est pas publiée. Champs et tables de magnitude limite : '
+                         'IMO ; relief : MNT Copernicus GLO-90 (Open-Meteo).',
+                   'en': 'Data: IMO 2027 and 2026 calendars (J. Rendtel ed.; same parameters for the Geminids); '
+                         'activity slopes: Jenniskens (1994) — a model: real maxima vary. Indicative profile when no '
+                         'slope is published. Limiting-magnitude fields and tables: IMO; terrain: Copernicus GLO-90 '
+                         'DEM (Open-Meteo).'},
     'mt_aide_html': {
         'fr': '<h3>Pluies de météores</h3><p>Calculateur du TP « Observation des météores » (cours 3.2 '
               'd’astrodynamique). <b>Calendrier</b> : la liste de travail des pluies visuelles de l’IMO (calendrier '
@@ -258,4 +262,236 @@ TEXTES_METEORES = {
                          'en': 'Estimates r from the recorded magnitudes and copies it into the r field.'},
     'mt_detail_aide': {'fr': 'Détail de la nuit : nuit noire, Lune, météores attendus par pluie, champ à viser.',
                        'en': 'Details of the night: dark night, Moon, expected meteors per shower, field to aim at.'},
+
+    # ---------------------------------------------------------------- planificateur de nuit (12/2026)
+    'mt_lueurs': {'fr': 'Lueurs à éviter', 'en': 'Light domes to avoid'},
+    'mt_lueurs_aide': {'fr': 'Secteurs d’azimut à ne pas viser (lueur d’une ville), « début-fin » en degrés depuis le '
+                             'nord vers l’est, ex. « 120-160 » ; plusieurs secteurs séparés par des espaces.',
+                       'en': 'Azimuth sectors not to aim at (glow of a town), “start-end” in degrees from north '
+                             'through east, e.g. “120-160”; several sectors separated by spaces.'},
+    'mt_lueurs_indice': {'fr': 'ex. 120-160', 'en': 'e.g. 120-160'},
+    'mt_err_lueurs': {'fr': 'Secteurs illisibles : « {texte} » (ex. « 120-160 300-330 »).',
+                      'en': 'Unreadable sectors: “{texte}” (e.g. “120-160 300-330”).'},
+    'mt_lieux': {'fr': 'Lieux gardés', 'en': 'Saved places'},
+    'mt_lieux_aide': {'fr': 'Choisir un lieu gardé remplit le nom, la position, l’altitude, la magnitude limite '
+                            'habituelle et les lueurs à éviter.',
+                      'en': 'Choosing a saved place fills in the name, position, elevation, usual limiting '
+                            'magnitude and light domes to avoid.'},
+    'mt_lieux_aucun': {'fr': '(aucun lieu gardé)', 'en': '(no saved place)'},
+    'mt_lieu_garder': {'fr': 'Garder ce lieu', 'en': 'Save this place'},
+    'mt_lieu_garder_aide': {'fr': 'Garde le lieu (nom, position, altitude, LM, lueurs) sur cet appareil.',
+                            'en': 'Saves the place (name, position, elevation, LM, light domes) on this device.'},
+    'mt_lieu_oublier': {'fr': 'Oublier', 'en': 'Forget'},
+    'mt_lieu_oublier_aide': {'fr': 'Retire le lieu choisi de la liste.', 'en': 'Removes the chosen place from the list.'},
+    'mt_lieu_garde': {'fr': 'Lieu gardé : {nom}.', 'en': 'Place saved: {nom}.'},
+    'rl_titre': {'fr': 'Relief', 'en': 'Terrain'},
+    'rl_case': {'fr': 'Tenir compte du relief', 'en': 'Take the terrain into account'},
+    'rl_case_aide': {'fr': 'Le radiant ne compte qu’au-dessus du relief (et de 20°), la Lune se couche derrière lui, '
+                           'les champs conseillés évitent les directions où il est haut.',
+                     'en': 'The radiant only counts above the terrain (and 20°), the Moon sets behind it, the '
+                           'suggested fields avoid directions where it is high.'},
+    'rl_mnt': {'fr': 'Profil du terrain', 'en': 'Terrain profile'},
+    'rl_mnt_aide': {'fr': 'Calcule l’horizon du lieu depuis le modèle de terrain Copernicus 90 m (Open-Meteo) : 1 512 '
+                          'points, environ 2 min la première fois, puis gardé sur cet appareil (hors ligne aussi).',
+                    'en': 'Computes the horizon of the place from the Copernicus 90 m terrain model (Open-Meteo): '
+                          '1,512 points, about 2 min the first time, then kept on this device (offline too).'},
+    'rl_manuel': {'fr': 'Hauteurs saisies', 'en': 'Typed heights'},
+    'rl_manuel_aide': {'fr': 'Repli sans réseau : hauteur du relief par azimut, « az:h » en degrés, ex. « 0:8 90:25 '
+                             '180:3 270:6 » (interpolée entre deux azimuts) ; une seule valeur : partout. Prioritaire '
+                             'sur le profil du terrain quand elle est remplie.',
+                       'en': 'Fallback without network: terrain height by azimuth, “az:h” in degrees, e.g. “0:8 90:25 '
+                             '180:3 270:6” (interpolated between azimuths); a single value: everywhere. Used instead '
+                             'of the terrain profile when filled in.'},
+    'rl_manuel_indice': {'fr': 'ex. 0:8 90:25 180:3 270:6', 'en': 'e.g. 0:8 90:25 180:3 270:6'},
+    'rl_en_cours': {'fr': 'Profil du relief : requête {k} sur {n}…', 'en': 'Terrain profile: request {k} of {n}…'},
+    'rl_obtenu': {'fr': 'Relief : MNT Copernicus 90 m (Open-Meteo), {quand} ; le plus haut : {h}° à l’azimut {az}°.',
+                  'en': 'Terrain: Copernicus 90 m DEM (Open-Meteo), {quand}; highest: {h}° at azimuth {az}°.'},
+    'rl_du_cache': {'fr': 'relu sur cet appareil (obtenu le {date})', 'en': 'read from this device (obtained {date})'},
+    'rl_telecharge': {'fr': 'téléchargé le {date}', 'en': 'downloaded {date}'},
+    'rl_manuel_ok': {'fr': 'Relief saisi à la main ({n} azimuts) ; le plus haut : {h}° à l’azimut {az}°.',
+                     'en': 'Terrain typed in ({n} azimuths); highest: {h}° at azimuth {az}°.'},
+    'rl_absent': {'fr': 'Pas encore de profil pour ce lieu : bouton « Profil du terrain », ou hauteurs saisies.',
+                  'en': 'No profile yet for this place: “Terrain profile” button, or typed heights.'},
+    'rl_err_manuel': {'fr': 'Hauteurs illisibles (ex. « 0:8 90:25 180:3 », hauteurs de −5 à 60°).',
+                      'en': 'Unreadable heights (e.g. “0:8 90:25 180:3”, heights from −5 to 60°).'},
+    'rl_err_reseau': {'fr': 'Profil du relief indisponible ({detail}) : saisissez les hauteurs à la main.',
+                      'en': 'Terrain profile unavailable ({detail}): type the heights in.'},
+    'rl_err_incomplet': {'fr': 'Réponse incomplète du service d’altitude : réessayez plus tard ou saisissez les '
+                               'hauteurs.', 'en': 'Incomplete answer from the elevation service: try again later or '
+                                                  'type the heights in.'},
+    'rl_err_hors_ligne': {'fr': 'Hors ligne, et aucun profil gardé pour ce lieu : saisissez les hauteurs.',
+                          'en': 'Offline, and no profile kept for this place: type the heights in.'},
+    'rl_err_annule': {'fr': 'Profil du relief annulé.', 'en': 'Terrain profile cancelled.'},
+    'mt_leg_relief': {'fr': 'relief sous le radiant', 'en': 'terrain below the radiant'},
+    'mt_n_crepuscules': {'fr': 'Soleil : coucher {c}, fin du crépuscule civil (−6°, fin de l’heure bleue) {civ}, '
+                               'nautique (−12°) {nau}, début de la nuit astronomique (−18°) {ast}. Le matin : fin '
+                               'de la nuit astronomique {ast2}, crépuscule nautique {nau2}, civil {civ2}, lever {l}.',
+                         'en': 'Sun: sunset {c}, end of civil twilight (−6°, end of the blue hour) {civ}, nautical '
+                               '(−12°) {nau}, start of astronomical night (−18°) {ast}. In the morning: end of '
+                               'astronomical night {ast2}, nautical twilight {nau2}, civil {civ2}, sunrise {l}.'},
+    'mt_n_lune_ev': {'fr': 'Lune (bord supérieur, réfraction comprise{rel}) : {liste}.',
+                     'en': 'Moon (upper limb, refraction included{rel}): {liste}.'},
+    'mt_n_lune_rel': {'fr': ', derrière le relief', 'en': ', behind the terrain'},
+    'mt_lune_lever': {'fr': 'lever {h} à l’azimut {az}°', 'en': 'rises {h} at azimuth {az}°'},
+    'mt_lune_coucher': {'fr': 'coucher {h} à l’azimut {az}°', 'en': 'sets {h} at azimuth {az}°'},
+    'mt_n_lune_sans': {'fr': 'Lune : ni lever ni coucher de midi à midi.', 'en': 'Moon: neither rises nor sets from '
+                                                                                  'noon to noon.'},
+    'mt_n_sortie': {'fr': 'Le radiant des {nom} sort du relief ({rel}° à l’azimut {az}°) à {h}.',
+                    'en': 'The {nom} radiant clears the terrain ({rel}° at azimuth {az}°) at {h}.'},
+    'mt_n_relief_absent': {'fr': 'Relief demandé mais pas encore de profil : horizon plat.',
+                           'en': 'Terrain requested but no profile yet: flat horizon.'},
+    'mt_o_titre': {'fr': 'Où regarder ({nom})', 'en': 'Where to look ({nom})'},
+    'mt_o_intro': {'fr': 'Champ tenu FIXE sur les étoiles (le centre dérive en azimut et en hauteur) ; à noter sur le '
+                         'formulaire IMO : centre α, δ à 10° près. Changez de champ à l’heure dite.',
+                   'en': 'Field kept FIXED on the stars (its centre drifts in azimuth and altitude); to note on the '
+                         'IMO form: centre α, δ to within 10°. Change field at the given time.'},
+    'mt_o_de': {'fr': 'De → à', 'en': 'From → to'},
+    'mt_o_regarder': {'fr': 'Regarder (az, h) début → fin', 'en': 'Look (az, alt) start → end'},
+    'mt_o_centre': {'fr': 'Centre (IMO)', 'en': 'Centre (IMO)'},
+    'mt_o_repere': {'fr': 'Repère', 'en': 'Landmark'},
+    'mt_o_rad': {'fr': 'Du radiant', 'en': 'From radiant'},
+    'mt_o_aucun': {'fr': 'Pas de champ conseillé : radiant trop bas ou pas de nuit noire.',
+                   'en': 'No suggested field: radiant too low or no dark night.'},
+    'mt_o_hyp': {'fr': 'Méthode (hypothèses affichées) : centre à 50-70° de hauteur et 30-40° du radiant (guide IMO '
+                       '20-40°, cours 45°), au plus près de 60° et 35° ; pénalités : autre radiant actif ({autres}) '
+                       'presque aligné vu du champ (moins de 15°) ou à moins de 20°, lueurs à éviter (−12), relief au-'
+                       'dessus de 10° sous le champ, Lune levée à moins de 90° ; champ gardé tant que son centre reste '
+                       'entre 48 et 72°.',
+                 'en': 'Method (assumptions shown): centre at 50-70° altitude and 30-40° from the radiant (IMO guide '
+                       '20-40°, course 45°), as close as possible to 60° and 35°; penalties: another active radiant '
+                       '({autres}) nearly aligned as seen from the field (less than 15°) or closer than 20°, light '
+                       'domes to avoid (−12), terrain above 10° below the field, Moon up closer than 90°; field kept '
+                       'while its centre stays between 48 and 72°.'},
+    'mt_h_titre': {'fr': 'Heure par heure', 'en': 'Hour by hour'},
+    'mt_h_heure': {'fr': 'Heure', 'en': 'Time'},
+    'mt_h_hrad': {'fr': 'h rad.', 'en': 'rad. alt'},
+    'mt_h_azrad': {'fr': 'az rad.', 'en': 'rad. az'},
+    'mt_h_relief': {'fr': 'Relief', 'en': 'Terrain'},
+    'mt_h_zhr': {'fr': 'ZHR(t)', 'en': 'ZHR(t)'},
+    'mt_h_taux': {'fr': 'N/h', 'en': 'N/h'},
+    'mt_h_lune': {'fr': 'Lune', 'en': 'Moon'},
+    'mt_h_champs': {'fr': 'Champs LM > 40°', 'en': 'LM fields > 40°'},
+    'mt_h_champ': {'fr': 'Champ', 'en': 'Field'},
+    'mt_h_cache': {'fr': 'caché', 'en': 'hidden'},
+    'mt_h_couchee': {'fr': 'couchée', 'en': 'set'},
+    'mt_h_note': {'fr': 'N/h : taux attendu pour la LM réglée ({lm}) ; entre parenthèses, radiant sous 20°. Champs LM : '
+                        'triangles de l’IMO dont le centre est à plus de 40° (sans le 14 au-delà de LM 6).',
+                  'en': 'N/h: expected rate for the set LM ({lm}); in brackets, radiant below 20°. LM fields: IMO '
+                        'triangles whose centre is higher than 40° (without no. 14 beyond LM 6).'},
+    'mt_exporter_nuit': {'fr': 'Tableau horaire (CSV)', 'en': 'Hourly table (CSV)'},
+    'mt_exporter_nuit_aide': {'fr': 'Enregistre le tableau heure par heure (radiant, ZHR, taux, Lune, champs LM, champ '
+                                    'conseillé).', 'en': 'Saves the hour-by-hour table (radiant, ZHR, rate, Moon, LM '
+                                                         'fields, suggested field).'},
+    'mt_imprimer_nuit': {'fr': 'Page imprimable', 'en': 'Printable page'},
+    'mt_imprimer_nuit_aide': {'fr': 'Enregistre la nuit en page HTML à imprimer ou à garder sur le téléphone.',
+                              'en': 'Saves the night as an HTML page to print or keep on the phone.'},
+    'mt_page_titre': {'fr': 'Nuit du {date} — {lieu}', 'en': 'Night of {date} — {lieu}'},
+    # magnitude limite par comptage
+    'mt_lm_titre': {'fr': 'Magnitude limite par comptage d’étoiles (IMO)', 'en': 'Limiting magnitude by star count '
+                                                                                 '(IMO)'},
+    'mt_lm_intro': {'fr': 'Comptez les étoiles visibles DANS un triangle de l’IMO, coins compris, dans deux ou trois '
+                          'champs à plus de 40° de hauteur, toutes les 30-45 min. Saisie : « champ:étoiles », ex. '
+                          '« 2:12 17:9 18:15 ».',
+                    'en': 'Count the stars visible INSIDE an IMO triangle, corners included, in two or three fields '
+                          'higher than 40°, every 30-45 min. Input: “field:stars”, e.g. “2:12 17:9 18:15”.'},
+    'mt_lm_mesures': {'fr': 'Comptages', 'en': 'Counts'},
+    'mt_lm_mesures_aide': {'fr': 'Numéro du champ (1 à 30, tableau 1 de l’IMO) et nombre d’étoiles comptées.',
+                           'en': 'Field number (1 to 30, IMO table 1) and number of stars counted.'},
+    'mt_lm_mesures_indice': {'fr': 'ex. 2:12 17:9 18:15', 'en': 'e.g. 2:12 17:9 18:15'},
+    'mt_lm_calculer': {'fr': 'Convertir en LM', 'en': 'Convert to LM'},
+    'mt_lm_calculer_aide': {'fr': 'Convertit les comptages par le tableau 2 de l’IMO et reporte la LM dans « Magnitude '
+                                  'limite ».', 'en': 'Converts the counts with IMO table 2 and copies the LM into '
+                                                     '“Limiting magnitude”.'},
+    'mt_lm_resultat': {'fr': '<b>LM = {lm}</b> ({liste}) : reportée dans « Magnitude limite ».',
+                       'en': '<b>LM = {lm}</b> ({liste}): copied into “Limiting magnitude”.'},
+    'mt_lm_valeur': {'fr': 'champ {c} : {n} étoiles → {lm}', 'en': 'field {c}: {n} stars → {lm}'},
+    'mt_lm_ecartee': {'fr': ' (écartée)', 'en': ' (discarded)'},
+    'mt_lm_visibles': {'fr': 'Champs à plus de 40° à {h} : {liste}.', 'en': 'Fields higher than 40° at {h}: {liste}.'},
+    'mt_lm_aucun_visible': {'fr': 'Aucun champ de l’IMO à plus de 40° à {h}.', 'en': 'No IMO field higher than 40° at '
+                                                                                     '{h}.'},
+    'mt_lm_err_champ': {'fr': 'Champ inconnu (1 à 30) ou nombre d’étoiles nul.', 'en': 'Unknown field (1 to 30) or no '
+                                                                                       'star counted.'},
+    'mt_lm_err_saisie': {'fr': 'Comptages illisibles (ex. « 2:12 17:9 18:15 »).', 'en': 'Unreadable counts (e.g. '
+                                                                                         '“2:12 17:9 18:15”).'},
+    'mt_lm_alerte_saut': {'fr': 'Une valeur tombe sur un saut de plus de 0,3 mag du tableau : écartée (consigne de '
+                                'l’IMO).', 'en': 'A value falls on a gap of more than 0.3 mag in the table: discarded '
+                                                 '(IMO rule).'},
+    'mt_lm_alerte_saut_seul': {'fr': 'Saut de plus de 0,3 mag dans le tableau : valeur peu sûre, à n’employer que faute '
+                                     'd’autre.', 'en': 'Gap of more than 0.3 mag in the table: uncertain value, to use '
+                                                       'only if there is no other.'},
+    'mt_lm_alerte_aberrant': {'fr': 'Un champ s’écarte de plus de 0,5 mag des autres : écarté (hypothèse de Coupole, '
+                                    'guide IMO : rejeter la valeur aberrante).',
+                              'en': 'One field differs by more than 0.5 mag from the others: discarded (Coupole '
+                                    'assumption; IMO guide: reject the outlier).'},
+    'mt_lm_alerte_ecart': {'fr': 'Les deux champs diffèrent de plus de 0,5 mag : comptez un troisième champ.',
+                           'en': 'The two fields differ by more than 0.5 mag: count a third field.'},
+    'mt_lm_alerte_au_dela': {'fr': 'Plus d’étoiles que le tableau n’en prévoit : LM au moins égale à la dernière '
+                                   'ligne.', 'en': 'More stars than the table lists: LM at least the last row.'},
+    'mt_lm_alerte_un_champ': {'fr': 'Un seul champ : l’IMO en demande deux ou trois.', 'en': 'A single field: the IMO '
+                                                                                            'asks for two or three.'},
+    # séance IMO
+    'mt_onglet_seance': {'fr': 'Séance IMO', 'en': 'IMO session'},
+    'mt_onglet_seance_aide': {'fr': 'Les repères dictés pendant la nuit, découpés en intervalles pour le formulaire de '
+                                    'l’IMO.', 'en': 'The marks dictated during the night, split into intervals for the '
+                                                    'IMO form.'},
+    'mt_s_intro': {'fr': 'Un repère à chaque coupure : l’heure, puis ce qui s’est passé DEPUIS le repère précédent '
+                         '(pauses, nuages en % du champ, météores par pluie, magnitudes) et la LM mesurée à cet '
+                         'instant. Le premier repère marque le début. Les heures avant midi sont celles du lendemain '
+                         'matin. Tout est gardé sur cet appareil.',
+                   'en': 'One mark at each break: the time, then what happened SINCE the previous mark (breaks, clouds '
+                         'in % of the field, meteors per shower, magnitudes) and the LM measured at that moment. The '
+                         'first mark is the start. Times before noon belong to the next morning. Everything is kept '
+                         'on this device.'},
+    'mt_s_heure': {'fr': 'Heure', 'en': 'Time'},
+    'mt_s_heure_indice': {'fr': 'HH:MM', 'en': 'HH:MM'},
+    'mt_s_pause': {'fr': 'Pause (min)', 'en': 'Break (min)'},
+    'mt_s_nuages': {'fr': 'Nuages (%)', 'en': 'Clouds (%)'},
+    'mt_s_lm': {'fr': 'LM (vide : inchangée)', 'en': 'LM (empty: unchanged)'},
+    'mt_s_comptes': {'fr': 'Météores', 'en': 'Meteors'},
+    'mt_s_comptes_aide': {'fr': 'Météores par pluie depuis le repère précédent, ex. « GEM:21 SPO:4 ».',
+                          'en': 'Meteors per shower since the previous mark, e.g. “GEM:21 SPO:4”.'},
+    'mt_s_comptes_indice': {'fr': 'ex. GEM:21 SPO:4', 'en': 'e.g. GEM:21 SPO:4'},
+    'mt_s_mags': {'fr': 'Magnitudes', 'en': 'Magnitudes'},
+    'mt_s_mags_aide': {'fr': 'Par pluie, « mag:nombre » (demi-météores permis entre deux magnitudes), ex. « GEM 1:3 '
+                             '2:5.5 3:7.5 ; SPO 3:4 ».',
+                       'en': 'Per shower, “mag:count” (half meteors allowed between two magnitudes), e.g. “GEM 1:3 '
+                             '2:5.5 3:7.5; SPO 3:4”.'},
+    'mt_s_mags_indice': {'fr': 'ex. GEM 1:3 2:5.5 ; SPO 3:4', 'en': 'e.g. GEM 1:3 2:5.5; SPO 3:4'},
+    'mt_s_ajouter': {'fr': 'Ajouter le repère', 'en': 'Add the mark'},
+    'mt_s_ajouter_aide': {'fr': 'Ajoute le repère à la séance (gardée sur cet appareil).',
+                          'en': 'Adds the mark to the session (kept on this device).'},
+    'mt_s_retirer': {'fr': 'Retirer le dernier', 'en': 'Remove the last one'},
+    'mt_s_retirer_aide': {'fr': 'Retire le dernier repère.', 'en': 'Removes the last mark.'},
+    'mt_s_vider': {'fr': 'Nouvelle séance', 'en': 'New session'},
+    'mt_s_vider_aide': {'fr': 'Efface tous les repères.', 'en': 'Clears all marks.'},
+    'mt_s_observateur': {'fr': 'Code observateur IMO', 'en': 'IMO observer code'},
+    'mt_s_observateur_aide': {'fr': 'Trois lettres du nom puis deux du prénom (formulaire IMO).',
+                              'en': 'Three letters of the surname then two of the first name (IMO form).'},
+    'mt_s_calculer': {'fr': 'Intervalles et ZHR', 'en': 'Intervals and ZHR'},
+    'mt_s_calculer_aide': {'fr': 'Découpe la séance en intervalles et calcule T_eff, F, LM et le ZHR de chacun.',
+                           'en': 'Splits the session into intervals and computes T_eff, F, LM and the ZHR of each.'},
+    'mt_s_exporter': {'fr': 'Pour le formulaire (CSV)', 'en': 'For the form (CSV)'},
+    'mt_s_exporter_aide': {'fr': 'Enregistre les intervalles dans l’ordre des champs du formulaire en ligne de l’IMO, '
+                                 'avec les radiants à la date.', 'en': 'Saves the intervals in the order of the IMO '
+                                                                       'online form fields, with the radiants at the '
+                                                                       'date.'},
+    'mt_s_col_reperes': {'fr': 'Heure;Pause;Nuages;LM;Météores;Magnitudes', 'en': 'Time;Break;Clouds;LM;Meteors;'
+                                                                                 'Magnitudes'},
+    'mt_s_col_intervalles': {'fr': 'TU;T_eff (h);F;LM;Centre α, δ;N;h rad.;ZHR', 'en': 'UT;T_eff (h);F;LM;Centre α, '
+                                                                                         'δ;N;rad. alt;ZHR'},
+    'mt_s_regle': {'fr': 'Découpage (hypothèses) : intervalles de 15 min au plus quand la ZHR modèle de la pluie '
+                         'principale dépasse la moitié de son maximum (calendrier IMO 2026), 1 h sinon ; coupure si la '
+                         'LM change de plus de 0,5. F = 1/(1 − k), k = part du champ masquée ; au-delà de 20 %, le guide '
+                         'IMO déconseille l’intervalle.',
+                   'en': 'Splitting (assumptions): intervals of 15 min at most when the model ZHR of the main shower '
+                         'exceeds half its maximum (IMO 2026 calendar), 1 h otherwise; cut if the LM changes by more '
+                         'than 0.5. F = 1/(1 − k), k = obstructed part of the field; beyond 20 %, the IMO guide advises '
+                         'against the interval.'},
+    'mt_s_err_heure': {'fr': 'Heure illisible : « {texte} » (HH:MM).', 'en': 'Unreadable time: “{texte}” (HH:MM).'},
+    'mt_s_err_saisie': {'fr': 'Saisie illisible : « {texte} ».', 'en': 'Unreadable input: “{texte}”.'},
+    'mt_s_peu': {'fr': 'Il faut au moins deux repères (début et une coupure).', 'en': 'At least two marks are needed '
+                                                                                     '(start and one break).'},
+    'mt_s_alerte_k': {'fr': 'plus de 20 % du champ masqué', 'en': 'more than 20 % of the field obstructed'},
+    'mt_s_alerte_lm': {'fr': 'LM inconnue', 'en': 'LM unknown'},
+    'mt_s_alerte_mags': {'fr': 'magnitudes : total ≠ N ou non entier', 'en': 'magnitudes: total ≠ N or not whole'},
 }

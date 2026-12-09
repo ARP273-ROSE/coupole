@@ -1,7 +1,15 @@
 {
  "source": {
   "imo": "International Meteor Organization, 2027 Meteor Shower Calendar (J. Rendtel éd., IMO INFO(3-26)), tableaux 5 et 6",
-  "pentes": "Jenniskens P., 1994, Meteor stream activity I. The annual streams, A&A 287, 990-1013 (DMS Datalist of Meteor Streams)"
+  "pentes": "Jenniskens P., 1994, Meteor stream activity I. The annual streams, A&A 287, 990-1013 (DMS Datalist of Meteor Streams)",
+  "imo_2026": "International Meteor Organization, 2026 Meteor Shower Calendar (J. Rendtel éd., IMO INFO(3-25)) : mêmes paramètres pour les Géminides (λ☉ 262,2°, ZHR 150, r 2,6, V 35 km/s, radiants du tableau 6)",
+  "modele": "Le profil d’activité est un modèle (Jenniskens 1994, deux composantes pour les Géminides) ; une autre pente (ex. B = 0,39 avant le pic, cours rédigé) donne 2 à 3 fois moins de météores trois jours avant le maximum. Les maxima réels varient d’une année à l’autre.",
+  "notes": {
+   "GEM": {
+    "fr": "IMO 2026 : maxima récents entre λ☉ 261,5° et 262,4° (13/12 vers 21 h TU au 14/12 vers 18 h TU en 2026) ; ZHR ≥ 100 pendant 10 à 12 h ; tri des masses : davantage de météores brillants en fin de maximum ; près du maximum, intervalles de comptage de 15 min au plus.",
+    "en": "IMO 2026: recent maxima between λ☉ 261.5° and 262.4° (13 Dec around 21h UT to 14 Dec around 18h UT in 2026); ZHR ≥ 100 for 10 to 12 h; mass sorting: more bright meteors late in the maximum; near the maximum, counting intervals of 15 min at most."
+   }
+  }
  },
  "annee_tableaux": 2027,
  "pluies": [

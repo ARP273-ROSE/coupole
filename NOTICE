@@ -411,6 +411,22 @@ Choix d'un lieu / choosing a place: carte et adresses © contributeurs d'OpenStr
 altitude : Open-Meteo (CC BY 4.0), modèle Copernicus DEM GLO-90 (© DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH
 2014-2018, fourni sous licence COPERNICUS par l'Union européenne et l'ESA).
 
+Planificateur de nuit des météores / meteor night planner (coupole/modules/td/meteores.py, relief.py,
+donnees/lm_imo.json, donnees/meteores_imo.json)
+------------------------------------------------------------------------------------------------------------
+Champs et tables de magnitude limite : International Meteor Organization, « Determination of the limiting magnitude »
+(https://www.imo.net/files/visual/LM_Tables.pdf), tableaux 1 et 2 recopiés en entier ; coins des champs placés
+d'après le Yale Bright Star Catalogue (CDS V/50) ; hypothèse affichée pour le champ 29 (coins dans Hydrus).  Règles
+d'observation et de découpage des intervalles : guide d'observation visuelle de l'IMO.  Calendrier des pluies : IMO
+Meteor Shower Calendar 2026 et 2027 (J. Rendtel éd.).  Relief de l'horizon : Open-Meteo, API elevation (CC BY 4.0),
+modèle Copernicus DEM GLO-90 (© DLR e.V. 2010-2014 et © Airbus Defence and Space GmbH 2014-2018, licence COPERNICUS,
+Union européenne et ESA) ; profil enregistré pour les tests : tests/relief_chamonix.json (mêmes licences).
+Vérification indépendante : outils/verif_meteores/planificateur_verif_sage.py (SageMath, Skyfield, éphémérides
+DE440s du JPL) → tests/meteores_planif_sage.json.
+Limiting-magnitude fields and tables: IMO LM_Tables.pdf (tables 1 and 2, in full); corners from BSC5; observing and
+interval rules: IMO visual observing guide; terrain: Open-Meteo elevation API, Copernicus DEM GLO-90 (CC BY 4.0,
+COPERNICUS licence).
+
 Météo des créneaux / weather for the slots (coupole/modules/td/meteo.py ; planificateur de parallaxe, pluies de
 météores) : données « Weather data by Open-Meteo.com » (https://open-meteo.com/), licence Creative Commons
 Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/) ; l'attribution est

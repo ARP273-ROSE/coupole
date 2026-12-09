@@ -112,7 +112,7 @@ def test_toutes_les_ouvertures_sont_couvertes():
         if f.name == 'fichiers.py':
             continue
         n += len(re.findall(r'fichiers\.choisir_(?:dossier|fichier|enregistrement)\(', f.read_text(encoding='utf-8')))
-    assert n == 27                     # + export/import de la sauvegarde (test_classe.py) ; + 5 Partages ; + 1 TD ; + 2 planificateur ; + 2 météores
+    assert n == 30                     # + export/import de la sauvegarde (test_classe.py) ; + 5 Partages ; + 1 TD ; + 2 planificateur ; + 2 météores ; + 3 nuit de météores
 
 
 def _montrer(w, app):
@@ -356,6 +356,44 @@ def test_pluies_de_meteores(app_qt, faux):
         _bouton(m, 'mt_csv').click()
         d = verifier_ouverture(faux, 2)
         assert '*.csv' in fichiers.filtres_portail(d.filtre)[0][1]
+    finally:
+        p.close()
+
+
+def test_nuit_de_meteores(app_qt, faux, monkeypatch):
+    """Planificateur de nuit : tableau horaire (CSV), page imprimable (HTML), séance IMO (CSV) par les vrais boutons."""
+    monkeypatch.setenv('COUPOLE_SANS_RESEAU', '1')
+    from coupole.modules.td.gui import Panneau
+    p = _montrer(Panneau(), app_qt)
+    try:
+        p.liste.setCurrentRow(2)
+        m = p.meteores
+        m.e['p'].setText('48.8366 N, 2.3360 E')
+        m.e['alt'].setText('67')
+        m.c_meteo.setChecked(False)
+        m.c_relief.setChecked(False)
+        m.e_nuit.setText('2026-12-13')
+        m.c_pluie.setCurrentIndex(m.c_pluie.findData('GEM'))
+        m.onglets.setCurrentIndex(1)
+        m.calculer_nuit()
+        _bouton(m, 'mt_exporter_nuit').click()
+        d = verifier_ouverture(faux, 1)
+        assert '*.csv' in fichiers.filtres_portail(d.filtre)[0][1]
+        _bouton(m, 'mt_imprimer_nuit').click()
+        d = verifier_ouverture(faux, 2)
+        assert '*.html' in fichiers.filtres_portail(d.filtre)[0][1]
+        m.vider_seance()
+        for h, c in (('01:00', ''), ('01:15', 'GEM:21 SPO:4')):
+            m.e_s['heure'].setText(h)
+            m.e_s['comptes'].setText(c)
+            m.e_s['lm'].setText('6.1')
+            m.ajouter_repere()
+        m.calculer_seance()
+        m.onglets.setCurrentIndex(4)
+        _bouton(m, 'mt_s_exporter').click()
+        d = verifier_ouverture(faux, 3)
+        assert '*.csv' in fichiers.filtres_portail(d.filtre)[0][1]
+        m.vider_seance()
     finally:
         p.close()
 

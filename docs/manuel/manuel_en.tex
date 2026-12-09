@@ -2585,6 +2585,62 @@ Change Service (Hersbach et al.). Addresses in Coupole's sources (\texttt{meteo.
 \texttt{outils/verif\_meteo/enregistrer\_reponses.py}), without network.
 
 
+\subsection{Meteor night planner}\label{sec:td-meteores-nuit}
+The \emph{One night} tab of the \emph{Meteor showers} calculator prepares an observing night the IMO way: when to
+observe, where to look, which limiting magnitude to note, and how to split one's counts. Example: Chamonix, night
+of 13 to 14 December 2026, Geminids.
+
+\capture{img/td_meteores_nuit_en.png}{1.0}
+\paragraph{Terrain.} A valley site loses part of the sky: the box \emph{Take the terrain into account} makes the
+radiant count only above the terrain (and 20°), makes the Moon rise and set behind it, and moves fields away from
+it. The \emph{Terrain profile} button computes the horizon from the Copernicus GLO-90 terrain model served by
+Open-Meteo: 72 azimuths × 21 distances from 0.2 to 25~km (1,512 points), height
+$\max_d \arctan\big((z - z_0 - 1.5 - 0.87\,d^2/2R)/d\big)$ (eye at 1.5~m, Earth curvature and refraction
+$k = 0.13$). Sixteen spaced requests (five in a row, then one every 10~s: about 2~min) run in the background, the
+interface stays free; the profile is then kept on the device and served again offline. Without network, type the
+heights (“0:8 90:25 180:3 270:6”, interpolated; a single value: everywhere). The graph shows the terrain below the
+radiant (green area).
+
+\paragraph{Sun and Moon.} Civil (−6°, end of the blue hour), nautical (−12°) and astronomical (−18°) twilights,
+evening and morning; moonrise and moonset at the upper limb, refraction included, behind the terrain if requested,
+with their azimuth.
+
+\paragraph{Where to look.} The suggested direction is searched every 10~min on a grid (altitude 50 to 70° by 2.5°,
+azimuth by 5°), 30-40° from the radiant (IMO guide: 20-40°; course: 45°), as close as possible to 60° altitude and
+35° from the radiant; penalties: another active radiant nearly aligned as seen from the field (less than 15°) or
+closer than 20°, a light dome to avoid (azimuth sectors typed in, e.g. “200-260”), terrain above 10° below the
+field, the Moon up closer than 90°. The chosen field is then kept \emph{fixed on the stars} while its centre stays
+between 48 and 72° altitude: the table gives for each block the times, the azimuth and altitude at start and end,
+the centre $\alpha$, $\delta$ rounded to 10° (to note on the IMO form), a landmark star and the distance from the
+radiant. These assumptions are recalled under the table.
+
+\capture{img/td_meteores_horaire_en.png}{1.0}
+\paragraph{Hour by hour.} One row per full hour of full darkness: radiant altitude and azimuth, terrain in its
+direction, model ZHR, expected rate for the set LM (“hidden” behind the terrain, in brackets below 20°), Moon
+altitude, IMO limiting-magnitude fields above 40° (without field 14, in the Milky Way, beyond LM~6), suggested field.
+Exports: \emph{Hourly table (CSV)} and \emph{Printable page} (self-contained HTML, readable offline on a phone).
+
+\paragraph{Limiting magnitude by star count.} \emph{Reduction} tab: count the stars \emph{inside} an IMO triangle
+(corners included), in two or three fields above 40°, and type “field:stars” (“2:12 17:9 18:15”). The conversion
+follows IMO table~2 (“LM\_Tables.pdf”, copied in full); a value falling on a gap of more than 0.3~mag is discarded,
+as the IMO asks; a field more than 0.5~mag from the others is discarded (Coupole assumption); the mean is copied into
+\emph{Limiting magnitude}, with the list of fields visible at the time of the interval. Field 29 is placed in Hydrus
+(Hyi), an assumption noted in the data.
+
+\capture{img/td_meteores_seance_en.png}{1.0}
+\paragraph{IMO session.} During the night, one mark at each break: the time, the break and clouds since the
+previous mark, meteors per shower (“GEM:21 SPO:4”), their magnitudes (“GEM 1:3 2:5.5”, half meteors allowed) and
+the measured LM. Marks are kept on the device. \emph{Intervals and ZHR} splits them for the form: 15~min at most
+when the model ZHR exceeds half its maximum, 1~h otherwise, cut when the LM changes by more than 0.5; for each,
+$T_\text{eff}$, $F = 1/(1-k)$ (warning beyond 20~\% obstructed), time-weighted LM, field centre, ZHR and error.
+\emph{For the form (CSV)} writes the intervals in the order of the IMO online form.
+
+\paragraph{Saved places, sources.} \emph{Save this place} keeps name, position, elevation, usual LM and light domes.
+IMO 2026 calendar (same Geminid parameters as 2027), note on the 2026 maximum; a model: real maxima vary.
+Independent check with SageMath and Skyfield (DE440s ephemerides):
+\texttt{outils/verif\_meteores/planificateur\_verif\_sage.py}; each computation takes less than 100~ms.
+
+
 % =====================================================================
 \section{Computer and performance}
 \capture{img/module_machine_en.png}{0.9}

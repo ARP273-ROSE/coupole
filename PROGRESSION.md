@@ -2053,3 +2053,21 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
 - Fiches liées : `telescopes_aberration_spherical`, `telescopes_telescopes` ; module Télescopes ; manuels FR/EN
   (section + 3 captures, PDF recompilés), NOTICE, CHANGELOG « Non publié » FR/EN, README (127, « trente animations
   tirées des cours »), comptes 127, `recherche_cas.json`.
+
+## 09/12/2026 — Pluies de météores : planificateur d'une nuit d'observation (non publié)
+- Pour la campagne Géminides 2026 (audit `_docs`, priorités P1 et P2) : `td/relief.py` (MNT Copernicus 90 m via
+  Open-Meteo, 72 azimuts × 21 distances, rafale de 5 puis 10 s, 429 → 30 puis 60 s, nombre de valeurs vérifié, cache
+  `relief/<lat>_<lon>.json`, saisie manuelle), `meteores.py` (crépuscules −0,83/−6/−12/−18°, Lune au bord supérieur
+  avec réfraction et relief, radiant utile au-dessus du relief, `champs_nuit` blocs fixes en α/δ, `tableau_horaire`,
+  `csv_horaire`, LM par comptage d'après `donnees/lm_imo.json` (tableaux 1 et 2 de l'IMO en entier), `seance_imo`,
+  `texte_imo`), calendrier IMO 2026 et note Géminides dans `meteores_imo.json`.
+- Interface : relief (case, profil en tâche de fond avec progression, hauteurs saisies), lueurs à éviter, lieux
+  gardés, crépuscules et Lune, « Où regarder », heure par heure (CSV, page HTML imprimable), relief sur le graphique,
+  LM par comptage (onglet Réduction), onglet « Séance IMO » (repères gardés, intervalles, CSV pour le formulaire).
+- Vérification indépendante `outils/verif_meteores/planificateur_verif_sage.py` (`sage -python`, Skyfield, DE440s) →
+  `tests/meteores_planif_sage.json` : crépuscules à ~2 s, Lune à ~1 s, blocs identiques (α/δ à 0,01°), attendu à
+  0,4 %. Tests `tests/test_td_meteores_planif.py` (27, dont le panneau entier) ; durées : nuit ~16 ms, champs ~6 ms,
+  tableau horaire ~1 ms (< 100 ms vérifié par test).
+- Manuels FR/EN : sous-section « Planificateur d'une nuit de météores », 3 captures par langue
+  (`outils/captures_meteores.py`, Chamonix, relief enregistré), PDF recompilés ; NOTICE, CHANGELOG, README.
+- Piège : le garde-fou de confidentialité a reconnu une empreinte dans un nom de variable de test (`c4[1`), renommé.

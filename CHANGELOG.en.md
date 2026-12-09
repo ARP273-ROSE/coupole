@@ -16,6 +16,18 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 - SageMath: `outils/verif_anim/seidel_verif.sage` → `tests/seidel_sage.json` (wavefront and ray shapes, exact
   variances and Zernike formula, best focus, exact Strehl against exp(−(2πσ)²), published geometric spot sizes);
   tests in `tests/test_anim_cours.py`; 127 animations.
+- **Meteor showers: the observing-night planner** (TD calculators): terrain horizon of the place (`td/relief.py`)
+  computed from Open-Meteo's Copernicus 90 m terrain model (1,512 points, about 2 min, in the background, then kept on
+  the device) or typed in; the radiant only counts above the terrain, the Moon rises and sets behind it (upper limb,
+  refraction); civil, nautical and astronomical twilights; “Where to look” block by block, field kept fixed in α, δ
+  (to note for the IMO) and in az/alt, 30-40° from the radiant and 50-70° high, without lining up neighbouring
+  radiants nor aiming at given light domes; hour-by-hour table (radiant, terrain, ZHR, rate, Moon, IMO
+  limiting-magnitude fields above 40°, suggested field) as CSV and printable HTML; limiting magnitude by star count (the
+  IMO's 30 fields and conversion table, gaps over 0.3 mag, outlier discarded); “IMO session” tab: marks dictated during
+  the night, split into intervals (15 min near the maximum), T_eff, F, LM, ZHR, export for the form; saved places
+  (usual LM, light domes); IMO 2026 calendar and Geminids note. Every assumption is shown.
+- SageMath: `outils/verif_meteores/planificateur_verif_sage.py` (Skyfield, DE440s) → `tests/meteores_planif_sage.json`
+  (terrain, twilights, Moon, blocks, hourly table, LM, sessions); tests in `tests/test_td_meteores_planif.py`.
 
 ## 0.14.0 — 9 December 2026 — Ten animations from the optics and instruments lectures (126 animations), Gaia DR4
 

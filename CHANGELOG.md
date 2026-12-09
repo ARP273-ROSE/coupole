@@ -16,6 +16,19 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 - SageMath : `outils/verif_anim/seidel_verif.sage` → `tests/seidel_sage.json` (formes des fronts d'onde et des
   rayons, variances exactes et formule par les polynômes de Zernike, meilleur foyer, Strehl exact face à
   exp(−(2πσ)²), tailles des taches géométriques publiées) ; tests dans `tests/test_anim_cours.py` ; 127 animations.
+- **Pluies de météores : le planificateur d'une nuit d'observation** (calculateurs de TD) : relief de l'horizon
+  du lieu (`td/relief.py`) calculé depuis le modèle de terrain Copernicus 90 m d'Open-Meteo (1 512 points, environ
+  2 min, en tâche de fond, puis gardé sur l'appareil) ou saisi à la main ; le radiant ne compte qu'au-dessus du relief,
+  la Lune se lève et se couche derrière lui (bord supérieur, réfraction) ; crépuscules civil, nautique et
+  astronomique ; « Où regarder » bloc par bloc, champ tenu fixe en α, δ (à noter pour l'IMO) et en az/h, à 30-40° du
+  radiant et 50-70° de hauteur, sans aligner les radiants voisins ni viser les lueurs données ; tableau heure par
+  heure (radiant, relief, ZHR, taux, Lune, champs de magnitude limite de l'IMO à plus de 40°, champ conseillé) en CSV
+  et en page HTML imprimable ; magnitude limite par comptage d'étoiles (30 champs et tableau de conversion de l'IMO,
+  sauts de plus de 0,3 mag, valeur aberrante écartée) ; onglet « Séance IMO » : repères dictés pendant la nuit,
+  découpés en intervalles (15 min près du maximum), T_eff, F, LM, ZHR, export pour le formulaire ; lieux gardés (LM
+  habituelle, lueurs) ; calendrier IMO 2026 et note sur les Géminides. Chaque hypothèse est affichée.
+- SageMath : `outils/verif_meteores/planificateur_verif_sage.py` (Skyfield, DE440s) → `tests/meteores_planif_sage.json`
+  (relief, crépuscules, Lune, blocs, tableau horaire, LM, séances) ; tests dans `tests/test_td_meteores_planif.py`.
 
 ## 0.14.0 — 9 décembre 2026 — Dix animations des cours d’optique et d’instruments (126 animations), Gaia DR4
 
