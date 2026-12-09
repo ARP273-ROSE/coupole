@@ -499,3 +499,40 @@ Choix de dessin ou de modèle, non mesurés / drawing or modelling choices, not 
 schématiquement (± 0,5 m) ; diagonale du Newton à 5 m du foyer ; le foyer primaire (qui n'existe pas au VLT) est
 traité comme le Cassegrain pour la rotation ; latitude par défaut −24,62° (Paranal arrondi) ; focale du coudé non
 recalculée (valeur publiée) ; tracé de rayons restreint au plan méridien.
+
+Optique adaptative et étoile laser / Adaptive Optics and Laser Guide Star (coupole/modules/anim/optique_adaptative.py, animations/optique_adaptative.py)
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Écran de phase : celui de
+« Seeing contre diffraction » (turbulence.py, mêmes tirages), image par la FFT de pupille.py. Formules et valeurs
+citées (vérifiées par SageMath : outils/verif_anim/optique_adaptative_verif.sage → tests/optique_adaptative_sage.json)
+/ quoted formulas and values:
+  - R. J. Noll, « Zernike polynomials and atmospheric turbulence », J. Opt. Soc. Am. 66, 207 (1976) : spectre de
+    Kolmogorov de la phase, constante 0,023 (C = 0,022 90, déjà dans turbulence.py) ;
+  - D. L. Fried, J. Opt. Soc. Am. 56, 1372 (1966) : D(r) = 6,88 (r/r₀)^(5/3) ; d'où 0,314 = 6,88^(−3/5) (Sage) ;
+  - D. L. Fried, « Anisoplanatism in adaptive optics », J. Opt. Soc. Am. 72, 52 (1982) : σ² = (θ/θ₀)^(5/3),
+    θ₀ = 0,314 r₀ / h̄ (ici une seule couche, h̄ = h) ;
+  - D. L. Fried, « Time-delay-induced mean-square error in adaptive optics », J. Opt. Soc. Am. A 7, 1224 (1990), et
+    F. Roddier (dir.), « Adaptive Optics in Astronomy », Cambridge University Press (1999) : σ² = (τ/τ₀)^(5/3),
+    τ₀ = 0,314 r₀ / v ;
+  - J. W. Hardy, « Adaptive Optics for Astronomical Telescopes », Oxford University Press (1998), p. 196 : erreur de
+    fitting σ² ≈ 0,28 (d/r₀)^(5/3) pour un miroir continu (coefficient qui dépend du miroir) ; Sage redonne 0,274 pour
+    un correcteur idéal qui retire toutes les fréquences |f| ≤ 1/(2d) (disque ; 0,231 pour un carré) ;
+  - loi de Maréchal (forme étendue) : Strehl ≈ exp(−σ²) ; Sage compare au Strehl exact d'une défocalisation pure
+    ([sin(√3 σ)/(√3 σ)]² : 0,913 pour σ = 0,3 rad, exp(−σ²) = 0,914) ;
+  - couche de sodium à ≈ 90 km, ≈ 10 km d'épaisseur, 589 nm : cours, transparent III.27 ;
+  - ESO, « The Adaptive Secondary Mirror for the VLT » (eso.org, pages des instruments) : 1 170 actionneurs, cité
+    dans l'aide du réglage des actionneurs (pas utilisé dans les calculs) ;
+  - ESO, communiqué eso1613 (2016), installation à 4 étoiles laser de l'UT4 : quatre lasers de 22 W (cours III.34 ;
+    Sage : 6,52 × 10¹⁹ photons par seconde à 589 nm, comme le cours).
+Hypothèses de la simulation, signalées à l'écran (ligne « Hypothèses de la simulation ») / simulation assumptions,
+shown on screen: une seule couche turbulente, figée (Taylor), à l'altitude h (3 km par défaut : ordre de grandeur,
+pas une mesure) et au vent v (10 m·s⁻¹ par défaut) ; analyseur de Shack-Hartmann sans bruit ni repliement, une
+sous-pupille par actionneur ; reconstruction et miroir idéaux : toutes les fréquences spatiales |f| ≤ 1/(2d) sont
+retirées (disque), aucune au-delà ; correction appliquée avec un retard d'une période de boucle (τ = 1/f), sans
+dynamique de l'asservissement ; étoile laser au-dessus du centre de la pupille, à 90 km, filtre appliqué dans la
+couche ; son basculement est retiré et repris (ou non) d'une étoile naturelle à θ.
+Limites connues / known limits: la grille (pas max(min(r₀/4, D/128), D/256)) ne contient pas les fréquences plus
+fines que 1/(2 dx) : la variance de fitting simulée vaut 88 à 99 % de la formule (Sage : espérance exacte de la grille,
+retrouvée à 3 % près sur 6 écrans) ; le bilan classique (retard, anisoplanétisme) suppose toutes les fréquences
+corrigées et majore donc ce que donne la simulation quand la correction est partielle ; l'effet de cône et l'erreur
+de tip-tilt de l'étoile laser ne sont que simulés (pas de formule au bilan).

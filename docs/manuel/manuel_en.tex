@@ -2228,6 +2228,36 @@ derived symbolically, and Table~1 of Report 63 recomputed (26.04$'$ per second f
 $-23.21$). Deduced or chosen values (protected silver, drawn M1 hole, Newtonian diagonal 5~m from the focus, prime
 focus treated as Cassegrain for rotation): see NOTICE.
 
+\paragraph{Adaptive optics and laser guide star (unreleased).} \textbf{Adaptive Optics and Laser Guide Star}
+(Telescopes), Coupole's own, for the “Waves and instruments” course (slides III.20 to III.36). The Kolmogorov phase
+screen of “Seeing versus Diffraction” (a single frozen layer at altitude $h$, pushed by the wind) moves across the
+telescope; the loop reads from left to right: (1) the guide-star wavefront and the Shack-Hartmann sensor (one
+lenslet per subaperture, each spot moved according to the local slope, exaggerated scale); (2) the computation
+drives the deformable mirror with $n\times n$ actuators at pitch $d=D/n$, which removes all spatial frequencies
+$|f|\le1/(2d)$ (ideal filter) with a delay of one loop period, $\tau=1/f$; (3) the corrected wavefront, in the
+same colours. Below, the image of the star without and with adaptive optics and its Strehl ratio; the classical error
+budget --- fitting $0.28\,(d/r_0)^{5/3}$ (Hardy 1998), delay $(\tau/\tau_0)^{5/3}$ with $\tau_0=0.314\,r_0/v$,
+anisoplanatism $(\theta/\theta_0)^{5/3}$ with $\theta_0=0.314\,r_0/h$ (Fried 1982), Strehl $\approx e^{-\sigma^2}$
+(Maréchal) --- compared with the simulated residual, and the Strehl-versus-$\lambda$ curve: all these errors scale as
+$\lambda^{-2}$, so the correction is much better in the infrared. At the start (8.2~m in K band, $20\times20$
+actuators, 1\,000~Hz), the Strehl goes from 0.04 to about 0.9; the model gives 0.89.
+\capture{img/anim_adaptiveoptics_en.png}{0.9}
+The diagram shows the guide star, the turbulent layer and the beam footprints in the layer: a natural star at
+$\theta$ probes the layer shifted by $\theta h$; the laser star, lit in the sodium layer 90~km above the pupil, probes
+it along a cone, hence on a footprint reduced by $1-h/H$ (cone effect). The tilt measured on the laser is meaningless:
+it is removed, and taken from a natural star at $\theta$; without one, the corrected image stays sharp but its peak
+leaves the centre and dances.
+\capture{img/anim_adaptiveoptics_laser_en.png}{0.9}
+Assumptions (shown below the canvas): a single layer, sensor without noise or aliasing, one subaperture per actuator,
+ideal mirror, one-period delay. Checked in SageMath (\texttt{optique\_adaptative\_verif.sage}): ideal-filter
+coefficient $2\pi\cdot\frac35\cdot C\cdot2^{5/3}=0.274$ (close to Hardy's 0.28; 0.231 for a square), exact fitting
+variance of the filtered grid (the simulated residual matches it within 3~\%; the grid, which lacks frequencies finer
+than $1/(2\,\mathrm{d}x)$, gives 88 to 99~\% of the formula), Maréchal law against the exact Strehl of a pure defocus,
+$0.314=6.88^{-3/5}$, $\tau_0$ and $\theta_0$ (3.8~ms and 2.6$''$ at 500~nm for $r_0=12$~cm, $v=10$~m\,s$^{-1}$,
+$h=3$~km; 22.3~ms and 15.3$''$ at 2.2~µm), laser geometry. The classical budget assumes all frequencies corrected: it
+overestimates the simulated delay and anisoplanatism when the correction is partial; the cone effect and the laser
+tip-tilt are only simulated. See NOTICE.
+
 
 
 \paragraph{Sidereal time and hour angle: the southern hemisphere.} The hour angle arc is shown by default (a choice

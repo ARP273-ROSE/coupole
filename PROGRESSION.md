@@ -1924,3 +1924,26 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   `telescopefoci*`, PDF recompilés) ; NOTICE (sources, déduit, choix de dessin), CHANGELOG FR/EN, README (119,
   « vingt-deux animations tirées des cours »).
 - Chantier S06-S07 terminé (jwstmirrors, seeing, telescopefoci).
+
+## 09/12/2026 — « Optique adaptative et étoile laser » (`adaptiveoptics`, 120 animations, non publié)
+- `coupole/modules/anim/optique_adaptative.py` (noyau sans Qt), `animations/optique_adaptative.py`,
+  `textes_optique_adaptative.py` (dont `anim_adaptiveoptics_adapte` et `_lien`). Écran de Kolmogorov de `turbulence.py`
+  (mêmes tirages) ; partie « basse » = ifft2(fft2(H) · disque |k| ≤ kc), kc = N dx n/(2D), en cache par (graine, ⌊kc²⌋) ;
+  sous-harmoniques toutes corrigées ; échantillonnage bilinéaire en points quelconques (cône du laser). Pas de la
+  pupille max(min(r₀/4, D/128), D/256). Boucle : front d'onde de l'étoile guide + taches du Shack-Hartmann (plan par
+  sous-pupille) → miroir n × n (2-40) → résidu ; retard τ = 1/f ; étoile naturelle à θ (couche décalée de θh) ou laser
+  90 km (échelle 1 − h/H, tip-tilt retiré, repris d'une étoile naturelle ou non). Images sans / avec OA (FFT de
+  `pupille.py`), bilan classique (Hardy 0,28, Fried 1982/1990, Roddier 1999, Maréchal), Strehl selon λ, schéma
+  géométrique (hauteurs en racine carrée). Hypothèses affichées (ligne de valeurs) et dans NOTICE.
+- SageMath `outils/verif_anim/optique_adaptative_verif.sage` → `tests/optique_adaptative_sage.json` : filtre idéal
+  0,274 03 (carré 0,231 3) ; variance de fitting exacte de la grille filtrée (8,2 m, 1 µm : 1,665 / 0,511 / 0,147 rad²
+  pour 10 / 20 / 40, simulé sur 6 écrans 1,689 / 0,505 / 0,147) ; Maréchal (défocalisation : 0,913 2 exact contre
+  0,913 9 pour σ = 0,3) ; 0,314 27 = 6,88^(−3/5) ; τ₀ 3,77 / 22,3 ms, θ₀ 2,59 / 15,3″ (500 nm / 2,2 µm, h = 3 km) ;
+  recouvrement des empreintes ; 6,52 × 10¹⁹ photons/s pour 22 W à 589 nm. 4 tests dans `tests/test_anim_cours.py`.
+- Valeurs ESO citées seulement si sourcées : 1 170 actionneurs (page ESO du secondaire déformable), 22 W par laser
+  (eso1613). Fiche `telescopes_resolution` liée (YAML privé + `ANIMS` de `construire.py`, réimport) ; manuels FR/EN
+  (section + 2 captures `adaptiveoptics*` via `captures_anim.py`, PDF recompilés) ; NOTICE, CHANGELOG FR/EN, README
+  (« vingt-trois animations tirées des cours »), comptes 120.
+- Performance (mesurée hors suite, conteneur coupole-test) : pire opération 70 ms (40 actionneurs : nouveau filtre
+  FFT 512² ≈ 12 ms + images) ; points de taches et d'actionneurs dessinés sans `dessin.disque` (qui réservait 5 000
+  emplacements d'étiquettes : 110 → 60 ms).

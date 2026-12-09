@@ -1819,3 +1819,138 @@ def test_foyers_interface(app_qt):
         assert time.perf_counter() - t0 < 0.1, m
     a.reinitialiser()
     assert a.montage.currentData() == 'foyers' and a.declinaison.value() == -40.0
+
+
+# ---------------------------------------------------------------- optique adaptative et étoile laser
+def test_oa_fitting_contre_sage():
+    """Résidu du miroir idéal (vent nul, étoile sur l'axe) : moyenne sur 6 écrans contre l'espérance exacte de la grille
+    filtrée (Sage), elle-même proche de a (d/r₀)^(5/3), a = 0,274 (filtre idéal) ≈ 0,28 (Hardy 1998)."""
+    import numpy as np
+    from coupole.modules.anim import optique_adaptative as O
+    s = sage('optique_adaptative')
+    f = s['fitting']
+    assert O.A_FILTRE == pytest.approx(f['a_disque'], rel=1e-13)
+    assert f['a_disque_par_integrale'] == pytest.approx(f['a_disque'], rel=1e-9)
+    assert abs(f['ecart_hardy_disque']) < 0.03 and f['a_carre'] == pytest.approx(0.231, abs=0.001)
+    g = s['grille']
+    for n, c in g['cas'].items():
+        acc = []
+        for graine in range(1, 7):
+            sy = O.Systeme(g['d'], g['r0'], g['lambda'], int(n), vent=0.0, graine=graine)
+            assert sy.dx == pytest.approx(g['dx'], rel=1e-14) and sy.kc2 == c['kc2']
+            acc.append(O.variance(sy.residu(), sy.t))
+        assert np.mean(acc) == pytest.approx(c['variance_grille'], rel=0.08), n
+        # la grille ne contient pas les fréquences plus fines que 1/(2 dx) : 88 à 99 % de la formule
+        assert 0.85 < c['variance_grille'] / c['formule_disque'] < 1.0, n
+
+
+def test_oa_marechal_tau0_theta0():
+    import numpy as np
+    from coupole.modules.anim import optique_adaptative as O, pupille as P, turbulence as T
+    s = sage('optique_adaptative')
+    # défocalisation pure sur une pupille de 128 cases : Strehl sur l'axe (FFT) contre la valeur exacte de Sage
+    t = T.disque(1.0, 1.0 / 128)
+    m = t.shape[0]
+    v = (np.arange(m) - (m - 1) / 2.0) / 64.0
+    X, Y = np.meshgrid(v, v)
+    for sig, c in s['marechal']['cas'].items():
+        sig = float(sig)
+        phi = sig * math.sqrt(3) * (2 * (X * X + Y * Y) - 1)
+        F = P.champ_focal(t * np.exp(1j * phi), 16, 512)
+        axe = float(abs(F[16, 16]) ** 2) / float(t.sum()) ** 2
+        assert axe == pytest.approx(c['exact_defocalisation'], rel=2e-3), sig
+        assert abs(c['marechal'] - c['exact_defocalisation']) < (0.006 if sig <= 0.5 else 0.03)
+    assert s['marechal']['controle_symbolique'] < 1e-12
+    # résidu simulé : pic de l'image contre exp(−σ²) (σ² petit, bande K)
+    sy = O.Systeme(8.2, 0.12, 2.2)
+    v1 = O.variance(sy.residu(), sy.t)
+    assert float(sy.image_avec().max()) == pytest.approx(math.exp(-v1), abs=0.01)
+    n = s['nombres']
+    assert n['coef_0314'] == pytest.approx(0.314, abs=5e-4) and n['exposant_lambda'] == '2'
+    assert T.tau0_ms(0.12, 10.0) == pytest.approx(n['tau0_ms_500'], rel=1e-12)
+    assert O.modele(8.2, n['r0_2200'], 20, 1000.0, 10.0, 0, 3000.0)['tau0_ms'] == pytest.approx(n['tau0_ms_2200'],
+                                                                                                    rel=1e-12)
+    assert O.theta0_sec(0.12, 3000.0) == pytest.approx(n['theta0_sec_500_h3km'], rel=1e-12)
+    assert O.theta0_sec(n['r0_2200'], 3000.0) == pytest.approx(n['theta0_sec_2200_h3km'], rel=1e-12)
+    mo = O.modele(8.2, T.r0_lambda(0.12, 2.2), 20, 1000.0, 10.0, 0.0, 3000.0)
+    for k in ('fitting', 'temporel', 'strehl'):
+        assert mo[k] == pytest.approx(n['vlt_k_20'][k], rel=1e-12), k
+    # θ = θ₀ : 1 rad² ; σ² ∝ λ⁻²
+    th0 = O.theta0_sec(T.r0_lambda(0.12, 1.65), 3000.0)
+    assert O.modele(8.2, T.r0_lambda(0.12, 1.65), 20, 1e9, 10.0, th0, 3000.0)['aniso'] == pytest.approx(1.0)
+    a, b = O.modele(8.2, T.r0_lambda(0.12, 0.5), 20, 500.0, 10.0, 7.0, 3000.0), \
+        O.modele(8.2, T.r0_lambda(0.12, 2.2), 20, 500.0, 10.0, 7.0, 3000.0)
+    assert a['total'] / b['total'] == pytest.approx((2.2 / 0.5) ** 2, rel=1e-12)
+    g = s['laser']
+    assert O.Systeme(8.2, 0.12, 2.2, guide='laser').alpha * 8.2 == pytest.approx(g['empreinte_8_2_h3km'], rel=1e-14)
+    for d, c in g['recouvrement'].items():
+        assert O.recouvrement(4.1, 4.1, float(d)) == pytest.approx(c['formule'], rel=1e-12)
+    assert O.recouvrement(4.1, 3.0, 2.0) == pytest.approx(g['recouvrement_inegal']['r1_4.1_r2_3_s_2'], rel=1e-12)
+    assert g['photons_22W_589nm'] == pytest.approx(6.5e19, rel=0.01)
+
+
+def test_oa_comportements():
+    """Ce que l'animation doit montrer : infrarouge meilleur, actionneurs, retard, anisoplanétisme, laser."""
+    from coupole.modules.anim import optique_adaptative as O
+    S = lambda **k: O.Systeme(**{'d': 8.2, 'r0_500': 0.12, 'lam': 2.2, **k})
+    st = lambda s: float(s.image_avec(0.0).max())
+    assert st(S(lam=0.5)) < 0.2 < 0.8 < st(S())
+    assert st(S(n_act=6)) < st(S(n_act=20)) < st(S(n_act=40))
+    assert st(S(lam=1.0, f_boucle=50.0, vent=30.0)) < st(S(lam=1.0, f_boucle=3000.0, vent=30.0))
+    th0 = O.theta0_sec(O.T.r0_lambda(0.12, 1.65), 3000.0)
+    assert st(S(lam=1.65, theta_sec=2 * th0)) < 0.5 * st(S(lam=1.65))
+    # même écran sans vent : la correction mesurée sur l'axe est la partie basse elle-même (résidu = partie haute)
+    s = S(vent=0.0)
+    assert O.variance(s.correction(), s.t) + O.variance(s.residu(), s.t) == pytest.approx(
+        O.variance(s.phase(), s.t), rel=0.02)
+    # laser : cône (empreinte réduite) ; sans étoile naturelle, le basculement reste : pic décalé, image nette
+    sans = S(guide='laser', tt_naturel=False, h=8000.0)
+    avec = S(guide='laser', tt_naturel=True, h=8000.0)
+    assert O.variance(sans.residu(), sans.t) > 5 * O.variance(avec.residu(), avec.t)
+    assert sans.decalage_sec(sans.image_avec()) > 0.02 and avec.decalage_sec(avec.image_avec()) < 0.01
+    assert st(sans) > 0.7 * st(avec)                          # nette, seulement déplacée
+    assert st(avec) < st(S(h=8000.0))                         # l'effet de cône coûte (couche à 8 km)
+    assert S(guide='laser', h=8000.0).recouvrement() == pytest.approx((1 - 8 / 90) ** 2)
+    assert S(theta_sec=0.0).recouvrement() == 1.0 and S(theta_sec=60.0, h=15000.0).recouvrement() < 0.5
+    assert S().actionneurs() == 316 and S(n_act=40).actionneurs() == 1264
+    # fronts d'onde du vent : la phase à t est celle de 0 décalée de v t (même écran que « seeing »)
+    import numpy as np
+    s = S(vent=10.0)
+    assert np.allclose(s.phase(3 * s.dx / 10.0)[:, 3:], S(vent=10.0).phase(0.0)[:, :-3], atol=1e-9)
+
+
+def test_oa_interface(app_qt):
+    from coupole.modules.anim.animations.optique_adaptative import OptiqueAdaptative
+    a = OptiqueAdaptative()
+    a.arreter() if a.en_lecture else None
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['r₀ et seeing à λ (diffraction λ/D)'] == '71,0 cm ; seeing 0,62″ (55 mas)'
+    assert v['Miroir déformable'] == '20 × 20, 316 dans la pupille ; pas d = 41,0 cm, d/r₀ = 0,58'
+    assert v['Boucle'] == '1 000 Hz : retard 1,00 ms ; τ₀ = 0,314 r₀/v = 22,3 ms'
+    assert v['Bilan du modèle (rad² à λ)'] == ('fitting 0,112 + retard 0,006 + anisoplanétisme 0,000 = 0,118 ; '
+                                               'Strehl exp(−σ²) = 0,889')
+    assert v['Strehl simulé (pic)'].endswith('pic à 0,0 mas du centre')
+    assert v['Angle isoplanétique θ₀ = 0,314 r₀/h'] == '15,3″ (couche à 3,0 km) ; empreintes communes : 100 %'
+    assert not a.c_tt.isEnabled()
+    assert not a.image(1100, 760).isNull()
+    for _ in range(3):
+        a.pas(0.1)
+    assert a.temps == pytest.approx(0.006)
+    assert dict(a.valeurs())['Échantillonnage, temps simulé'] == '6,41 cm par case, 130 cases sur la pupille ; 6,0 ms'
+    a.guide.setCurrentIndex(1)
+    assert a.c_tt.isEnabled()
+    assert 'cône et tip-tilt : simulés seulement' in dict(a.valeurs())['Bilan du modèle (rad² à λ)']
+    a.c_tt.setChecked(False)
+    assert dict(a.valeurs())['Étoile guide'].endswith('tip-tilt non corrigé')
+    a.nouvel_ecran()
+    assert a.graine == 2 and a.temps == 0.0
+    a.c_etirer.setChecked(True)
+    a.d.setValue(0.5)
+    a.lam.setValue(0.5)
+    assert 'cm dans la couche' in dict(a.valeurs())['Étoile guide']
+    assert not a.image(640, 900).isNull()
+    a.vent.setValue(0.0)
+    assert dict(a.valeurs())['Boucle'].endswith('= ∞ ms')
+    a.reinitialiser()
+    assert a.graine == 1 and a.d.value() == 8.2 and a.guide.currentData() == 'naturelle' and not a.c_tt.isEnabled()

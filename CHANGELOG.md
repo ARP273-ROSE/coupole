@@ -4,6 +4,18 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Non publié
 
+- **Optique adaptative et étoile laser** (nouvelle animation `adaptiveoptics`, télescopes ; cours « Ondes et
+  instruments », transparents III.20-III.36) : la boucle sur l'écran de Kolmogorov de `seeing` : front d'onde de
+  l'étoile guide et taches de l'analyseur de Shack-Hartmann, miroir déformable à n × n actionneurs (filtre idéal des
+  fréquences |f| ≤ 1/(2d)), front d'onde corrigé ; image d'une étoile sans et avec optique adaptative et rapport de
+  Strehl selon les actionneurs, la fréquence de la boucle (retard 1/f contre τ₀) et λ (meilleure correction dans
+  l'infrarouge, courbe du Strehl selon λ) ; bilan classique fitting 0,28 (d/r₀)^(5/3) (Hardy 1998), retard
+  (τ/τ₀)^(5/3), anisoplanétisme (θ/θ₀)^(5/3) (Fried 1982), loi de Maréchal, comparé au résidu simulé ; étoile laser
+  sodium à 90 km : effet de cône (empreinte réduite de 1 − h/H) et tip-tilt non mesurable (étoile naturelle ou image
+  qui danse). Hypothèses affichées à l'écran et dans NOTICE.
+- SageMath : `outils/verif_anim/optique_adaptative_verif.sage` → `tests/optique_adaptative_sage.json` (coefficient du
+  filtre idéal 0,274, variance de fitting exacte de la grille filtrée, loi de Maréchal sur une défocalisation, τ₀ et
+  θ₀, géométrie du laser) ; tests dans `tests/test_anim_cours.py` ; fiche `telescopes_resolution` liée.
 - **Foyers et trains de miroirs** (nouvelle animation `telescopefoci`, télescopes ; cours DU ECU « Ondes et
   instruments », thèmes II.36-II.43) : trois montages. (1) Un télescope du VLT à l'échelle (VLT Report 58) et ses
   quatre foyers, primaire, Cassegrain, Nasmyth et coudé (train M4–M8 du Report 61) : rayons tracés, focales recalculées

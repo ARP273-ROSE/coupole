@@ -2313,6 +2313,36 @@ formules de rotation dérivées symboliquement, et le tableau~1 du Report 63 ref
 $-23{,}21''$ par seconde pour $-23{,}21$). Valeurs déduites ou choisies (argent protégé, trou de M1 dessiné, diagonale
 du Newton à 5~m du foyer, foyer primaire traité comme le Cassegrain pour la rotation) : voir NOTICE.
 
+\paragraph{Optique adaptative et étoile laser (non publié).} \textbf{Optique adaptative et étoile laser} (Télescopes),
+propre à Coupole, pour le cours « Ondes et instruments » (transparents III.20 à III.36). L'écran de phase de Kolmogorov
+de « Seeing contre diffraction » (une couche figée à l'altitude $h$, poussée par le vent) passe devant le télescope ;
+la boucle se lit de gauche à droite : (1) le front d'onde de l'étoile guide et l'analyseur de Shack-Hartmann (une
+micro-lentille par sous-pupille, chaque tache déplacée selon la pente locale, échelle exagérée) ; (2) le calcul
+pilote le miroir déformable à $n\times n$ actionneurs au pas $d=D/n$, qui retire toutes les fréquences spatiales
+$|f|\le1/(2d)$ (filtre idéal) avec le retard d'une période de boucle, $\tau=1/f$ ; (3) le front d'onde corrigé,
+dans les mêmes couleurs. En dessous, l'image de l'étoile sans et avec optique adaptative et son rapport de Strehl ;
+le bilan d'erreur classique --- fitting $0{,}28\,(d/r_0)^{5/3}$ (Hardy 1998), retard $(\tau/\tau_0)^{5/3}$ avec
+$\tau_0=0{,}314\,r_0/v$, anisoplanétisme $(\theta/\theta_0)^{5/3}$ avec $\theta_0=0{,}314\,r_0/h$ (Fried 1982), Strehl
+$\approx e^{-\sigma^2}$ (Maréchal) --- comparé au résidu simulé, et la courbe du Strehl selon $\lambda$ : toutes ces
+erreurs varient comme $\lambda^{-2}$, la correction est bien meilleure dans l'infrarouge. Au départ (8,2~m en bande K,
+$20\times20$ actionneurs, 1\,000~Hz), le Strehl passe de 0,04 à environ 0,9 ; le modèle donne 0,89.
+\capture{img/anim_adaptiveoptics_fr.png}{0.9}
+Le schéma montre l'étoile guide, la couche turbulente et les empreintes des faisceaux dans la couche : une étoile
+naturelle à $\theta$ sonde la couche décalée de $\theta h$ ; l'étoile laser, allumée dans la couche de sodium à
+90~km au-dessus de la pupille, la sonde sur un cône, donc sur une empreinte réduite de $1-h/H$ (effet de cône).
+Le basculement mesuré sur le laser n'a pas de sens : il est retiré, et repris d'une étoile naturelle à $\theta$ ;
+sans elle, l'image corrigée reste nette mais son pic quitte le centre et danse.
+\capture{img/anim_adaptiveoptics_laser_fr.png}{0.9}
+Hypothèses (affichées sous la toile) : une seule couche, analyseur sans bruit ni repliement, une sous-pupille par
+actionneur, miroir idéal, retard d'une période. Contrôlé sous SageMath (\texttt{optique\_adaptative\_verif.sage}) :
+coefficient du filtre idéal $2\pi\cdot\frac35\cdot C\cdot2^{5/3}=0{,}274$ (proche du 0,28 de Hardy ; 0,231 pour un
+carré), variance de fitting exacte de la grille filtrée (le résidu simulé la retrouve à 3~\% près ; la grille, qui
+ne contient pas les fréquences plus fines que $1/(2\,\mathrm{d}x)$, donne 88 à 99~\% de la formule), loi de Maréchal
+contre le Strehl exact d'une défocalisation pure, $0{,}314=6{,}88^{-3/5}$, $\tau_0$ et $\theta_0$ (3,8~ms et 2,6$''$
+à 500~nm pour $r_0=12$~cm, $v=10$~m\,s$^{-1}$, $h=3$~km ; 22,3~ms et 15,3$''$ à 2,2~µm), géométrie du laser. Le
+bilan classique suppose toutes les fréquences corrigées : il majore le retard et l'anisoplanétisme simulés quand la
+correction est partielle ; l'effet de cône et le tip-tilt du laser ne sont que simulés. Voir NOTICE.
+
 
 
 \paragraph{Temps sidéral et angle horaire : l'hémisphère Sud.} L'arc de l'angle horaire est affiché par défaut (un

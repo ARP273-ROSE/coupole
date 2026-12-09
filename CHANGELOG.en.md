@@ -4,6 +4,18 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+- **Adaptive Optics and Laser Guide Star** (new animation `adaptiveoptics`, telescopes; “Waves and instruments”
+  course, slides III.20-III.36): the loop on the Kolmogorov screen of `seeing`: guide-star wavefront and
+  Shack-Hartmann spots, deformable mirror with n × n actuators (ideal filter of the frequencies |f| ≤ 1/(2d)),
+  corrected wavefront; image of a star without and with adaptive optics and Strehl ratio depending on the actuators,
+  the loop frequency (delay 1/f against τ₀) and λ (better correction in the infrared, Strehl-versus-λ curve);
+  classical budget fitting 0.28 (d/r₀)^(5/3) (Hardy 1998), delay (τ/τ₀)^(5/3), anisoplanatism (θ/θ₀)^(5/3) (Fried
+  1982), Maréchal law, compared with the simulated residual; sodium laser star at 90 km: cone effect (footprint
+  reduced by 1 − h/H) and unmeasurable tip-tilt (natural star, or a dancing image). Assumptions shown on screen and in
+  NOTICE.
+- SageMath: `outils/verif_anim/optique_adaptative_verif.sage` → `tests/optique_adaptative_sage.json` (ideal-filter
+  coefficient 0.274, exact fitting variance of the filtered grid, Maréchal law on a defocus, τ₀ and θ₀, laser
+  geometry); tests in `tests/test_anim_cours.py`; `telescopes_resolution` outline linked.
 - **Telescope Foci and Mirror Trains** (new animation `telescopefoci`, telescopes; DU ECU “Waves and instruments”
   course, themes II.36-II.43): three set-ups. (1) A VLT unit telescope to scale (VLT Report 58) and its four foci,
   prime, Cassegrain, Nasmyth and coudé (M4–M8 train of Report 61): ray paths, recomputed focal lengths (120.01 m for

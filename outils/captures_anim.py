@@ -53,7 +53,10 @@ VARIANTES = (('daylightsimulator_nord', 'daylightsimulator', {'projection': 'nor
              # foyers et trains de miroirs : coudé du VLT, Newton à 10′, rotation de champ au Nasmyth
              ('telescopefoci', 'telescopefoci', {'foyer': 'coude'}),
              ('telescopefoci_newton', 'telescopefoci', {'montage': 'combinaisons', 'combinaison': 'newton'}),
-             ('telescopefoci_rotation', 'telescopefoci', {'montage': 'rotation'}))
+             ('telescopefoci_rotation', 'telescopefoci', {'montage': 'rotation'}),
+             # optique adaptative : réglages par défaut (VLT en bande K), étoile laser sans étoile de tip-tilt
+             ('adaptiveoptics', 'adaptiveoptics', {}),
+             ('adaptiveoptics_laser', 'adaptiveoptics', {'guide': 'laser', 'tiptilt': False, 'h': 8.0}))
 
 
 def contenu_question(qid):
@@ -184,7 +187,7 @@ def main():
         elif ident == 'transitsimulator':
             a.prereglage.setCurrentIndex(a.prereglage.findData('HD 209458 b'))
             a._appliquer()
-        a.resize(1100, 760)
+        a.resize(*((1400, 1050) if ident == 'adaptiveoptics' else (1100, 760)))
         a.show()
         if ident != 'hydrogenatom':
             for _ in range(12):
@@ -221,7 +224,7 @@ def variantes(app, dossier, langue, catalogue, seul=''):
         if ident == 'gravityorbits':                    # trajectoires tracées (400 jours, ou 15 tours de l'ISS)
             for _ in range(80):
                 a.avancer(1.0 if reglages['scenario'] != 'terre_iss' else 4.0)
-        a.resize(1100, 760)
+        a.resize(*((1400, 1050) if ident == 'adaptiveoptics' else (1100, 760)))
         a.show()
         attendre(app, 0.2)
         if nom.endswith('_fiche'):                      # fiche au survol de l'objet le plus brillant
