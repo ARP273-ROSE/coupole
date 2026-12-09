@@ -2258,6 +2258,45 @@ $h=3$~km; 22.3~ms and 15.3$''$ at 2.2~µm), laser geometry. The classical budget
 overestimates the simulated delay and anisoplanatism when the correction is partial; the cone effect and the laser
 tip-tilt are only simulated. See NOTICE.
 
+\paragraph{Lenses, chromatism and focal ratio (unpublished).} \textbf{Lenses, chromatism and focal ratio}
+(Telescopes), specific to Coupole, for the ``Waves and instruments'' course (slides II.37 to II.57). First setup: a
+thin lens in N-BK7 crown or F2 flint glass, or a cemented crown + flint achromatic doublet. Indices come from the
+Sellmeier formulas of the SCHOTT catalogue; the focal length is given for the d line (587.6~nm). The large panel
+magnifies the focus: rays from the edge of the lens, line by line (g, F, d, C), cross the axis at different
+distances. A single 1,000~mm N-BK7 lens spreads the foci over $f(C)-f(F)=15.5$~mm, nearly $f/\nu$; at the yellow
+focus the blue or red spot is 75 times the Airy disc. The doublet (curvatures chosen so that F and C share one focus)
+leaves a secondary spectrum of 0.5~mm, i.e.\ $f/2{,}000$, with the shortest focus near 557~nm.
+\capture{img/anim_lenses_en.png}{0.9}
+Second setup, the focal ratio: scale $206{,}265''/f$, sampling $206{,}265\,p/f$ (course example: 250~mm at f/8 with
+3.76~µm pixels gives 103$''$ per mm and 0.39$''$ per pixel), compared with the star width (seeing and diffraction
+added in quadrature, an assumption) and with $\lambda/(2D)$ (Nyquist). A pixel grid shows a star and a nebula: the
+signal per pixel of an extended object scales as $(D/f)^2$, the flux of a star only as $D^2$. A band marks 2 to 3
+pixels per width (a convention). A mirror has no chromatism; its aberrations are in ``Telescope foci and mirror trains''.
+\capture{img/anim_lenses_fd_en.png}{0.9}
+Checked with SageMath (\texttt{lentilles\_verif.sage}): indices as exact rationals, catalogue $n_d$ and $\nu_d$
+recovered (64.17 and 36.37), foci, curvatures and secondary spectrum of the doublet, Airy full width at half maximum
+$1.029\,\lambda/D$, share of the flux in the central pixel. Thin lenses, paraxial rays; see NOTICE.
+
+\paragraph{Spectrograph and spectral resolution (unpublished).} \textbf{Spectrograph and spectral resolution}
+(Telescopes), specific to Coupole, for courses S05 to S07 (slides II.54 to II.69). A slit, a collimator, a reflection
+grating, a camera and the detector, with true angles (lengths are not to scale). The grating equation
+$m\lambda\rho=\sin\alpha+\sin\beta$ gives the exit angle; $N=\rho L$ illuminated grooves give $R=mN$; the slit image
+covers $\Delta\lambda=s\cos\alpha/(m\rho f_{\mathrm{coll}})$. The spectrum is the convolution of the slit image (a
+rectangle) with the diffraction pattern of the grating (sinc$^2$), computed in closed form. Sources: the sodium
+doublet (589.0 and 589.6~nm, NIST), the yellow mercury doublet, Hα flanked by the two [N~II] lines, the [O~II]
+doublet at 372.7~nm, and the two lines 0.32~nm apart from the course. The two lines are called resolved when the dip
+between them falls below $8/\pi^2$ (Rayleigh criterion).
+\capture{img/anim_spectrograph_en.png}{0.9}
+The second setup plots the resolution against the slit width: limited by the grating for a narrow slit, by the slit
+for a wide one; marks for real spectrographs and a line for the required $R$. The intrinsic width of the lines
+(thermal at 10,000~K for a nebula) is only stated; one line recalls integral field spectroscopy (MUSE). See also
+``Spectrum Explorer'' and ``Doppler Shift Demonstrator''.
+\capture{img/anim_spectrograph_resolution_en.png}{0.9}
+Checked with SageMath (\texttt{spectrographe\_verif.sage}): sine integral, slit $\otimes$ sinc$^2$ profile against
+the numerical integral, sinc$^2$ width (0.886), $8/\pi^2$ dip, angles of the course's CD grating (14.5° and
+25.9°), dip between two lines. Infinitely thin lines; see NOTICE.
+
+
 
 
 \paragraph{Sidereal time and hour angle: the southern hemisphere.} The hour angle arc is shown by default (a choice

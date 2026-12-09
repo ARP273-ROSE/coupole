@@ -1103,6 +1103,10 @@ from .textes_foyers import ANIM_FOYERS  # noqa: E402  (foyers et trains de miroi
 TEXTES.update({k: _t(*v) for k, v in ANIM_FOYERS.items()})
 from .textes_optique_adaptative import ANIM_OPTIQUE_ADAPTATIVE  # noqa: E402  (optique adaptative et étoile laser)
 TEXTES.update({k: _t(*v) for k, v in ANIM_OPTIQUE_ADAPTATIVE.items()})
+from .textes_lentilles import ANIM_LENTILLES  # noqa: E402  (lentilles, chromatisme et rapport f/D)
+TEXTES.update({k: _t(*v) for k, v in ANIM_LENTILLES.items()})
+from .textes_spectrographe import ANIM_SPECTROGRAPHE  # noqa: E402  (spectrographe et résolution spectrale)
+TEXTES.update({k: _t(*v) for k, v in ANIM_SPECTROGRAPHE.items()})
 
 for _cle, _fr, _en in (('buenos_aires', 'Buenos Aires', 'Buenos Aires'), ('lima', 'Lima', 'Lima'),
                        ('casablanca', 'Casablanca', 'Casablanca'), ('monrovia', 'Monrovia', 'Monrovia'),

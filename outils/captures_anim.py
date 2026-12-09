@@ -56,7 +56,14 @@ VARIANTES = (('daylightsimulator_nord', 'daylightsimulator', {'projection': 'nor
              ('telescopefoci_rotation', 'telescopefoci', {'montage': 'rotation'}),
              # optique adaptative : réglages par défaut (VLT en bande K), étoile laser sans étoile de tip-tilt
              ('adaptiveoptics', 'adaptiveoptics', {}),
-             ('adaptiveoptics_laser', 'adaptiveoptics', {'guide': 'laser', 'tiptilt': False, 'h': 8.0}))
+             ('adaptiveoptics_laser', 'adaptiveoptics', {'guide': 'laser', 'tiptilt': False, 'h': 8.0}),
+             # lentilles : doublet achromatique près du foyer ; rapport f/D à f/4
+             ('lenses', 'lenses', {'lentille': 'doublet'}),
+             ('lenses_fd', 'lenses', {'montage': 'fd', 'rapport': 4.0}),
+             # spectrographe : doublet du sodium (réglages par défaut) ; résolution selon la fente, deux raies du cours
+             ('spectrograph', 'spectrograph', {}),
+             ('spectrograph_resolution', 'spectrograph', {'montage': 'resolution', 'source': 'cours', 'reseau': '300',
+                                                          'longueur': 20.0, 'fente': 100.0}))
 
 
 def contenu_question(qid):

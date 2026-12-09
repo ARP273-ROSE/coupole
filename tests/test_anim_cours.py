@@ -1954,3 +1954,225 @@ def test_oa_interface(app_qt):
     assert dict(a.valeurs())['Boucle'].endswith('= ∞ ms')
     a.reinitialiser()
     assert a.graine == 1 and a.d.value() == 8.2 and a.guide.currentData() == 'naturelle' and not a.c_tt.isEnabled()
+
+
+# ---------------------------------------------------------------- lentilles, chromatisme et rapport f/D
+def test_lentilles_indices_sellmeier():
+    """Indices de N-BK7 et F2 (Sellmeier, catalogue SCHOTT 2017) recalculés par Sage en rationnels exacts ; n_d et ν_d
+    retombent sur les valeurs publiées du catalogue."""
+    from coupole.modules.anim import lentilles as L
+    s = sage('lentilles')
+    for v in L.VERRES:
+        for k, n in s['verres'][v]['n'].items():
+            assert L.indice(v, L.RAIES[k]) == pytest.approx(n, rel=1e-14), (v, k)
+        for lam, n in zip((400, 500, 600, 700, 750), s['verres'][v]['n_400_750']):
+            assert L.indice(v, lam) == pytest.approx(n, rel=1e-14)
+        assert L.abbe(v) == pytest.approx(s['verres'][v]['nu_d'], rel=1e-12)
+        assert L.partielle(v) == pytest.approx(s['verres'][v]['P_gF'], rel=1e-12)
+        assert abs(s['verres'][v]['ecart_nd_catalogue']) < 5e-7
+        assert abs(s['verres'][v]['ecart_nu_catalogue']) < 0.005
+        nd, vd = L.CATALOGUE[v]
+        assert round(L.indice(v, L.RAIES['d']), 5) == pytest.approx(nd) and round(L.abbe(v), 2) == pytest.approx(vd)
+
+
+def test_lentilles_foyers_doublet_et_taches():
+    from coupole.modules.anim import lentilles as L
+    s = sage('lentilles')
+    for v in L.VERRES:
+        for k, f in s['simples'][v]['f'].items():
+            assert L.focale(v, 1000.0, L.RAIES[k]) == pytest.approx(f, rel=1e-12)
+        assert L.chromatisme(v, 1000.0, 100.0)['ecart_fc'] == pytest.approx(s['simples'][v]['ecart_fc'], rel=1e-10)
+        # l'écart F–C d'une lentille simple vaut presque f/ν (à 2 % près)
+        assert s['simples'][v]['ecart_fc'] == pytest.approx(s['simples'][v]['f_sur_nu'], rel=0.02)
+    d = s['doublet']
+    k1, k2 = L.courbures('doublet', 1000.0)
+    assert k1 == pytest.approx(d['K1'], rel=1e-12) and k2 == pytest.approx(d['K2'], rel=1e-12)
+    c = L.chromatisme('doublet', 1000.0, 100.0)
+    for k, f in d['f'].items():
+        assert c['f'][k] == pytest.approx(f, rel=1e-12)
+    assert abs(c['ecart_fc']) < 1e-9 and c['secondaire'] == pytest.approx(d['secondaire'], rel=1e-9)
+    assert c['lambda_min'] == pytest.approx(d['lambda_min'], abs=1e-4)
+    assert c['f_min'] == pytest.approx(d['f_min'], rel=1e-12)
+    assert 1900 < 1000.0 / c['secondaire'] < 2100                      # spectre secondaire ≈ f/2 000
+    assert d['g_moins_F'] == pytest.approx(d['classique_g_moins_F'], rel=0.01)   # formule (P₂ − P₁)/(ν₁ − ν₂)
+    for lam, df in d['courbe']:
+        assert L.focale('doublet', 1000.0, lam) - 1000.0 == pytest.approx(df, abs=1e-9)
+    for k in L.LENTILLES:
+        t = L.chromatisme(k, 1000.0, 100.0)['taches_um']
+        for r in ('F', 'C'):
+            assert t[r] == pytest.approx(s['taches'][k][r], rel=1e-9)
+    assert c['airy_sec'] == pytest.approx(s['taches']['airy_sec_100mm'], rel=1e-12)
+    assert L.AIRY_FWHM == pytest.approx(s['airy_fwhm_lambda_sur_d'], abs=1e-8)
+    assert [x for x, _ in L.courbe_decalage('nbk7', 1000.0, 7)] == [400.0, 450.0, 500.0, 550.0, 600.0, 650.0, 700.0, 750.0]
+
+
+def test_lentilles_rapport_fd():
+    """Échelle et échantillonnage (exemple du cours : 250 mm à f/8, pixels de 3,76 µm → 103″/mm, 0,39″), largeur de
+    l'étoile, part du flux dans le pixel central (intégrale de Sage), éclairement 1/N²."""
+    import math as m
+    from coupole.modules.anim import lentilles as L
+    s = sage('lentilles')
+    assert L.SEC_PAR_RAD == pytest.approx(s['sec_par_rad'], rel=1e-15)
+    co = s['fd']['cours']
+    assert L.echelle_sec_mm(2000.0) == pytest.approx(co['echelle_250_f8'], rel=1e-14)
+    assert L.echantillonnage(3.76, 2000.0) == pytest.approx(co['pixel_376'], rel=1e-14)
+    assert round(co['echelle_250_f8']) == 103 and round(co['pixel_376'], 2) == 0.39
+    for c in s['fd']['cas']:
+        r = L.rapport_fd(c['d'], c['n'], c['p'], c['seeing'], c['lam'])
+        assert r['pixel'] == pytest.approx(c['pixel'], rel=1e-13)
+        assert r['fwhm'] == pytest.approx(c['fwhm'], rel=1e-8)
+        assert r['diffraction'] == pytest.approx(c['diffraction'], rel=1e-13)
+        assert r['pixels_par_fwhm'] == pytest.approx(c['pixels_par_fwhm'], rel=1e-8)
+        assert r['part_centrale'] == pytest.approx(c['part_centrale'], rel=1e-7)
+        assert r['eclairement'] == pytest.approx(c['eclairement'], rel=1e-15)
+    r = L.rapport_fd(250.0, 8.0, 3.76, 2.5, 550.0)
+    assert r['etendu_relatif'] == r['pic_etoile_relatif'] == r['pose_relative'] == pytest.approx(1.0)
+    assert r['etat'] == 'sur'
+    r4 = L.rapport_fd(250.0, 4.0, 3.76, 2.5, 550.0)
+    assert r4['etendu_relatif'] == pytest.approx(4.0) and r4['pose_relative'] == pytest.approx(0.25)
+    assert L.rapport_fd(500.0, 8.0, 3.76, 2.5, 550.0)['flux_etoile_relatif'] == pytest.approx(4.0)
+    g = L.pixels_etoile(0.39, 2.5, 4)
+    assert g[4][4] == pytest.approx(L.part_pixel_central(0.39, 2.5), rel=1e-12)
+    assert sum(map(sum, g)) == pytest.approx(m.erf(9 * 0.39 / 2 / (m.sqrt(2) * 2.5 / 2.354820045)) ** 2, rel=1e-9)
+    assert [L.etat_echantillonnage(x) for x in (1.5, 2.0, 2.5, 3.0, 3.5)] == ['sous', 'bien', 'bien', 'bien', 'sur']
+
+
+def test_lentilles_interface(app_qt):
+    import time
+    from coupole.modules.anim.animations.lentilles import Lentilles
+    a = Lentilles()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Constringence ν = (n(d) − 1)/(n(F) − n(C))'] == '64,17 (catalogue : ν = 64,17, n(d) = 1,5168)'
+    assert v['Écart des foyers du rouge et du bleu'] == 'f(C) − f(F) = 15,49 mm, presque f/ν = 15,6 mm'
+    assert not a.diametre_fd.isEnabled() and a.focale.isEnabled()
+    a.lentille.setCurrentIndex(a.lentille.findData('doublet'))
+    v = dict(a.valeurs())
+    assert v['Spectre secondaire'] == 'f(F) − f(d) = 0,500 mm, soit f/2 002 ; focale la plus courte à 557 nm'
+    assert v['Écart des foyers du rouge et du bleu'] == '0,000 mm : F et C au même foyer'
+    for k in ('nbk7', 'f2', 'doublet'):
+        a.lentille.setCurrentIndex(a.lentille.findData(k))
+        for f in (200.0, 3000.0):
+            a.focale.setValue(f)
+            assert not a.image(900, 700).isNull()
+    a.montage.setCurrentIndex(a.montage.findData('fd'))
+    assert a.diametre_fd.isEnabled() and not a.focale.isEnabled()
+    v = dict(a.valeurs())
+    assert v['Échantillonnage 206 265 p/f'] == '0,388″ par pixel'
+    assert v['Pixels sur la largeur de l’étoile'].startswith('6,6 : suréchantillonné')
+    a.rapport.setValue(4.0)
+    v = dict(a.valeurs())
+    assert v['Objet étendu : (D/f)², signal par pixel, pose'].startswith('0,0625 ; × 4,00 par pixel ; pose × 0,25')
+    a.rapport.setValue(1.5)
+    assert 'sous-échantillonné' in dict(a.valeurs())['Pixels sur la largeur de l’étoile']
+    for m in ('chromatisme', 'fd'):
+        a.montage.setCurrentIndex(a.montage.findData(m))
+        t0 = time.perf_counter()
+        assert not a.image(1100, 760).isNull()
+        assert time.perf_counter() - t0 < 0.1, m
+    a.reinitialiser()
+    assert a.montage.currentData() == 'chromatisme' and a.rapport.value() == 8.0
+
+
+# ---------------------------------------------------------------- spectrographe et résolution spectrale
+def test_spectrographe_si_et_profil():
+    """Si (sin_integral de Sage), largeur de sinc², creux de Rayleigh 8/π² ; profil fente × sinc² comparé à
+    l'intégrale numérique de Sage, et sa largeur à mi-hauteur."""
+    from coupole.modules.anim import spectrographe as S
+    s = sage('spectrographe')
+    for x, v in s['si']:
+        assert S.si(x) == pytest.approx(v, rel=1e-14, abs=1e-15)
+        assert S.si(-x) == pytest.approx(-v, rel=1e-14, abs=1e-15)
+    assert S.largeur_profil(1e-9, 1.0) == pytest.approx(s['fwhm_sinc2'], rel=1e-12)
+    assert S.RAYLEIGH_CREUX == pytest.approx(s['rayleigh_creux'], rel=1e-14) == pytest.approx(s['rayleigh_8_pi2'])
+    for c in s['profils']:
+        assert S.profil(0.0, c['a'], c['d']) == pytest.approx(c['p0'], rel=1e-12)
+        assert S.largeur_profil(c['a'], c['d']) == pytest.approx(c['fwhm'], rel=1e-10)
+        for x, v in c['valeurs']:
+            assert S.profil(x * c['d'], c['a'], c['d']) == pytest.approx(v, rel=1e-10, abs=1e-14)
+
+
+def test_spectrographe_reseau_et_cours():
+    """Équation des réseaux, N, R = m N, image de la fente, dispersion, fente sur le ciel (Sage) ; exemples du cours :
+    1 200 traits/mm sur 5 cm → 60 000 traits, 0,01 nm à 600 nm ; CD au pas de 1,6 µm : 14,5° et 25,9°."""
+    from coupole.modules.anim import spectrographe as S
+    s = sage('spectrographe')
+    for c in s['reseau']:
+        d = S.instrument(*c['cas'])
+        assert d['possible']
+        for k in ('beta', 'n', 'r_diff', 'delta', 'fente_nm', 'r_fente', 'dispersion', 'image_fente', 'faisceau',
+                  'f_tel', 'fente_ciel'):
+            assert d[k] == pytest.approx(c[k], rel=1e-12), k
+        assert d['r_instr'] <= min(d['r_fente'], d['r_diff'] / S.largeur_profil(0.0, 1.0)) + 1e-6
+    co = s['cours']
+    d = S.instrument(600.0, 1200, 1, 0.0, 50.0, 5.0, 500.0, 500.0, 8.2)
+    assert d['n'] == co['n_1200_5cm'] and d['delta'] == pytest.approx(co['dlambda_600'])
+    assert S.angle_sortie(400.0, 625.0, 1, 0.0) == pytest.approx(co['cd_violet'], rel=1e-12)
+    assert S.angle_sortie(700.0, 625.0, 1, 0.0) == pytest.approx(co['cd_rouge'], rel=1e-12)
+    assert S.angle_sortie(589.0, 1800.0, 2, 10.0) is None
+    assert not S.instrument(589.0, 1800, 2, 10.0, 50.0, 50.0, 500.0, 500.0, 8.2)['possible']
+
+
+def test_spectrographe_paires_et_creux():
+    from coupole.modules.anim import spectrographe as S
+    s = sage('spectrographe')
+    for k, p in s['paires'].items():
+        assert S.r_necessaire(k) == pytest.approx(p['r_necessaire'], rel=1e-12)
+        if 'thermique_nm' in p:
+            assert S.largeur_thermique(k) == pytest.approx(p['thermique_nm'], rel=1e-12)
+        else:
+            assert S.largeur_thermique(k) is None
+    assert s['nii_rapport'] == pytest.approx(2.963, abs=5e-4)
+    for c in s['creux']:
+        r = S.separation(c['source'], c['a'], c['d'])
+        if c['creux'] > 0.999:
+            assert r['etat'] == 'confondues'
+        else:
+            assert r['creux'] == pytest.approx(c['creux'], rel=1e-6, abs=1e-9), c
+            assert r['x_min'] == pytest.approx(c['x_min'], abs=1e-4)
+    # le cours (II.54) : R = 1 000 confond les deux raies à 0,32 nm, R = 4 000 les sépare (largeur à mi-hauteur)
+    for r_voulu, etat in ((1000.0, 'confondues'), (4000.0, 'resolues')):
+        delta = 500.0 / r_voulu / S.largeur_profil(0.0, 1.0)
+        assert S.separation('cours', 1e-9, delta)['etat'] == etat
+    xs = [588.7 + 0.001 * k for k in range(1201)]
+    y = S.spectre('sodium', xs, 0.05, 0.01)
+    assert sum(y) * 0.001 == pytest.approx(1.5, rel=0.01)          # aires 1 et 0,5
+
+
+def test_spectrographe_interface(app_qt):
+    import time
+    from coupole.modules.anim.animations.spectrographe import Spectrographe
+    a = Spectrographe()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Traits éclairés N ; R = m N ; δ = λ/(m N)'] == '60 000 ; 60 000 ; 0,0098 nm'
+    assert v['Profil : largeur à mi-hauteur ; R = λ/Δλ ; Δv = c/R'] == '0,0591 nm ; 9 973 ; 30,1 km·s⁻¹'
+    assert v['Les deux raies'].startswith('résolues')
+    assert v['La fente sur le ciel'] == '0,09″ au télescope de 8,2 m (VLT), à f/14,1 (faisceau de 35 mm)'
+    a.source.setCurrentIndex(a.source.findData('cours'))
+    a.reseau.setCurrentIndex(a.reseau.findData('300'))
+    a.longueur.setValue(10.0)
+    a.fente.setValue(500.0)
+    a.f_coll.setValue(300.0)
+    assert dict(a.valeurs())['Les deux raies'] == 'confondues : une seule bosse'
+    a.reseau.setCurrentIndex(a.reseau.findData('1800'))
+    a.ordre.setCurrentIndex(a.ordre.findData('4'))
+    v = dict(a.valeurs())
+    assert v['Angle de sortie β (m λ ρ = sin α + sin β)'].startswith('cet ordre n’existe pas')
+    assert v['Les deux raies'] == '—'
+    assert not a.image(900, 700).isNull()
+    a.reinitialiser()
+    a.source.setCurrentIndex(a.source.findData('halpha'))
+    a.fente.setValue(5.0)
+    a.longueur.setValue(200.0)
+    a.reseau.setCurrentIndex(a.reseau.findData('1800'))
+    assert 'plus large que le profil' in dict(a.valeurs())['Largeur propre des raies']
+    for src in ('cours', 'sodium', 'mercure', 'halpha', 'oii'):
+        a.source.setCurrentIndex(a.source.findData(src))
+        for m in ('spectrographe', 'resolution'):
+            a.montage.setCurrentIndex(a.montage.findData(m))
+            t0 = time.perf_counter()
+            assert not a.image(1100, 760).isNull()
+            assert time.perf_counter() - t0 < 0.1, (src, m)
+    a.reinitialiser()
+    assert a.montage.currentData() == 'spectrographe' and a.fente.value() == 50.0

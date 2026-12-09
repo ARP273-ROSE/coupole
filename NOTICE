@@ -536,3 +536,44 @@ fines que 1/(2 dx) : la variance de fitting simulée vaut 88 à 99 % de la formu
 retrouvée à 3 % près sur 6 écrans) ; le bilan classique (retard, anisoplanétisme) suppose toutes les fréquences
 corrigées et majore donc ce que donne la simulation quand la correction est partielle ; l'effet de cône et l'erreur
 de tip-tilt de l'étoile laser ne sont que simulés (pas de formule au bilan).
+
+Lentilles, chromatisme et rapport f/D / Lenses, Chromatism and Focal Ratio (coupole/modules/anim/lentilles.py, animations/lentilles.py)
+--------------------------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Valeurs citées (vérifiées
+par SageMath : outils/verif_anim/lentilles_verif.sage → tests/lentilles_sage.json) / quoted values:
+  - SCHOTT AG, catalogue des verres optiques (fichier Zemax schott_2017-01-20b.agf, repris par refractiveindex.info) :
+    coefficients de Sellmeier de N-BK7 (B = 1,03961212 ; 0,231792344 ; 1,01046945 ; C = 0,00600069867 ;
+    0,0200179144 ; 103,560653 µm²) et de F2 (B = 1,34533359 ; 0,209073176 ; 0,937357162 ; C = 0,00997743871 ;
+    0,0470450767 ; 111,886764 µm²), n_d et ν_d du catalogue (1,5168 et 64,17 ; 1,62004 et 36,37), que les formules
+    redonnent (Sage : 64,167 et 36,366) ;
+  - raies de Fraunhofer g, F, e, d, C (435,8343 ; 486,1327 ; 546,0740 ; 587,5618 ; 656,2725 nm), notation usuelle des
+    catalogues de verres ;
+  - échelle 206 265″/f, échantillonnage 206 265 p/f et l'exemple 250 mm à f/8 avec des pixels de 3,76 µm (103″ par
+    mm, 0,39″ par pixel) : cours « Ondes et instruments », transparents II.37 et II.51 ;
+  - largeur à mi-hauteur de la tache d'Airy 1,029 λ/D et rayon 1,22 λ/D (diamètre 2,44 λ/D) : calculés par Sage.
+Hypothèses, signalées à l'écran / assumptions, shown on screen: lentilles minces accolées, rayons paraxiaux, sans
+aberrations géométriques ; doublet calculé pour que F et C aient le même foyer, avec la focale voulue à la raie d
+(les courbures en découlent ; ce n'est pas une formule de fabricant) ; tache colorée = diamètre du cône des rayons du
+bord au foyer jaune. Étoile gaussienne centrée sur un pixel ; seeing et diffraction ajoutés en quadrature (une
+approximation) ; « bien échantillonné » = 2 à 3 pixels par largeur à mi-hauteur (convention, Nyquist donnant 2).
+Les aberrations des miroirs sont traitées dans « Foyers et trains de miroirs ».
+
+Spectrographe et résolution spectrale / Spectrograph and Spectral Resolution (coupole/modules/anim/spectrographe.py, animations/spectrographe.py)
+-------------------------------------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Valeurs citées (vérifiées
+par SageMath : outils/verif_anim/spectrographe_verif.sage → tests/spectrographe_sage.json) / quoted values:
+  - NIST Atomic Spectra Database (longueurs d'onde dans l'air) : Na I D2 588,995095 et D1 589,592424 nm ; Hg I
+    576,9610 et 579,0670 nm ; Hα 656,279 nm ; [N II] 654,805 et 658,345 nm ; [O II] 372,6032 et 372,8815 nm ; rapport
+    [N II] 658,3/654,8 = 2,963, tiré des probabilités de transition du NIST ;
+  - équation des réseaux m λ ρ = sin α + sin β, R = m N, l'exemple 1 200 traits/mm sur 5 cm et le réseau d'un CD :
+    cours, séance 5 ; les deux raies égales à 0,32 nm autour de 500 nm et R = 1 000 ou 4 000 : transparent II.54 ;
+  - R des spectrographes cités par le cours : SOPHIE 75 000 (II.56), NARVAL 65 000 (II.57), FLAMES-GIRAFFE ≈ 13 000
+    (II.69) ; MUSE (1′ × 1′, éléments de 0,2″, 90 000 spectres) : II.67 ; télescope de 1,93 m (II.56), VLT 8,2 m ;
+  - profil fente ⊗ sinc² en forme fermée avec le sinus intégral Si (série, puis fraction continue de W. H. Press et
+    al., « Numerical Recipes », Cambridge University Press, section « Fresnel Integrals, Cosine and Sine Integrals ») ; creux de Rayleigh 8/π².
+Hypothèses, signalées à l'écran / assumptions, shown on screen: raies infiniment fines (la largeur thermique à
+10 000 K d'une nébuleuse est seulement indiquée) ; réseau éclairé uniformément, sans aberrations du collimateur ni de
+la caméra ; image de la fente = rectangle ; intensités du doublet du sodium 2 : 1 (rapport des poids statistiques) ;
+[N II]/Hα = 1/3, [O II] 3729/3726 = 1,5 et Hg 579/577 = 0,9 : valeurs choisies, typiques, pas des mesures ; « résolues » si le creux
+descend sous 8/π², « à peine » s'il existe sans l'atteindre, « confondues » sinon. Le schéma garde les angles vrais,
+pas les longueurs.

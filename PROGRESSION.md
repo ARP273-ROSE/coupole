@@ -1947,3 +1947,22 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
 - Performance (mesurée hors suite, conteneur coupole-test) : pire opération 70 ms (40 actionneurs : nouveau filtre
   FFT 512² ≈ 12 ms + images) ; points de taches et d'actionneurs dessinés sans `dessin.disque` (qui réservait 5 000
   emplacements d'étiquettes : 110 → 60 ms).
+
+## 09/12/2026 — « Lentilles, chromatisme et rapport f/D » (`lenses`) et « Spectrographe et résolution spectrale » (`spectrograph`), 122 animations, non publié
+- `coupole/modules/anim/lentilles.py` et `spectrographe.py` (noyaux sans Qt), `animations/lentilles.py` et
+  `animations/spectrographe.py`, `textes_lentilles.py` et `textes_spectrographe.py` (dont `_adapte` et `_lien`).
+- `lenses` : Sellmeier N-BK7 et F2 (SCHOTT 2017), lentilles minces ; doublet résolu pour f(F) = f(C) et f(d) voulu ;
+  zoom du foyer (rayons du bord g, F, d, C), schéma à l'échelle, f(λ) − f(d) des trois lentilles. Montage f/D : grille
+  9 × 9 (étoile gaussienne, nébuleuse), échantillonnage selon f/D (bande 2-3 px, FWHM, λ/(2D)), signal relatif.
+  Départ = exemple du cours (250 mm, f/8, 3,76 µm → 103,13″/mm, 0,388″/px). Miroirs : renvoi à `telescopefoci`.
+- `spectrograph` : schéma aux angles vrais (fente, collimateur, réseau, caméra, détecteur ; éventail 400-700 nm),
+  R = mN, image de la fente, profil fente ⊗ sinc² fermé (Si : série + fraction continue de Lentz), creux entre deux
+  raies (Rayleigh 8/π²), courbe R(s) en cache ; sources NIST (Na D, Hg, Hα + [N II] rapport 2,963, [O II], deux raies
+  du cours II.54) ; ordre impossible signalé ; largeur thermique indiquée ; MUSE (IFU).
+- SageMath `lentilles_verif.sage` / `spectrographe_verif.sage` → `tests/*_sage.json` (écarts Python ≤ 1e-12 sauf creux
+  2e-8) ; 8 tests dans `tests/test_anim_cours.py`. Pire opération mesurée (conteneur, 3 passages) : `lenses` 21 ms,
+  `spectrograph` 66 ms (L = 200 mm, 495 appels du profil).
+- Fiches liées : `telescopes_aberration_chromatic` et `telescopes_light_gathering_power` (lenses), `light_slide2`
+  (spectrograph) ; manuels FR/EN (sections + 4 captures, PDF recompilés), NOTICE, CHANGELOG FR/EN, README (122,
+  « vingt-cinq animations tirées des cours »), comptes 122, `recherche_cas.json`.
+- Anonymat : le nom de clé de SOPHIE déclenchait le garde-fou (prénom) → clé `spectro_ohp` (libellé « SOPHIE » gardé).

@@ -2343,6 +2343,47 @@ contre le Strehl exact d'une défocalisation pure, $0{,}314=6{,}88^{-3/5}$, $\ta
 bilan classique suppose toutes les fréquences corrigées : il majore le retard et l'anisoplanétisme simulés quand la
 correction est partielle ; l'effet de cône et le tip-tilt du laser ne sont que simulés. Voir NOTICE.
 
+\paragraph{Lentilles, chromatisme et rapport f/D (non publié).} \textbf{Lentilles, chromatisme et rapport f/D}
+(Télescopes), propre à Coupole, pour le cours « Ondes et instruments » (S06, transparents II.37 à II.57). Premier
+montage : une lentille mince en verre crown N-BK7 ou flint F2, ou un doublet achromatique crown + flint accolés. Les
+indices viennent des formules de Sellmeier du catalogue SCHOTT ; la focale est donnée pour la raie d (587,6~nm). Le
+grand panneau agrandit la zone du foyer : les rayons du bord de la lentille, raie par raie (g, F, d, C), croisent
+l'axe à des distances différentes. Une lentille simple en N-BK7 de 1\,000~mm étale les foyers sur
+$f(C)-f(F)=15{,}5$~mm, presque $f/\nu$ ; au foyer jaune, la tache bleue ou rouge fait 75 fois la tache d'Airy. Le
+doublet (courbures choisies pour que F et C aient le même foyer) laisse un spectre secondaire de 0,5~mm, soit
+$f/2\,000$, avec la focale la plus courte vers 557~nm.
+\capture{img/anim_lenses_fr.png}{0.9}
+Second montage, le rapport f/D : échelle $206\,265''/f$, échantillonnage $206\,265\,p/f$ (exemple du cours : 250~mm
+à f/8 avec des pixels de 3,76~µm donnent 103$''$ par mm et 0,39$''$ par pixel), comparé à la largeur de l'étoile
+(seeing et diffraction ajoutés en quadrature, hypothèse) et à $\lambda/(2D)$ (Nyquist). Une grille de pixels montre
+une étoile et une nébuleuse : le signal par pixel d'un objet étendu varie comme $(D/f)^2$, le flux d'une étoile comme
+$D^2$ seulement. Une bande indique 2 à 3 pixels par largeur (convention). Un miroir n'a pas de chromatisme ; ses
+aberrations sont dans « Foyers et trains de miroirs ».
+\capture{img/anim_lenses_fd_fr.png}{0.9}
+Contrôlé sous SageMath (\texttt{lentilles\_verif.sage}) : indices en rationnels exacts, $n_d$ et $\nu_d$ retrouvés
+du catalogue (64,17 et 36,37), foyers, courbures et spectre secondaire du doublet, largeur d'Airy à mi-hauteur
+$1{,}029\,\lambda/D$, part du flux dans le pixel central. Lentilles minces, rayons paraxiaux ; voir NOTICE.
+
+\paragraph{Spectrographe et résolution spectrale (non publié).} \textbf{Spectrographe et résolution spectrale}
+(Télescopes), propre à Coupole, pour les cours S05 à S07 (transparents II.54 à II.69). Une fente, un collimateur, un
+réseau en réflexion, une caméra et le détecteur, avec les angles vrais (les longueurs ne sont pas à l'échelle).
+L'équation des réseaux $m\lambda\rho=\sin\alpha+\sin\beta$ donne l'angle de sortie ; $N=\rho L$ traits éclairés
+donnent $R=mN$ ; l'image de la fente couvre $\Delta\lambda=s\cos\alpha/(m\rho f_{\mathrm{coll}})$. Le spectre est
+le produit de convolution de l'image de la fente (un rectangle) et de la figure de diffraction du réseau (sinc$^2$),
+calculé en forme fermée. Sources : doublet du sodium (589,0 et 589,6~nm, NIST), doublet jaune du mercure, Hα entourée
+des deux raies [N~II], doublet [O~II] à 372,7~nm, et les deux raies à 0,32~nm du cours. Les deux raies sont dites
+résolues quand le creux entre elles descend sous $8/\pi^2$ (critère de Rayleigh).
+\capture{img/anim_spectrograph_fr.png}{0.9}
+Le second montage trace la résolution selon la largeur de la fente : limitée par le réseau pour une fente fine, par
+la fente pour une fente large ; repères de spectrographes réels et ligne du $R$ nécessaire. La largeur propre des
+raies (thermique à 10\,000~K pour une nébuleuse) est seulement indiquée ; une ligne rappelle la spectroscopie
+intégrale de champ (MUSE). Voir aussi « Explorateur de spectres » et « Démonstrateur de l'effet Doppler ».
+\capture{img/anim_spectrograph_resolution_fr.png}{0.9}
+Contrôlé sous SageMath (\texttt{spectrographe\_verif.sage}) : sinus intégral, profil fente $\otimes$ sinc$^2$ comparé
+à l'intégrale numérique, largeur de sinc$^2$ (0,886), creux $8/\pi^2$, angles du réseau du CD du cours (14,5° et
+25,9°), creux entre deux raies. Raies infiniment fines ; voir NOTICE.
+
+
 
 
 \paragraph{Temps sidéral et angle horaire : l'hémisphère Sud.} L'arc de l'angle horaire est affiché par défaut (un

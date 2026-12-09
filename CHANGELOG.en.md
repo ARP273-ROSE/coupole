@@ -4,6 +4,22 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+- **Lenses, Chromatism and Focal Ratio** (new animation `lenses`, telescopes; “Waves and instruments” course, slides
+  II.37-II.57): a single N-BK7 or F2 lens (Sellmeier indices from the SCHOTT catalogue) or an achromatic doublet;
+  edge rays line by line (g, F, d, C) near the focus, focus versus λ, f(C) − f(F) ≈ f/ν, the doublet's f/2,000
+  secondary spectrum, colour spot compared with the Airy disc. Second setup, the focal ratio: scale 206,265″/f,
+  sampling 206,265 p/f (103″/mm and 0.39″ per pixel for 250 mm at f/8 and 3.76 µm) against the star width and
+  λ/(2D), pixel grid of a star and a nebula, extended-object signal ∝ (D/f)², star flux ∝ D². Mirrors point to
+  “Telescope foci and mirror trains”.
+- **Spectrograph and Spectral Resolution** (new animation `spectrograph`, telescopes; courses S05-S07, slides
+  II.54-II.69): slit, collimator, grating (m λ ρ = sin α + sin β, orders, N grooves), camera and detector at true
+  angles; R = m N and the slit limit; closed-form slit ⊗ sinc² profile; two close lines resolved or not (Rayleigh dip
+  8/π²): sodium doublet, mercury, Hα and [N II], [O II], the course's lines (NIST); R versus slit width with SOPHIE,
+  NARVAL and FLAMES-GIRAFFE; slit on the sky; thermal width stated; integral field spectroscopy (MUSE).
+- SageMath: `outils/verif_anim/lentilles_verif.sage` → `tests/lentilles_sage.json` (indices as exact rationals,
+  foci and secondary spectrum, Airy width 1.029 λ/D, central-pixel share) and
+  `outils/verif_anim/spectrographe_verif.sage` → `tests/spectrographe_sage.json` (Si, profile against the numerical
+  integral, sinc² width 0.886, grating angles, dips); tests in `tests/test_anim_cours.py`.
 - **Adaptive Optics and Laser Guide Star** (new animation `adaptiveoptics`, telescopes; “Waves and instruments”
   course, slides III.20-III.36): the loop on the Kolmogorov screen of `seeing`: guide-star wavefront and
   Shack-Hartmann spots, deformable mirror with n × n actuators (ideal filter of the frequencies |f| ≤ 1/(2d)),

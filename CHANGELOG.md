@@ -4,6 +4,23 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Non publié
 
+- **Lentilles, chromatisme et rapport f/D** (nouvelle animation `lenses`, télescopes ; cours « Ondes et
+  instruments », transparents II.37-II.57) : lentille simple en N-BK7 ou F2 (indices de Sellmeier du catalogue SCHOTT)
+  ou doublet achromatique ; rayons du bord raie par raie (g, F, d, C) près du foyer, foyer selon λ, écart f(C) − f(F)
+  ≈ f/ν, spectre secondaire f/2 000 du doublet, tache colorée comparée à la tache d'Airy. Second montage, le rapport
+  f/D : échelle 206 265″/f, échantillonnage 206 265 p/f (103″/mm et 0,39″ par pixel pour 250 mm à f/8 et 3,76 µm)
+  face à la largeur de l'étoile et à λ/(2D), grille de pixels d'une étoile et d'une nébuleuse, signal d'un objet
+  étendu ∝ (D/f)², flux d'une étoile ∝ D². Les miroirs renvoient à « Foyers et trains de miroirs ».
+- **Spectrographe et résolution spectrale** (nouvelle animation `spectrograph`, télescopes ; cours S05-S07,
+  transparents II.54-II.69) : fente, collimateur, réseau (m λ ρ = sin α + sin β, ordres, N traits), caméra et
+  détecteur aux angles vrais ; R = m N et limite de la fente ; profil fente ⊗ sinc² en forme fermée ; deux raies
+  proches résolues ou non (creux de Rayleigh 8/π²) : doublet du sodium, du mercure, Hα et [N II], [O II], raies du
+  cours (NIST) ; R selon la largeur de fente avec SOPHIE, NARVAL et FLAMES-GIRAFFE ; fente sur le ciel ; largeur
+  thermique indiquée ; spectroscopie intégrale de champ (MUSE).
+- SageMath : `outils/verif_anim/lentilles_verif.sage` → `tests/lentilles_sage.json` (indices en rationnels exacts,
+  foyers et spectre secondaire, largeur d'Airy 1,029 λ/D, part du pixel central) et
+  `outils/verif_anim/spectrographe_verif.sage` → `tests/spectrographe_sage.json` (Si, profil contre l'intégrale
+  numérique, largeur de sinc² 0,886, angles du réseau, creux) ; tests dans `tests/test_anim_cours.py`.
 - **Optique adaptative et étoile laser** (nouvelle animation `adaptiveoptics`, télescopes ; cours « Ondes et
   instruments », transparents III.20-III.36) : la boucle sur l'écran de Kolmogorov de `seeing` : front d'onde de
   l'étoile guide et taches de l'analyseur de Shack-Hartmann, miroir déformable à n × n actionneurs (filtre idéal des
