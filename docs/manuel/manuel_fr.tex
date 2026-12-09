@@ -2383,6 +2383,45 @@ Contrôlé sous SageMath (\texttt{spectrographe\_verif.sage}) : sinus intégral,
 à l'intégrale numérique, largeur de sinc$^2$ (0,886), creux $8/\pi^2$, angles du réseau du CD du cours (14,5° et
 25,9°), creux entre deux raies. Raies infiniment fines ; voir NOTICE.
 
+\paragraph{Microlentille gravitationnelle (non publié).} \textbf{Microlentille gravitationnelle} (Planètes
+extrasolaires), propre à Coupole, pour le cours S07 (transparents III.1 à III.19). Sur le ciel, en rayons d'Einstein,
+une étoile « lentille » passe devant une étoile plus lointaine : la source traverse l'anneau d'Einstein et se
+dédouble en deux images, de part et d'autre de la lentille, dessinées avec leur forme. Leur éclat total suit
+l'amplification de Paczyński $A(u)=(u^2+2)/(u\sqrt{u^2+4})$ ; la courbe de lumière, symétrique, dépend du paramètre
+d'impact $u_0$ et de la durée $t_E$ ; les trois courbes du cours ($u_0$ = 0,15 ; 0,3 ; 0,6, soit $A$ = 6,7 ; 3,4 ;
+1,9) restent en gris. Le rayon d'Einstein $\theta_E=\sqrt{4GM/c^2\,(D_S-D_L)/(D_L D_S)}$ et le mouvement relatif
+$\mu=\theta_E/t_E$ sont donnés, avec un schéma de la géométrie. Les deux images, à moins d'une milliseconde d'arc
+l'une de l'autre, ne sont jamais séparées au télescope.
+\capture{img/anim_microlensing_fr.png}{0.9}
+La case « Planète » donne un compagnon à l'étoile lentille (rapport de masse $q$, écart $s$) : la lentille devient
+double (polynôme de degré 5 de Witt et Mao), avec ses caustiques ; quand la source les frôle, un pic secondaire
+s'ajoute, calculé avec la taille de la source (aire de ses images, d'après Gould et Gaucherel). L'événement
+OGLE-2005-BLG-390 reprend les paramètres publiés (Beaulieu et al. 2006) : planète de 5,5 masses terrestres, écart de
+15~\% une dizaine de jours après le maximum, agrandi dans le dernier panneau. Le relevé du bulbe par Roman devrait
+trouver environ 1\,400 planètes de cette façon (Penny et al. 2019).
+\capture{img/anim_microlensing_ogle_fr.png}{0.9}
+Contrôlé sous SageMath (\texttt{microlentille\_verif.sage}) : images et amplifications en symbolique, rayon
+d'Einstein, polynôme de degré 5 obtenu par le calcul formel et ses racines à 100 bits, courbes critiques, source finie
+contre des contours de 2\,000 points et une grille fine, courbe d'OGLE-2005-BLG-390. Source uniforme, mouvement
+rectiligne, sans parallaxe ; voir NOTICE.
+
+\paragraph{Ondes gravitationnelles : le chirp (non publié).} \textbf{Ondes gravitationnelles : le chirp} (Étoiles
+doubles), propre à Coupole, pour le cours S07. Deux trous noirs ou deux étoiles à neutrons spiralent l'un vers
+l'autre : la fréquence $f$ de l'onde (deux fois celle de l'orbite) et son amplitude montent jusqu'à la dernière orbite
+stable, le « chirp ». À l'ordre quadrupolaire, tout ne dépend que de la masse de chirp
+$\mathcal{M}=(m_1m_2)^{3/5}/(m_1+m_2)^{1/5}$ : $f\propto\tau^{-3/8}$ et $h\propto\tau^{-1/4}$, $\tau$ étant le temps
+restant. Trois panneaux : la forme de l'onde $h(t)$ (une enveloppe quand les cycles sont trop serrés), $f(\tau)$ de
+GW150914 et de GW170817 avec la bande 30~Hz -- 2~kHz des détecteurs LIGO et Virgo, l'orbite à l'échelle avec les
+rayons de Schwarzschild. Les valeurs donnent la durée et le nombre de cycles dans la bande, comparés aux valeurs
+publiées (environ 8 cycles en 0,2~s de 35 à 150~Hz pour GW150914 ; environ 100~s depuis 24~Hz pour GW170817).
+\capture{img/anim_gwchirp_fr.png}{0.9}
+Le système « libre » laisse choisir les masses et la distance. GW170817 compte quelque 2\,600 cycles dans la bande :
+l'onde est alors dessinée par son enveloppe.
+\capture{img/anim_gwchirp_gw170817_fr.png}{0.9}
+Contrôlé sous SageMath (\texttt{chirp\_verif.sage}) : loi $\dot f$ intégrée symboliquement (temps restant, réciproque,
+phase, nombre de cycles, exposants $-3/8$ et $-1/4$), valeurs des deux événements. Orbite circulaire, ni spins ni
+termes post-newtoniens, la fusion elle-même n'est pas calculée ; voir NOTICE.
+
 
 
 

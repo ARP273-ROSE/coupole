@@ -1966,3 +1966,28 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   (spectrograph) ; manuels FR/EN (sections + 4 captures, PDF recompilés), NOTICE, CHANGELOG FR/EN, README (122,
   « vingt-cinq animations tirées des cours »), comptes 122, `recherche_cas.json`.
 - Anonymat : le nom de clé de SOPHIE déclenchait le garde-fou (prénom) → clé `spectro_ohp` (libellé « SOPHIE » gardé).
+
+## 09/12/2026 — « Microlentille gravitationnelle » (`microlensing`) et « Ondes gravitationnelles : le chirp » (`gwchirp`), 124 animations, non publié
+- `coupole/modules/anim/microlentille.py` et `chirp.py` (noyaux sans Qt), `animations/microlentille.py` et
+  `animations/chirp.py`, `textes_microlentille.py` et `textes_chirp.py` (dont `_adapte` et `_lien`).
+- `microlensing` : ciel en θE (anneau, trajectoire, images de la source finie), courbe de lumière (courbes du cours
+  u₀ = 0,15 / 0,3 / 0,6), géométrie à l'échelle des distances. Planète : polynôme de degré 5 (Witt & Mao 1995), racines
+  par Aberth-Ehrlich partie des racines voisines (valeurs propres de la compagne en secours) + 2 pas de Newton, courbes critiques / caustiques (degré 4), source finie par
+  Green le long des contours (40 points du bord, redécoupés ×8 sur 2 niveaux près des naissances d'images, des
+  caustiques et des morceaux > max(4ρ, 3 × la longueur moyenne)), aire rapportée au polygone du bord ; zoom sur l'écart
+  planétaire. Préréglage OGLE-2005-BLG-390 (Beaulieu et al. 2006, tableau 1).
+- `gwchirp` : h(t) (enveloppe au-delà de 80 cycles), pistes f(τ) log-log de GW150914 / GW170817 / libre sur la bande
+  30 Hz-2 kHz (100-300 Hz plus sensible), orbite à l'échelle (disques = rayon de Schwarzschild), arrêt à la dernière
+  orbite stable. Valeurs publiées : PRL 116, 061102 et 241102 ; PRL 119, 161101.
+- SageMath `microlentille_verif.sage` (Paczyński, quintique, caustiques, source finie contre contours de 2 000 points,
+  courbe OGLE) et `chirp_verif.sage` (loi intégrée symboliquement, exposants −3/8 et −1/4, événements) →
+  `tests/*_sage.json` ; 8 tests dans `tests/test_anim_cours.py`. Précision source finie : ≤ 0,3 % sur OGLE, ~1 % sur
+  une pointe de grande caustique, jusqu'à ~15 % pour une très petite source tout contre une pointe (NOTICE).
+- Performance (kit, OPENBLAS 1 fil) : courbe complète ≤ 40 ms (OGLE 15-20, grande caustique q = 10⁻², ρ = 0,05 :
+  20-40) ; pire opération du scénario de `test_passe_finale` (temps de processeur, conteneur) : 53 ms (`microlensing`,
+  changement d'événement), 12 ms (`gwchirp`). Ce test avait relevé 370 puis 112 ms (u₀ sur OGLE) : critère de
+  longueur relatif (`ALLONGE`), 200 points de courbe au lieu de 300, puis Aberth au lieu de 5 000 valeurs propres.
+- Fiches liées : `extrasolarplanets_planet_hunting`, `cosmology_dark_matter_energy` (microlensing),
+  `stellarevolution_pulsars`, `stellarevolution_schwarzschild` (gwchirp) ; modules Planètes extrasolaires, Évolution
+  stellaire, Étoiles doubles ; manuels FR/EN (sections + 4 captures, PDF recompilés), NOTICE, CHANGELOG FR/EN, README
+  (124, « vingt-sept animations tirées des cours »), comptes 124, `recherche_cas.json`.

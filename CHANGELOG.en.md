@@ -4,6 +4,21 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+- **Gravitational Microlensing** (new animation `microlensing`, extrasolar planets; “Waves and instruments” course,
+  session 7, slides III.1-III.19): on the sky, in Einstein radii, the source passes behind the lens star, crosses the
+  Einstein ring and splits into two images drawn with their shape; Paczyński light curve versus u₀ and tE, with the
+  three curves of the course (A = 6.7, 3.4, 1.9); Einstein radius θE from the mass and distances, μ = θE/tE; a planet
+  adds its caustics and a secondary peak (Witt and Mao binary lens, finite source from the contours of its images):
+  OGLE-2005-BLG-390 with its published parameters (5.5 M⊕ planet, 15% deviation ten days after the peak); Roman
+  (Penny et al. 2019).
+- **Gravitational Waves: the Chirp** (new animation `gwchirp`, binary stars; session 7 course): the waveform h(t) up to
+  the last stable orbit, the chirp mass, f(τ) at quadrupole order compared for GW150914 and GW170817 (values published
+  by LIGO and Virgo) with the 30 Hz – 2 kHz band, the orbit to scale with the Schwarzschild radii; time and cycles in
+  band, comparison with the published values.
+- SageMath: `outils/verif_anim/microlentille_verif.sage` → `tests/microlentille_sage.json` (symbolic images, degree-5
+  polynomial derived by computer algebra, critical curves, finite source against 2,000-point contours and a fine grid,
+  OGLE-2005-BLG-390 light curve) and `outils/verif_anim/chirp_verif.sage` → `tests/chirp_sage.json` (chirp law
+  integrated symbolically, values of both events); tests in `tests/test_anim_cours.py`.
 - **Lenses, Chromatism and Focal Ratio** (new animation `lenses`, telescopes; “Waves and instruments” course, slides
   II.37-II.57): a single N-BK7 or F2 lens (Sellmeier indices from the SCHOTT catalogue) or an achromatic doublet;
   edge rays line by line (g, F, d, C) near the focus, focus versus λ, f(C) − f(F) ≈ f/ν, the doublet's f/2,000

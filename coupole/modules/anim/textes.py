@@ -1107,6 +1107,10 @@ from .textes_lentilles import ANIM_LENTILLES  # noqa: E402  (lentilles, chromati
 TEXTES.update({k: _t(*v) for k, v in ANIM_LENTILLES.items()})
 from .textes_spectrographe import ANIM_SPECTROGRAPHE  # noqa: E402  (spectrographe et résolution spectrale)
 TEXTES.update({k: _t(*v) for k, v in ANIM_SPECTROGRAPHE.items()})
+from .textes_microlentille import ANIM_MICROLENTILLE  # noqa: E402  (microlentille gravitationnelle)
+TEXTES.update({k: _t(*v) for k, v in ANIM_MICROLENTILLE.items()})
+from .textes_chirp import ANIM_CHIRP  # noqa: E402  (ondes gravitationnelles : le chirp)
+TEXTES.update({k: _t(*v) for k, v in ANIM_CHIRP.items()})
 
 for _cle, _fr, _en in (('buenos_aires', 'Buenos Aires', 'Buenos Aires'), ('lima', 'Lima', 'Lima'),
                        ('casablanca', 'Casablanca', 'Casablanca'), ('monrovia', 'Monrovia', 'Monrovia'),

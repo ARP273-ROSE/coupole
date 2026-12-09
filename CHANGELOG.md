@@ -4,6 +4,21 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Non publié
 
+- **Microlentille gravitationnelle** (nouvelle animation `microlensing`, planètes extrasolaires ; cours « Ondes et
+  instruments », séance 7, transparents III.1-III.19) : sur le ciel, en rayons d'Einstein, la source passe derrière
+  l'étoile lentille, traverse l'anneau d'Einstein et se dédouble en deux images dessinées avec leur forme ; courbe de
+  lumière de Paczyński selon u₀ et tE, avec les trois courbes du cours (A = 6,7 ; 3,4 ; 1,9) ; rayon d'Einstein θE
+  selon la masse et les distances, μ = θE/tE ; une planète ajoute ses caustiques et un pic secondaire (lentille double
+  de Witt et Mao, source de taille finie par les contours de ses images) : OGLE-2005-BLG-390 avec ses paramètres
+  publiés (planète de 5,5 M⊕, écart de 15 % dix jours après le maximum) ; Roman (Penny et al. 2019).
+- **Ondes gravitationnelles : le chirp** (nouvelle animation `gwchirp`, étoiles doubles ; cours de la séance 7) : la
+  forme de l'onde h(t) jusqu'à la dernière orbite stable, la masse de chirp, f(τ) à l'ordre quadrupolaire comparée pour
+  GW150914 et GW170817 (valeurs publiées par LIGO et Virgo) avec la bande 30 Hz – 2 kHz, l'orbite à l'échelle et les
+  rayons de Schwarzschild ; durée et cycles dans la bande, comparaison avec les valeurs publiées.
+- SageMath : `outils/verif_anim/microlentille_verif.sage` → `tests/microlentille_sage.json` (images symboliques,
+  polynôme de degré 5 obtenu par le calcul formel, courbes critiques, source finie contre des contours de 2 000 points
+  et une grille fine, courbe d'OGLE-2005-BLG-390) et `outils/verif_anim/chirp_verif.sage` → `tests/chirp_sage.json`
+  (loi du chirp intégrée symboliquement, valeurs des deux événements) ; tests dans `tests/test_anim_cours.py`.
 - **Lentilles, chromatisme et rapport f/D** (nouvelle animation `lenses`, télescopes ; cours « Ondes et
   instruments », transparents II.37-II.57) : lentille simple en N-BK7 ou F2 (indices de Sellmeier du catalogue SCHOTT)
   ou doublet achromatique ; rayons du bord raie par raie (g, F, d, C) près du foyer, foyer selon λ, écart f(C) − f(F)

@@ -69,6 +69,8 @@ ANIMATIONS = (
      'optique_adaptative:OptiqueAdaptative'),
     ('lenses', 'telescopes', 'Lenses, Chromatism and Focal Ratio', 'Coupole', 'lentilles:Lentilles'),
     ('spectrograph', 'telescopes', 'Spectrograph and Spectral Resolution', 'Coupole', 'spectrographe:Spectrographe'),
+    ('microlensing', 'extrasolarplanets', 'Gravitational Microlensing', 'Coupole', 'microlentille:Microlentille'),
+    ('gwchirp', 'binaryvariablestars', 'Gravitational Waves: the Chirp', 'Coupole', 'chirp:Chirp'),
     # fin des animations de cours 0.12.0
     ('smallangledemo', 'ancientastro', 'Small-Angle Approximation Demonstrator', 'ancientastro/smallangledemo.swf',
      'petits_angles:PetitsAngles'),
@@ -262,6 +264,8 @@ HORS_CLASSACTION = {'antikythera': ('Anticythere3D', 'https://github.com/ARP273-
                     'adaptiveoptics': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'lenses': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'spectrograph': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
+                    'microlensing': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
+                    'gwchirp': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'resonances': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'precession': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
                     'libration': ('Coupole', 'https://github.com/ARP273-ROSE/coupole/blob/main/NOTICE'),
@@ -274,11 +278,12 @@ HORS_CLASSACTION = {'antikythera': ('Anticythere3D', 'https://github.com/ARP273-
 # 0.11.0 : interférences et interférométrie (Télescopes), occultation stellaire (petits corps), mécanisme de
 # Kozai-Lidov et points de Lagrange (Renaissance) ; 0.13.0 : synthèse d'ouverture (Télescopes) ; ensuite : les
 # miroirs du JWST, seeing contre diffraction, foyers et trains de miroirs, optique adaptative et étoile laser,
-# lentilles et rapport f/D, spectrographe (Télescopes)
+# lentilles et rapport f/D, spectrographe (Télescopes), microlentille gravitationnelle (planètes extrasolaires),
+# ondes gravitationnelles : le chirp (étoiles binaires)
 LOT9 = ('resolution', 'orbitalelements', 'hohmann', 'meteorradiant', 'interferometry', 'occultation', 'kozai', 'lagrange',
         'aediagram', 'gravityassist', 'impactcrater', 'libration', 'precession', 'resonances', 'roche',
         'secularprecession', 'mutualevents', 'meteoroidtrails', 'aperturesynthesis', 'jwstmirrors', 'seeing',
-        'telescopefoci', 'adaptiveoptics', 'lenses', 'spectrograph')
+        'telescopefoci', 'adaptiveoptics', 'lenses', 'spectrograph', 'microlensing', 'gwchirp')
 ORDRE = LOT1 + LOT1_BIS + LOT2 + LOT2_BIS + LOT3 + LOT4 + LOT5 + LOT6 + LOT7 + LOT8 + LOT9
 
 

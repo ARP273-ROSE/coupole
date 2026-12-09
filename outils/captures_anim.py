@@ -63,7 +63,13 @@ VARIANTES = (('daylightsimulator_nord', 'daylightsimulator', {'projection': 'nor
              # spectrographe : doublet du sodium (réglages par défaut) ; résolution selon la fente, deux raies du cours
              ('spectrograph', 'spectrograph', {}),
              ('spectrograph_resolution', 'spectrograph', {'montage': 'resolution', 'source': 'cours', 'reseau': '300',
-                                                          'longueur': 20.0, 'fente': 100.0}))
+                                                          'longueur': 20.0, 'fente': 100.0}),
+             # microlentille : lentille seule près du maximum ; OGLE-2005-BLG-390 pendant le pic de la planète
+             ('microlensing', 'microlensing', {}),
+             ('microlensing_ogle', 'microlensing', {'evenement': 'ogle390'}),
+             # chirp : GW150914 vers la fin de la montée ; GW170817 (enveloppe de 2 600 cycles)
+             ('gwchirp', 'gwchirp', {}),
+             ('gwchirp_gw170817', 'gwchirp', {'systeme': 'gw170817'}))
 
 
 def contenu_question(qid):
@@ -194,7 +200,13 @@ def main():
         elif ident == 'transitsimulator':
             a.prereglage.setCurrentIndex(a.prereglage.findData('HD 209458 b'))
             a._appliquer()
-        a.resize(*((1400, 1050) if ident == 'adaptiveoptics' else (1100, 760)))
+        if ident == 'microlensing':                     # instant choisi (t − t₀ en t_E), lecture arrêtée
+            a.arreter()
+            a.tau = 0.915 if reglages.get('evenement') == 'ogle390' else -0.12
+        if ident == 'gwchirp':
+            a.arreter()
+            a.x = 0.82
+        a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp') else (1100, 760)))
         a.show()
         if ident != 'hydrogenatom':
             for _ in range(12):
@@ -231,7 +243,13 @@ def variantes(app, dossier, langue, catalogue, seul=''):
         if ident == 'gravityorbits':                    # trajectoires tracées (400 jours, ou 15 tours de l'ISS)
             for _ in range(80):
                 a.avancer(1.0 if reglages['scenario'] != 'terre_iss' else 4.0)
-        a.resize(*((1400, 1050) if ident == 'adaptiveoptics' else (1100, 760)))
+        if ident == 'microlensing':                     # instant choisi (t − t₀ en t_E), lecture arrêtée
+            a.arreter()
+            a.tau = 0.915 if reglages.get('evenement') == 'ogle390' else -0.12
+        if ident == 'gwchirp':
+            a.arreter()
+            a.x = 0.82
+        a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp') else (1100, 760)))
         a.show()
         attendre(app, 0.2)
         if nom.endswith('_fiche'):                      # fiche au survol de l'objet le plus brillant

@@ -577,3 +577,55 @@ la caméra ; image de la fente = rectangle ; intensités du doublet du sodium 2 
 [N II]/Hα = 1/3, [O II] 3729/3726 = 1,5 et Hg 579/577 = 0,9 : valeurs choisies, typiques, pas des mesures ; « résolues » si le creux
 descend sous 8/π², « à peine » s'il existe sans l'atteindre, « confondues » sinon. Le schéma garde les angles vrais,
 pas les longueurs.
+
+Microlentille gravitationnelle / Gravitational Microlensing (coupole/modules/anim/microlentille.py, animations/microlentille.py)
+-------------------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Valeurs et méthodes citées
+(vérifiées par SageMath : outils/verif_anim/microlentille_verif.sage → tests/microlentille_sage.json) / quoted
+values and methods:
+  - amplification d'une lentille ponctuelle A(u) = (u² + 2)/(u √(u² + 4)) : B. Paczyński, ApJ 304, 1 (1986) ; valeurs
+    du cours A(0,15) = 6,7, A(0,3) = 3,4, A(0,6) = 1,9 (séance 7, transparent III.13) ;
+  - rayon d'Einstein θE = √(4GM/c² (Dₛ − Dₗ)/(Dₗ Dₛ)) ; GM☉ = 1,327 124 4 × 10²⁰ m³ s⁻² (UAI 2015 B3), parsec et unité
+    astronomique (UAI 2015 B2, UAI 2012 B2), GM⊕ = 3,986 004 × 10¹⁴ m³ s⁻² ;
+  - lentille double : équation des lentilles en notation complexe mise sous forme d'un polynôme de degré 5 (H. J. Witt
+    et S. Mao, ApJ 447, L105, 1995), courbes critiques de degré 4 (H. J. Witt, A&A 236, 311, 1990) ; source de taille
+    finie : aire des images par le théorème de Green le long de leurs contours (A. Gould et C. Gaucherel, ApJ 477, 580,
+    1997) ;
+  - OGLE-2005-BLG-390 : J.-P. Beaulieu et al., Nature 439, 437 (2006), tableau 1 : s = 1,610, q = 7,6 × 10⁻⁵,
+    u₀ = 0,359, tE = 11,03 j, temps de traversée de la source t* = 0,282 j, angle θ = 2,756 rad ; étoile de 0,22 M☉ à
+    6,6 kpc, source à 8,5 kpc (supposée par les auteurs), planète de 5,5 M⊕ à 2,6 ua, amplification maximale 3,0 le
+    31 juillet 2005, écart de la planète vu le 9 août ;
+  - Roman : environ 1 400 planètes liées attendues par microlentille (M. T. Penny et al., ApJS 241, 3, 2019).
+Hypothèses, signalées à l'écran / assumptions, shown on screen: source de brillance uniforme (sans assombrissement
+centre-bord), mouvement rectiligne uniforme, sans parallaxe ni mouvement orbital de la planète ; pour OGLE, sens de
+l'axe planète → étoile choisi pour que l'écart tombe après le maximum, comme observé ; taille de la source prise en
+compte à moins de 3ρ + 0,005 θE d'une caustique (lentille seule : du centre), source ponctuelle ailleurs ; contours de
+40 points du bord, redécoupés près des courbes critiques, des caustiques et là où les images s'étirent, aires
+rapportées à celle du polygone du bord : écart à des contours de 2 000 points ≤ 0,3 % pour OGLE-2005-BLG-390, de
+l'ordre de 1 % pour une grande source posée sur une pointe de caustique (cas contrôlés dans le script Sage) ; dans
+des tirages au hasard près des caustiques, écart typique < 1 %, mais jusqu'à 15 % pour une très petite source tout
+contre une pointe (amplification de l'ordre de 1 000).
+Les valeurs « libres » (lentille de 0,3 M☉ à 4 kpc, source à 8 kpc, tE = 20 j) sont choisies, typiques du bulbe.
+
+Ondes gravitationnelles : le chirp / Gravitational Waves: the Chirp (coupole/modules/anim/chirp.py, animations/chirp.py)
+-------------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Valeurs citées (vérifiées par
+SageMath : outils/verif_anim/chirp_verif.sage → tests/chirp_sage.json) / quoted values:
+  - ḟ = (96/5) π^(8/3) (Gℳ/c³)^(5/3) f^(11/3), masse de chirp, f ∝ τ^(−3/8), h ∝ τ^(−1/4) : ordre quadrupolaire (LIGO
+    et Virgo, PRL 116, 061102, 2016, éq. 1 ; cours, séance 7) ; amplitude d'une source vue de face
+    h = 4 (Gℳ/c²)^(5/3) (π f/c)^(2/3)/D ; dernière orbite stable d'une masse ponctuelle f = c³/(6^(3/2) π G M) ;
+  - GW150914 : B. P. Abbott et al., PRL 116, 061102 (2016) — 35 → 250 Hz, déformation maximale 1,0 × 10⁻²¹, environ
+    8 cycles en 0,2 s de 35 à 150 Hz, ≃ 350 km à 75 Hz d'orbite, bras de 4 km, bande la plus sensible 100-300 Hz,
+    410 Mpc, z = 0,09 ; PRL 116, 241102 (2016), tableau I : ℳ = 30,4 M☉ (détecteur), 28,0 M☉ (source), masse totale
+    70,6 M☉ (détecteur), 35,8 et 29,1 M☉ (source) ;
+  - GW170817 : B. P. Abbott et al., PRL 119, 161101 (2017) — ℳ = 1,1977 M☉ (détecteur), 1,188 M☉ (source), masse
+    totale 2,74 M☉ (spins faibles), 40 Mpc, z = 0,008, ≈ 100 s dans la bande à partir de 24 Hz, ≈ 3 000 cycles,
+    analyse entre 30 Hz et 2 kHz (bande dessinée) ;
+  - GM☉ (UAI 2015 B3), parsec (UAI 2015 B2), c (SI).
+Hypothèses, signalées à l'écran / assumptions, shown on screen: orbite circulaire, ordre le plus bas (ni spins ni
+termes post-newtoniens), arrêt à la dernière orbite stable de la masse totale (la fusion n'est pas calculée) ; masse
+totale de GW170817 vue par le détecteur = 2,74 × (1 + z) ; masses égales sur le dessin de GW170817 (seules leurs
+plages sont publiées) ; pour GW150914, rapport des masses à la source ; amplitude de face, à la verticale d'un
+détecteur (la mesure de GW150914, 1,0 × 10⁻²¹, est plus faible : orientation et réponse des détecteurs) ; à cet ordre,
+le nombre de cycles de GW170817 jusqu'à la dernière orbite stable (≈ 3 800 depuis 24 Hz) dépasse les ≈ 3 000 publiés ;
+« libre » : source proche (z = 0).

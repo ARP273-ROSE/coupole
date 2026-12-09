@@ -2176,3 +2176,210 @@ def test_spectrographe_interface(app_qt):
             assert time.perf_counter() - t0 < 0.1, (src, m)
     a.reinitialiser()
     assert a.montage.currentData() == 'spectrographe' and a.fente.value() == 50.0
+
+
+# ---------------------------------------------------------------- microlentille gravitationnelle
+def test_microlentille_paczynski_et_images():
+    from coupole.modules.anim import microlentille as ml
+    s = sage('microlentille')
+    for u, a in s['paczynski']:
+        assert ml.amplification(u) == pytest.approx(a, rel=1e-12), u
+    for u, a in s['cours'].items():
+        assert ml.amplification(float(u)) == pytest.approx(a, rel=1e-12)
+    assert round(ml.amplification(0.15), 1) == 6.7 and round(ml.amplification(0.6), 1) == 1.9   # cours III.13
+    for c in s['images']:
+        tp, tm, ap, am = ml.images_ponctuelle(c['u'])
+        assert (tp, tm, ap, am) == pytest.approx((c['tp'], c['tm'], c['ap'], c['am']), rel=1e-12)
+        assert ap + am == pytest.approx(c['a'], rel=1e-12)
+    for c in s['einstein']:
+        m, dl, ds, te = c['cas']
+        th = ml.theta_e_mas(m, dl, ds)
+        assert th == pytest.approx(c['theta_mas'], rel=1e-10)
+        assert ml.rayon_einstein_ua(th, dl) == pytest.approx(c['r_e_ua'], rel=1e-10)
+        assert ml.mouvement_mas_an(th, te) == pytest.approx(c['mu'], rel=1e-10)
+    assert ml.theta_e_mas(0.3, 8.0, 8.0) == 0.0
+    assert ml.TERRES_PAR_SOLEIL == pytest.approx(s['terres_par_soleil'], rel=1e-12)
+    e, o = ml.EVENEMENTS['ogle390'], s['ogle']
+    assert e['rho'] == pytest.approx(o['rho'], rel=1e-12) and e['alpha'] == pytest.approx(o['alpha_deg'], rel=1e-12)
+    assert ml.amplification(e['u0']) == pytest.approx(o['a_max_paczynski'], rel=1e-12)
+    assert round(ml.amplification(e['u0']), 1) == pytest.approx(o['a_max_publie'], abs=0.11)    # publié : 3,0
+    assert 10 ** e['logq'] * e['masse'] * ml.TERRES_PAR_SOLEIL == pytest.approx(o['planete_terres'], rel=1e-12)
+
+
+def test_microlentille_lentille_double():
+    import numpy as np
+    from coupole.modules.anim import microlentille as ml
+    s = sage('microlentille')
+    for c in s['double']:
+        z = complex(*c['zeta'])
+        ims, amps, garde = ml.images_double(np.array([z]), c['q'], c['s'])
+        assert int(garde.sum()) == c['n_images'], c
+        trouve = sorted([[w.real, w.imag] for w in ims[0][garde[0]]])
+        assert np.allclose(trouve, c['images'], atol=1e-7), c
+        assert ml.amplification_double(np.array([z]), c['q'], c['s'])[0] == pytest.approx(c['a'], rel=1e-9), c
+    q0 = s['q_nul']
+    assert ml.amplification_double(np.array([0.3 + 0.1j]), 1e-12, 1.5)[0] == pytest.approx(q0['paczynski'], rel=1e-9)
+    cr = s['critiques']
+    crit, caus = ml.critiques_caustiques(cr['q'], cr['s'])
+    assert len(crit) == cr['n']
+    assert caus.real.max() == pytest.approx(cr['caustique_xmax'], abs=1e-9)
+    assert caus.real.min() == pytest.approx(cr['caustique_xmin'], abs=1e-9)
+    assert caus.imag.max() == pytest.approx(cr['caustique_ymax'], abs=1e-9)
+
+
+def test_microlentille_source_finie_et_ogle():
+    import numpy as np
+    from coupole.modules.anim import microlentille as ml
+    s = sage('microlentille')
+    for c in s['source_finie']:
+        z = complex(*c['zeta'])
+        if c['q'] is None:
+            a = ml.amplification_finie_seule(np.array([z]), c['rho'])[0]
+            assert a == pytest.approx(c['a_contour'], rel=1e-9), c
+            assert a == pytest.approx(c['a_integrale'], rel=2e-4), c          # 40 points du bord contre l'intégrale
+        else:
+            bord, Z = ml.suivre_bord(np.array([z]), c['rho'], c['q'], c['s'])
+            a = ml.aire_images(bord, Z, c['q'], c['s'], c['rho'])[0][0] / ml.aire_polygone(c['rho'])
+            assert a == pytest.approx(c['a_contour_2000'], rel=1e-2), c       # 2 000 points : écart < 1 %
+            assert c['a_contour_2000'] == pytest.approx(c['a_grille_fine'], rel=1e-2), c
+    e = ml.EVENEMENTS['ogle390']
+    q = 10 ** e['logq']
+    caus = ml.critiques_caustiques(q, e['s'])[1]
+    for c in s['ogle_courbe']:
+        z = ml.trajectoire(np.array([c['tau']]), e['u0'], e['alpha'])
+        a = ml.amplification_source(z, e['rho'], q, e['s'], caus)[0]
+        assert a == pytest.approx(c['a'], rel=3e-3 if c['fini'] else 1e-9), c
+    courbe = ml.courbe(e['u0'], e['rho'], q, e['s'], e['alpha'])
+    d, t = ml.ecart_planete(courbe)
+    m = s['ogle_ecart_max']
+    assert d == pytest.approx(m['ecart'], abs=0.01) and t * e['te'] == pytest.approx(m['jours_apres_t0'], abs=0.3)
+    assert 9.0 < t * e['te'] < 11.0      # pic vu le 9 août 2005, maximum le 31 juillet (Beaulieu et al. 2006)
+
+
+def test_microlentille_temps_de_calcul():
+    import time
+    from coupole.modules.anim import microlentille as ml
+    e = ml.EVENEMENTS['ogle390']
+    for args in ((e['u0'], e['rho'], 10 ** e['logq'], e['s'], e['alpha']), (0.0, 0.05, 1e-2, 1.0, 0.0),
+                 (0.02, 0.05, 1e-2, 1.0, 30.0), (0.1, 0.05, 1e-2, 0.6, 90.0), (0.005, 0.05, None, 1.0, 0.0)):
+        ml.courbe(*args)
+        t0 = time.perf_counter()
+        c = ml.courbe(*args)
+        assert time.perf_counter() - t0 < 0.1, args
+        assert (c['a'] >= 0.99).all()
+
+
+def test_microlentille_interface(app_qt):
+    import time
+    from coupole.modules.anim.animations.microlentille import Microlentille
+    a = Microlentille()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Rayon d’Einstein θE = √(4GM/c² · (Dₛ − Dₗ)/(Dₗ Dₛ))'] == '0,553 mas, soit 2,21 ua à la distance de la lentille'
+    assert v['Au plus près : A(u₀) = (u₀² + 2)/(u₀ √(u₀² + 4))'].startswith('6,72 pour u₀ = 0,150')
+    assert v['Pic de la planète'] == '—'
+    assert not a.logq.isEnabled() and not a.s.isEnabled()
+    a.evenement.setCurrentIndex(a.evenement.findData('ogle390'))
+    assert a.c_planete.isChecked() and a.logq.isEnabled()
+    assert a.te.value() == pytest.approx(11.03) and a.u0.value() == pytest.approx(0.359)
+    v = dict(a.valeurs())
+    assert v['Planète'].startswith('q = 7,6 × 10⁻⁵ : 5,6 M⊕ ; s = 1,610 θE')
+    assert v['Pic de la planète'].startswith('14,7 % d’écart au plus, à t − t₀ = 10,1')
+    assert v['Au plus près : A(u₀) = (u₀² + 2)/(u₀ √(u₀² + 4))'] == '2,92 pour u₀ = 0,359 (publié : A max = 3,0)'
+    for k in range(12):
+        a.avancer(1.0)
+        t0 = time.perf_counter()
+        assert not a.image(1100, 760).isNull()
+        assert time.perf_counter() - t0 < 0.1, k
+    a.ds.setValue(3.0)
+    a.dl.setValue(5.0)
+    assert dict(a.valeurs())['Rayon d’Einstein θE = √(4GM/c² · (Dₛ − Dₗ)/(Dₗ Dₛ))'].startswith('la lentille doit')
+    assert not a.image(900, 700).isNull()
+    a.reinitialiser()
+    assert a.evenement.currentData() == 'libre' and not a.c_planete.isChecked() and a.u0.value() == 0.15
+
+
+# ---------------------------------------------------------------- ondes gravitationnelles : le chirp
+def test_chirp_loi_et_evenements():
+    from coupole.modules.anim import chirp as ch
+    s = sage('chirp')
+    sy = s['symbolique']
+    assert sy['tau_f_egal_formule'] and sy['f_tau_reciproque'] and sy['dphi_egal_2pi_f'] and sy['cycles_egal_formule']
+    assert sy['exposant_f'] == '-3/8' and sy['exposant_h'] == '-1/4'               # cours : (t_c − t)^(−3/8), ^(−1/4)
+    assert ch.T_SOLEIL == pytest.approx(s['t_soleil'], rel=1e-14)
+    for c in s['cas']:
+        mc, mt, d, f = c['mc'], c['m_tot'], c['d'], c['f']
+        assert ch.tau_de_f(f, mc) == pytest.approx(c['tau'], rel=1e-12)
+        assert ch.f_de_tau(c['tau'], mc) == pytest.approx(f, rel=1e-12)
+        assert ch.fdot(f, mc) == pytest.approx(c['fdot'], rel=1e-12)
+        assert ch.phase(c['tau'], mc) == pytest.approx(c['phase'], rel=1e-12)
+        assert ch.amplitude(f, mc, d) == pytest.approx(c['h'], rel=1e-12)
+        assert ch.separation_km(f, mt) == pytest.approx(c['a_km'], rel=1e-12)
+        assert ch.f_isco(mt) == pytest.approx(c['f_isco'], rel=1e-12)
+        if c['cycles_isco']:
+            assert ch.cycles(f, ch.f_isco(mt), mc) == pytest.approx(c['cycles_isco'], rel=1e-11)
+        assert ch.dans_la_bande(mc, mt) == pytest.approx(tuple(c['bande']), rel=1e-11)
+    for m1, m2, mc in s['mc']:
+        assert ch.masse_chirp(m1, m2) == pytest.approx(mc, rel=1e-12)
+    for m, rs in s['rs_km']:
+        assert ch.rayon_schwarzschild_km(m) == pytest.approx(rs, rel=1e-12)
+    g, n = s['evenements']['gw150914'], s['evenements']['gw170817']
+    e = ch.EVENEMENTS['gw150914']
+    assert ch.cycles(35.0, 150.0, e['mc']) == pytest.approx(g['cycles_35_150'], rel=1e-11)
+    assert round(g['cycles_35_150']) in (8, 9) and abs(g['duree_35_150'] - 0.2) < 0.05     # publié : ≈ 8 cycles, 0,2 s
+    assert g['a_150_km_70'] == pytest.approx(g['publie_a_75_orbite_km'], rel=0.02)          # publié : ≃ 350 km
+    assert ch.masse_chirp(36, 29) == pytest.approx(g['mc_36_29'], rel=1e-12)
+    assert ch.f_isco(e['m_tot']) == pytest.approx(g['f_isco'], rel=1e-12)
+    e = ch.EVENEMENTS['gw170817']
+    assert ch.tau_de_f(24.0, e['mc']) == pytest.approx(n['tau_24'], rel=1e-12)
+    assert n['tau_24'] == pytest.approx(n['publie_tau_24'], rel=0.01)                        # publié : ≈ 100 s
+    assert ch.dans_la_bande(e['mc'], e['m_tot']) == pytest.approx((n['bande_duree'], n['bande_cycles']), rel=1e-11)
+
+
+def test_chirp_etat_et_onde():
+    from coupole.modules.anim import chirp as ch
+    e = ch.EVENEMENTS['gw150914']
+    E0, E1 = ch.etat(e['mc'], e['m_tot'], e['d'], 30.0, 0.0), ch.etat(e['mc'], e['m_tot'], e['d'], 30.0, 1.0)
+    assert E0['f'] == pytest.approx(30.0, rel=1e-12) and E1['f'] == pytest.approx(ch.f_isco(e['m_tot']), rel=1e-9)
+    assert E1['cycles'] == pytest.approx(0.0, abs=1e-6) and E0['cycles'] == pytest.approx(E0['cycles_total'])
+    assert E1['h'] > E0['h'] and E1['a'] < E0['a']
+    assert not ch.etat(e['mc'], e['m_tot'], e['d'], 100.0, 0.5)['possible']
+    pts = ch.forme_onde(e['mc'], e['m_tot'], e['d'], 30.0, 2000)
+    assert len(pts) == 2001 and pts[-1][0] == pytest.approx(0.0, abs=1e-12)
+    assert max(abs(h) for _, h in pts) <= E1['h'] * (1 + 1e-12)
+    pi = ch.piste(e['mc'], e['m_tot'], 10.0, 50)
+    assert pi[0][1] == pytest.approx(10.0) and all(a[0] > b[0] for a, b in zip(pi, pi[1:]))
+
+
+def test_chirp_interface(app_qt):
+    import time
+    from coupole.modules.anim.animations.chirp import Chirp
+    a = Chirp()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Masse de chirp ℳ, avec ℳ⁵ = (m₁ m₂)³/(m₁ + m₂)'].startswith('30,40 M☉ vue par le détecteur, 28,00 M☉')
+    assert v['Dans la bande de LIGO et Virgo (30 Hz – 2 kHz)'] == '0,216 s, 8,5 cycles avant la dernière orbite stable'
+    assert v['Comparaison publiée'].endswith('(calcul : 8,5 cycles en 0,16 s)')
+    assert v['Fin du modèle : dernière orbite stable'] == 'f = 62,3 Hz, séparation 625 km'
+    assert not a.m1.isEnabled()
+    a.systeme.setCurrentIndex(a.systeme.findData('gw170817'))
+    v = dict(a.valeurs())
+    assert v['Comparaison publiée'].startswith('≈ 100 s dans la bande à partir de 24 Hz') and '(calcul : 99,9 s' in v['Comparaison publiée']
+    assert v['Dans la bande de LIGO et Virgo (30 Hz – 2 kHz)'].startswith('55,1 s, 2\u202f642 cycles')
+    a.systeme.setCurrentIndex(a.systeme.findData('libre'))
+    assert a.m1.isEnabled() and a.distance.isEnabled()
+    a.m1.setValue(100.0)
+    a.m2.setValue(100.0)
+    a.f0.setValue(50.0)
+    assert dict(a.valeurs())['Maintenant'].startswith('f₀ dépasse déjà')
+    assert not a.image(900, 700).isNull()
+    a.f0.setValue(10.0)
+    for cle in ('gw150914', 'gw170817', 'libre'):
+        a.systeme.setCurrentIndex(a.systeme.findData(cle))
+        for k in range(10):
+            a.avancer(0.9)
+            t0 = time.perf_counter()
+            assert not a.image(1100, 760).isNull()
+            assert time.perf_counter() - t0 < 0.1, (cle, k)
+    a.reinitialiser()
+    assert a.systeme.currentData() == 'gw150914' and a.f0.value() == 30.0
