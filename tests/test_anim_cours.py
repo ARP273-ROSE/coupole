@@ -2603,3 +2603,195 @@ def test_simulation_num_interface(app_qt):
             assert time.perf_counter() - t0 < 0.1, (mont, k)
     a.reinitialiser()
     assert a.montage.currentData() == 'orbite' and a.pas_n.value() == 40.0
+
+
+# ---------------------------------------------------------------- les aberrations optiques (Seidel)
+def _co_sage(c):
+    return dict(zip(('a', 'c', 's', 'k', 't'), c['co']))
+
+
+def test_seidel_formes_et_variances():
+    """Formes des fronts d'onde et rayons (Wyant et Creath, éq. 29-48), variances exactes de chaque terme sur le disque
+    unité (tableau VI), formule générale par les Zernike et correspondance Seidel ↔ Zernike (tableau V) : Sage."""
+    from fractions import Fraction
+    from coupole.modules.anim import seidel as S
+    s = sage('seidel')
+    assert all(s['formes'].values()) and all(s['tableau_v'].values())
+    assert s['formule_generale_exacte'] and s['formule_avec_basculement_exacte'] and s['zernike_exact']
+    assert all(v[2] for v in s['tableau_vi'].values())
+    v = {k: Fraction(x) for k, x in s['variances'].items()}
+    assert v['spherique'] == Fraction(4, 45) and v['spherique_defocus'] == Fraction(1, 180)
+    assert v['coma'] == Fraction(1, 8) and v['coma_tilt'] == Fraction(1, 72)
+    assert v['astig'] == Fraction(1, 16) and v['astig_defocus'] == Fraction(1, 24)
+    assert v['courbure'] == Fraction(1, 12) and v['distorsion'] == Fraction(1, 4)
+    un = lambda **k: dict(dict.fromkeys('acskt', 0.0), **k)    # noqa: E731
+    assert S.variance(un(a=1.0), 0.0) == pytest.approx(4 / 45, rel=1e-14)
+    assert S.variance(un(a=1.0), -1.0) == pytest.approx(1 / 180, rel=1e-14)
+    assert S.variance(un(c=1.0), 0.0, True) == pytest.approx(1 / 8, rel=1e-14)
+    assert S.variance(un(c=1.0), 0.0) == pytest.approx(1 / 72, rel=1e-14)
+    assert S.variance(un(s=1.0), 0.0) == pytest.approx(1 / 16, rel=1e-14)
+    assert S.variance(un(s=1.0), -0.5) == pytest.approx(1 / 24, rel=1e-14)
+    assert S.variance(un(k=1.0), 0.0) == pytest.approx(1 / 12, rel=1e-14)
+    assert S.variance(un(t=1.0), 0.0, True) == pytest.approx(1 / 4, rel=1e-14) and S.variance(un(t=1.0), 0.0) == 0
+    for c in s['cas']:
+        co = _co_sage(c)
+        assert S.variance(co, c['d']) == pytest.approx(c['variance'], rel=1e-12, abs=1e-15)
+        assert S.variance(co, c['d'], True) == pytest.approx(c['variance_avec_basculement'], rel=1e-12, abs=1e-15)
+        assert S.meilleur_foyer(co) == pytest.approx(c['meilleur_foyer'], rel=1e-12, abs=1e-15)
+        assert S.marechal(S.sigma(co, c['d'])) == pytest.approx(c['marechal'], rel=1e-12)
+    # meilleur foyer de la sphérique : −W₀₄₀ ; Maréchal 0,8 pour σ = λ/14
+    assert s['meilleur_foyer_spherique'] == '-a' and s['meilleur_foyer'] == '-a - k - 1/2*s'
+    assert S.meilleur_foyer(un(a=0.7)) == -0.7
+    assert S.marechal(1 / 14) == pytest.approx(s['marechal_lambda_14'], rel=1e-14)
+    assert 0.81 < S.marechal(1 / 14) < 0.82
+
+
+def test_seidel_zernike_et_rayons():
+    import numpy as np
+    from coupole.modules.anim import seidel as S
+    co = {'a': 0.3, 'c': 0.4, 's': -0.25, 'k': 0.2, 't': 0.6}
+    z = S.zernike(co, -0.1)
+    rng = np.random.default_rng(3)
+    x, y = rng.uniform(-0.7, 0.7, 50), rng.uniform(-0.7, 0.7, 50)
+    r2 = x * x + y * y
+    somme = (z['Z0'] + z['Z1'] * x + z['Z3'] * (2 * r2 - 1) + z['Z4'] * (x * x - y * y) + z['Z6'] * (3 * r2 - 2) * x
+             + z['Z8'] * (6 * r2 * r2 - 6 * r2 + 1))
+    assert np.allclose(somme, S.front(co, -0.1, x, y), rtol=0, atol=1e-14)
+    # gradient analytique contre différences finies
+    h = 1e-6
+    gx, gy = S.gradient(co, -0.1, x, y)
+    assert np.allclose(gx, (S.front(co, -0.1, x + h, y) - S.front(co, -0.1, x - h, y)) / (2 * h), atol=1e-8)
+    assert np.allclose(gy, (S.front(co, -0.1, x, y + h) - S.front(co, -0.1, x, y - h)) / (2 * h), atol=1e-8)
+    # coefficients effectifs : lois en ouverture et en champ
+    w = dict(w040=1.0, w131=1.0, w222=1.0, w220=1.0, w311=1.0)
+    e = S.effectifs(w, 0.5, 16.0)
+    assert e == pytest.approx({'a': 0.5 ** 4, 'c': 0.5 * 0.5 ** 3, 's': 0.25 * 0.25, 'k': 0.25 * 0.25,
+                               't': 0.125 * 0.5}, rel=1e-15)
+
+
+def test_seidel_taches_geometriques():
+    """Taille des taches (λ/D) : Sage (maximum sur le disque et intégrales exactes) et formules publiées."""
+    from coupole.modules.anim import seidel as S
+    s = sage('seidel')
+    assert all(v[2] for v in s['taches_publiees'].values())
+    un = lambda **k: dict(dict.fromkeys('acskt', 0.0), **k)    # noqa: E731
+    cas = {'spherique_paraxial': (un(a=1.0), 0.0), 'spherique_moindre_diffusion': (un(a=1.0), -1.5),
+           'spherique_meilleur_foyer': (un(a=1.0), -1.0), 'coma': (un(c=1.0), 0.0), 'astig_sagittal': (un(s=1.0), 0.0),
+           'astig_tangentiel': (un(s=1.0), -1.0), 'astig_median': (un(s=1.0), -0.5), 'courbure': (un(k=1.0), 0.0),
+           'distorsion': (un(t=1.0), 0.0)}
+    for nom, (co, d) in cas.items():
+        t = S.tache(co, d)                                       # grille : ρ = 1 et 1/2, 0° et 90° compris
+        ref = s['taches'][nom]
+        for q in ('largeur_x', 'largeur_y', 'rayon_max'):
+            assert t[q] == pytest.approx(ref[q], abs=1e-9), (nom, q)
+        m = S.moments_tache(co, d)                               # quadrature exacte
+        assert m['cx'] == pytest.approx(ref['cx'], abs=1e-12) and m['cy'] == pytest.approx(ref['cy'], abs=1e-12)
+        assert m['rms'] == pytest.approx(ref['rms'], rel=1e-12, abs=1e-12), nom
+    assert s['coma_largeur_y'] == pytest.approx(4.0)             # cercle de ρ = 1 : rayon 2 (coma sagittale)
+    for c in s['cas']:
+        m = S.moments_tache(_co_sage(c), c['d'])
+        assert m['rms'] == pytest.approx(c['rms'], rel=1e-12, abs=1e-12)
+        assert m['cx'] == pytest.approx(c['cx'], abs=1e-12) and m['cy'] == pytest.approx(c['cy'], abs=1e-12)
+
+
+def test_seidel_fft_strehl():
+    """Tache de diffraction par la FFT de pupille.py : Strehl contre l'intégrale exacte de Sage (|∫∫ e^{2iπW}|²/π²),
+    position de l'image (distorsion : −2 W₃₁₁ H³ λ/D), échantillonnage, durée."""
+    import time
+    import numpy as np
+    from coupole.modules.anim import seidel as S
+    s = sage('seidel')
+    for c in s['cas']:
+        if c['strehl_axe'] is None:
+            continue
+        co = _co_sage(c)
+        img = S.psf(co, c['d'])
+        assert S.strehl_fft(img) == pytest.approx(c['strehl_axe'], abs=1e-3), c['co']
+        assert img[S.DEMI, S.DEMI] == pytest.approx(c['strehl_axe'], abs=1e-3)
+    for w4, exact, mar in s['strehl_spherique']:
+        co = {'a': w4, 'c': 0.0, 's': 0.0, 'k': 0.0, 't': 0.0}
+        assert S.strehl_fft(S.psf(co, -w4)) == pytest.approx(exact, abs=1e-3)
+        assert S.marechal(S.sigma(co, -w4)) == pytest.approx(mar, rel=1e-12)
+        assert exact <= mar + 1e-12                              # Maréchal surestime un peu à fort σ
+    sans = S.psf({'a': 0.0, 'c': 0.0, 's': 0.0, 'k': 0.0, 't': 0.0}, 0.0)
+    assert S.strehl_fft(sans) == pytest.approx(1.0, abs=1e-12)
+    img = S.psf({'a': 0.0, 'c': 0.0, 's': 0.0, 'k': 0.0, 't': 1.5}, 0.0)
+    i, j = np.unravel_index(int(np.argmax(img)), img.shape)
+    assert (i - S.DEMI, j - S.DEMI) == (0, -12)                  # −2 × 1,5 = −3 λ/D = −12 cases
+    assert S.CASES_PAR_LD == 4.0 and S.DEMI_LD == 20.0
+    # Strehl au centre de la tache recentrée (somme sur la pupille, basculement ôté) : intégrale exacte de Sage,
+    # pour tous les cas (coma comprise, dont le pic tombe entre deux cases de l'image)
+    for c in s['cas']:
+        assert S.strehl(_co_sage(c), c['d']) == pytest.approx(c['strehl'], abs=3e-4), c['co']
+        if c['marechal'] > 0.6:                                  # exp(−(2πσ)²) : bonne approximation à faible σ
+            assert c['strehl'] == pytest.approx(c['marechal'], abs=0.01)
+    assert S.fft_possible({'a': 2.0, 'c': 0.0, 's': 0.0, 'k': 0.0, 't': 0.0}, 0.0)
+    assert not S.fft_possible({'a': 32.0, 'c': 0.0, 's': 0.0, 'k': 0.0, 't': 0.0}, 0.0)
+    t0 = time.perf_counter()
+    S.psf({'a': 0.5, 'c': 0.5, 's': 0.25, 'k': 0.25, 't': 0.5}, -0.3)
+    assert time.perf_counter() - t0 < 0.1
+
+
+def test_seidel_champ_et_combinaisons():
+    import math as m
+    import numpy as np
+    from coupole.modules.anim import seidel as S, trains_miroirs as T
+    w = dict(w040=0.0, w131=0.0, w222=0.4, w220=0.3, w311=0.5)
+    f = S.surfaces_focales(w, 8.0, 1.0)
+    assert f == pytest.approx({'sagittale': -0.3, 'tangentielle': -0.7, 'petzval': -0.1, 'meilleure': -0.5})
+    # tangentielle trois fois plus loin de Petzval que la sagittale (Wyant et Creath, fig. 33)
+    assert (f['tangentielle'] - f['petzval']) == pytest.approx(3 * (f['sagittale'] - f['petzval']))
+    assert S.distorsion(w, 8.0, 1.0) == -1.0 and S.distorsion(w, 8.0, 0.5) == -0.125
+    # le champ tourné : un point en (0, h) a sa coma le long de y
+    wc = dict(w040=0.0, w131=1.0, w222=0.0, w220=0.0, w311=0.0)
+    x, y = S.grille_rayons(8, 32)
+    ex, ey = S.rayon_champ(wc, 8.0, 0.0, 0.0, 1.0, x, y)
+    assert np.ptp(ey) == pytest.approx(6.0) and np.ptp(ex) == pytest.approx(4.0)
+    assert S.illustration('rc') == {'w040': 0.0, 'w131': 0.0, 'w222': 1.0, 'w220': 1.0, 'w311': 0.0}
+    assert S.illustration('tma') == dict.fromkeys(S.TERMES, 0.0)
+    assert S.coma_sec('cassegrain', 10.0, 15.0) == S.coma_sec('newton', 10.0, 15.0) == T.coma_parabole_sec(10.0, 15.0)
+    assert S.coma_sec('rc', 10.0, 8.0) == 0.0 == S.coma_sec('tma', 10.0, 8.0)
+    assert S.coma_sec('newton', 10.0, 8.0) == pytest.approx(3 * 600 / (16 * 64))
+    assert S.ld_um(8.0) == pytest.approx(4.4) and m.isclose(S.N_REF, 8.0)
+
+
+def test_seidel_interface(app_qt):
+    import time
+    from coupole.modules.anim.animations.seidel import Seidel
+    a = Seidel()
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['Défocalisation W₀₂₀ ρ²'] == '0,00 λ ; meilleur foyer (σ minimal) : W₀₂₀ = −0,500 λ'
+    assert v['Écart type du front d’onde σ'] == '0,149 λ (basculement ôté) ; 0,037 λ au meilleur foyer'
+    assert v['Rapport de Strehl'] == '0,395 (calcul sur la pupille, basculement ôté) ; exp(−(2πσ)²) : 0,416'
+    assert v['Tache de diffraction'].startswith('FFT d’une pupille de 128 cases')
+    assert v['Tache géométrique (rayon quadratique moyen)'].startswith('2,00 λ/D')
+    a.b_foyer.click()
+    assert a.defocus.value() == -0.5
+    assert dict(a.valeurs())['Rapport de Strehl'].startswith('0,946 (calcul')
+    a.champ.setValue(1.0)
+    v = dict(a.valeurs())
+    assert v['Coma W₁₃₁ H ρ³ cos θ (∝ D³ H)'] == '0,500 λ'
+    assert v['Distorsion de l’image'] == 'image rapprochée de l’axe de 1,000 λ/D : en barillet'
+    a.ouverture.setValue(16.0)
+    assert dict(a.valeurs())['Sphérique W₀₄₀ ρ⁴ (∝ D⁴)'] == '0,031 λ'
+    a.ouverture.setValue(4.0)
+    a.w040.setValue(2.0)
+    assert dict(a.valeurs())['Tache de diffraction'].startswith('trop étalée')
+    for m in ('point', 'champ', 'telescopes'):
+        a.montage.setCurrentIndex(a.montage.findData(m))
+        for o in (4.0, 8.0, 32.0):
+            a.ouverture.setValue(o)
+            t0 = time.perf_counter()
+            assert not a.image(1100, 760).isNull()
+            assert time.perf_counter() - t0 < 0.1, (m, o)
+    assert not a.w040.isEnabled() and a.telescope.isEnabled()
+    a.telescope.setCurrentIndex(a.telescope.findData('newton'))
+    a.ouverture.setValue(8.0)
+    v = dict(a.valeurs())
+    assert v['Coma à 10′ du centre (Schroeder)'] == '3θ/(16 N²) = 1,76″ à f/8,0, à 10′ du centre'
+    assert v['Restent'] == 'coma, astigmatisme, courbure de champ'
+    a.telescope.setCurrentIndex(a.telescope.findData('tma'))
+    assert dict(a.valeurs())['Restent'] == 'aucune des quatre'
+    a.reinitialiser()
+    assert a.montage.currentData() == 'point' and a.w040.value() == 0.5 and a.defocus.value() == 0.0

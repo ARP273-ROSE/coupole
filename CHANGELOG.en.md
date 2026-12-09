@@ -2,6 +2,21 @@
 
 French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
+## Unreleased
+
+- **Optical Aberrations (Seidel)** (new animation `aberrations`, telescopes; “Waves and instruments” course, session 6,
+  slides II.38-II.45): the five third-order aberrations, W₀₄₀ ρ⁴ (spherical), W₁₃₁ H ρ³ cos θ (coma), W₂₂₂ H² ρ²
+  cos² θ (astigmatism), W₂₂₀ H² ρ² (field curvature), W₃₁₁ H³ ρ cos θ (distortion), set in λ at f/8 at the edge of the
+  field, with their laws in aperture and field; image of a point (wavefront, diffraction spot by FFT, rays
+  ε = −2∇W), Strehl ratio versus defocus and best focus; grid of points seen through the instrument, sagittal,
+  tangential and Petzval focal surfaces, barrel or pincushion distortion; what the paraboloid, the classical
+  Cassegrain, the Ritchey-Chrétien (aplanatic) and the three-mirror anastigmat (JWST) correct, paraboloid coma
+  3θ/(16 N²). Points to “Telescope Foci and Mirror Trains” and “Lenses, Chromatism and Focal Ratio” without redoing
+  them. Wyant and Creath (1992) conventions.
+- SageMath: `outils/verif_anim/seidel_verif.sage` → `tests/seidel_sage.json` (wavefront and ray shapes, exact
+  variances and Zernike formula, best focus, exact Strehl against exp(−(2πσ)²), published geometric spot sizes);
+  tests in `tests/test_anim_cours.py`; 127 animations.
+
 ## 0.14.0 — 9 December 2026 — Ten animations from the optics and instruments lectures (126 animations), Gaia DR4
 
 - **X-ray Telescopes: Grazing Incidence** (new animation `xraymirrors`, telescopes; “Waves and instruments” course,

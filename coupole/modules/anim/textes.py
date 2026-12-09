@@ -1115,6 +1115,8 @@ from .textes_rayons_x import ANIM_RAYONS_X  # noqa: E402  (télescopes X : l'inc
 TEXTES.update({k: _t(*v) for k, v in ANIM_RAYONS_X.items()})
 from .textes_simulation_num import ANIM_SIMULATION_NUM  # noqa: E402  (simulation numérique : pas de temps et stabilité)
 TEXTES.update({k: _t(*v) for k, v in ANIM_SIMULATION_NUM.items()})
+from .textes_seidel import ANIM_SEIDEL  # noqa: E402  (les aberrations optiques de Seidel)
+TEXTES.update({k: _t(*v) for k, v in ANIM_SEIDEL.items()})
 
 for _cle, _fr, _en in (('buenos_aires', 'Buenos Aires', 'Buenos Aires'), ('lima', 'Lima', 'Lima'),
                        ('casablanca', 'Casablanca', 'Casablanca'), ('monrovia', 'Monrovia', 'Monrovia'),

@@ -2462,6 +2462,36 @@ stabilité en symbolique, intégrations refaites en 100 bits, pentes de converge
 advection exacte en rationnels. Unités réduites ; les schémas eux-mêmes ne sont pas dans le chapitre (qui parle de
 schémas explicites et de pas limité par la traversée d'une maille) : voir NOTICE.
 
+\paragraph{Les aberrations optiques (Seidel) (non publié).} \textbf{Les aberrations optiques (Seidel)} (Télescopes),
+propre à Coupole, pour le cours S06 (transparents II.38 à II.45). Au troisième ordre, le front d'onde d'un point du
+champ s'écrit $W = W_{040}\rho^4 + W_{131}H\rho^3\cos\theta + W_{222}H^2\rho^2\cos^2\theta + W_{220}H^2\rho^2 +
+W_{311}H^3\rho\cos\theta$ : sphérique, coma, astigmatisme, courbure de champ et distorsion, chacune avec sa loi en
+ouverture ($\rho$, la pupille) et en champ ($H$), comme chez Wyant et Creath. Les coefficients sont réglés en
+longueurs d'onde pour un objectif ouvert à f/8 au bord du champ ; diaphragmer à focale fixe les multiplie par
+$(8/N)^l$ ($l$ : puissance de $\rho$). Premier montage, l'image d'un point : la carte du front d'onde, la tache de
+diffraction calculée par FFT (avec celle des miroirs du JWST) et, superposés, les rayons
+($\varepsilon = -2\,\nabla W$ en $\lambda/D$) ; la courbe du rapport de Strehl selon la défocalisation $W_{020}$
+montre le meilleur foyer, $W_{020} = -(W_{040} + W_{222}H^2/2 + W_{220}H^2)$, soit $-W_{040}$ pour la sphérique seule
+(bouton « Meilleur foyer »), et compare le Strehl calculé sur la pupille à $\exp(-(2\pi\sigma)^2)$.
+\capture{img/anim_aberrations_fr.png}{0.9}
+Deuxième montage, le champ : une grille de points vue à travers l'instrument, la tache de chaque point (agrandie) et
+la grille déformée par la distorsion (en barillet si $W_{311} > 0$) ; les surfaces focales sagittale, tangentielle
+et de Petzval selon $H$ (la tangentielle trois fois plus loin de Petzval que la sagittale) ; le déplacement
+$-2W_{311}H^3$.
+\capture{img/anim_aberrations_champ_fr.png}{0.9}
+Troisième montage, les combinaisons de miroirs : ce que corrigent le paraboloïde (Newton), le Cassegrain classique
+(même coma qu'un paraboloïde de même f/D), le Ritchey-Chrétien (aplanétique : il reste l'astigmatisme et la
+courbure) et l'anastigmat à trois miroirs, comme le JWST ; la coma $3\theta/(16N^2)$ du paraboloïde selon l'écart à
+l'axe. Le tracé exact de ces miroirs est dans « Foyers et trains de miroirs », le chromatisme dans « Lentilles,
+chromatisme et rapport f/D ».
+\capture{img/anim_aberrations_telescopes_fr.png}{0.9}
+Contrôlé sous SageMath (\texttt{seidel\_verif.sage}) : formes des fronts d'onde et des rayons, variance exacte de
+chaque terme sur le disque unité (4/45, 1/180, 1/8, 1/72, 1/16, 1/24, 1/12), formule générale par les polynômes de
+Zernike, meilleur foyer, Strehl exact comparé à $\exp(-(2\pi\sigma)^2)$, taille des taches géométriques ($8W_{040}$
+au foyer paraxial, $2W_{040}$ au cercle de moindre diffusion, coma tangentielle $6W_{131}H$\dots). Aberrations du
+troisième ordre seules, pupille pleine, $\lambda = 550$~nm ; grille des combinaisons : 1~$\lambda$ par aberration
+qui reste, à titre d'illustration ; voir NOTICE.
+
 
 
 

@@ -2372,6 +2372,34 @@ thresholds in symbolic form, integrations redone with 100 bits, convergence slop
 advection in rationals. Reduced units; the schemes themselves are not in the chapter (which speaks of explicit
 schemes and of a step limited by the crossing of a cell): see NOTICE.
 
+\paragraph{Optical aberrations (Seidel) (unreleased).} \textbf{Optical Aberrations (Seidel)} (Telescopes), specific
+to Coupole, for course S06 (slides II.38 to II.45). At third order, the wavefront of a field point reads
+$W = W_{040}\rho^4 + W_{131}H\rho^3\cos\theta + W_{222}H^2\rho^2\cos^2\theta + W_{220}H^2\rho^2 +
+W_{311}H^3\rho\cos\theta$: spherical, coma, astigmatism, field curvature and distortion, each with its law in
+aperture ($\rho$, the pupil) and in field ($H$), as in Wyant and Creath. The coefficients are set in wavelengths for
+a lens open at f/8 at the edge of the field; stopping down at fixed focal length multiplies them by $(8/N)^l$ ($l$:
+power of $\rho$). First set-up, the image of a point: the wavefront map, the diffraction spot computed by FFT (shared
+with JWST's mirrors) and, overlaid, the rays ($\varepsilon = -2\,\nabla W$ in $\lambda/D$); the curve of the Strehl
+ratio versus defocus $W_{020}$ shows the best focus, $W_{020} = -(W_{040} + W_{222}H^2/2 + W_{220}H^2)$, i.e.
+$-W_{040}$ for spherical alone (``Best focus'' button), and compares the Strehl computed over the pupil with
+$\exp(-(2\pi\sigma)^2)$.
+\capture{img/anim_aberrations_en.png}{0.9}
+Second set-up, the field: a grid of points seen through the instrument, the spot of each point (enlarged) and the
+grid deformed by distortion (barrel if $W_{311} > 0$); the sagittal, tangential and Petzval focal surfaces versus $H$
+(the tangential three times as far from Petzval as the sagittal); the shift $-2W_{311}H^3$.
+\capture{img/anim_aberrations_champ_en.png}{0.9}
+Third set-up, mirror combinations: what the paraboloid (Newton), the classical Cassegrain (same coma as a paraboloid
+of the same f/D), the Ritchey-Chrétien (aplanatic: astigmatism and curvature remain) and the three-mirror
+anastigmat, like JWST, correct; the paraboloid's coma $3\theta/(16N^2)$ versus distance from the axis. The exact
+tracing of these mirrors is in ``Telescope Foci and Mirror Trains'', chromatism in ``Lenses, Chromatism and Focal
+Ratio''.
+\capture{img/anim_aberrations_telescopes_en.png}{0.9}
+Checked with SageMath (\texttt{seidel\_verif.sage}): shapes of the wavefronts and rays, exact variance of each term
+over the unit disc (4/45, 1/180, 1/8, 1/72, 1/16, 1/24, 1/12), general formula through Zernike polynomials, best
+focus, exact Strehl against $\exp(-(2\pi\sigma)^2)$, size of the geometric spots ($8W_{040}$ at paraxial focus,
+$2W_{040}$ at the circle of least confusion, tangential coma $6W_{131}H$\dots). Third-order aberrations only, full
+pupil, $\lambda = 550$~nm; combination grid: 1~$\lambda$ per remaining aberration, as an illustration; see NOTICE.
+
 
 
 

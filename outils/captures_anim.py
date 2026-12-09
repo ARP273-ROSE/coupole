@@ -76,7 +76,11 @@ VARIANTES = (('daylightsimulator_nord', 'daylightsimulator', {'projection': 'nor
              ('xraymirrors_masque', 'xraymirrors', {'montage': 'masque'}),
              # simulation numérique : orbite (fin de la 3e période) ; advection au-delà de la condition de Courant
              ('numericalsim', 'numericalsim', {}),
-             ('numericalsim_advection', 'numericalsim', {'montage': 'advection', 'courant': 1.05}))
+             ('numericalsim_advection', 'numericalsim', {'montage': 'advection', 'courant': 1.05}),
+             # aberrations de Seidel : un point à H = 0,8 au meilleur foyer ; la grille du champ ; les combinaisons
+             ('aberrations', 'aberrations', {'champ': 0.8}),
+             ('aberrations_champ', 'aberrations', {'montage': 'champ', 'defocus': -0.5}),
+             ('aberrations_telescopes', 'aberrations', {'montage': 'telescopes', 'telescope': 'rc'}))
 
 
 def contenu_question(qid):
@@ -263,8 +267,10 @@ def variantes(app, dossier, langue, catalogue, seul=''):
         if ident == 'numericalsim':                     # orbite : fin du calcul ; advection : avant l'explosion
             a.arreter()
             a.x = 0.25 if reglages.get('montage') == 'advection' else 0.999
-        a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp', 'xraymirrors', 'numericalsim')
-                   else (1100, 760)))
+        if nom == 'aberrations':                        # le point du champ au meilleur foyer
+            a.meilleur_foyer()
+        a.resize(*((1400, 1050) if ident in ('adaptiveoptics', 'microlensing', 'gwchirp', 'xraymirrors', 'numericalsim',
+                                             'aberrations') else (1100, 760)))
         a.show()
         attendre(app, 0.2)
         if nom.endswith('_fiche'):                      # fiche au survol de l'objet le plus brillant

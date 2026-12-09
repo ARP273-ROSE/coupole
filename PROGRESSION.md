@@ -2031,3 +2031,25 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
 - Reste proposé : aberrations de Seidel / anastigmat (partiellement couvert par telescopefoci). Test de durée
   `test_animations_sans_gel_ni_exception` instable sur machine chargée (anciennes animations : aperturesynthesis,
   occultation, spectrum010, resolution, meteoroidtrails).
+
+## 09/12/2026 — « Les aberrations optiques (Seidel) » (`aberrations`), 127 animations, non publié
+- `coupole/modules/anim/seidel.py` (noyau sans Qt, jumeau de `src/calc/seidel.ts`), `animations/seidel.py`,
+  `textes_seidel.py` (dont `_adapte` et `_lien`). Cours S06, transparents II.38-II.45 (proposé en reste à la
+  publication 0.14.0).
+- Trois montages. Image d'un point : front d'onde W₀₄₀ … W₃₁₁ (+ W₀₂₀) en λ à f/8 au bord du champ, (8/N)^l en
+  diaphragmant ; tache par FFT (`pupille.champ_focal`, pupille de 128 cases, 4 cases par λ/D, champ e^{−2iπW} pour
+  que l'image tombe où vont les rayons ε = −2∇W), rayons superposés, Strehl selon W₀₂₀, bouton « Meilleur foyer ».
+  Champ : grille 7 × 7, taches, distorsion agrandie, surfaces sagittale / tangentielle / Petzval. Combinaisons :
+  Newton, Cassegrain, Ritchey-Chrétien, anastigmat à trois miroirs (JWST), coma 3θ/(16 N²) de `trains_miroirs`.
+- Conventions et signes de Wyant et Creath (1992), relus sur le PDF : x méridien, ε = −(R/h)∇W, barillet si
+  W₃₁₁ > 0, tableau VI des σ ; Welford et Born & Wolf cités comme références générales (autres conventions).
+- Strehl affiché : intégrale sur la pupille du front d'onde recentré (basculement des moindres carrés ôté), et non le
+  maximum de l'image FFT, qui sous-estime la coma (pic entre deux cases : 0,928 contre 0,948 pour W₁₃₁ = 0,3 λ).
+- SageMath `seidel_verif.sage` → `tests/seidel_sage.json` : formes, variances exactes (4/45, 1/180, 1/8, 1/72, 1/16,
+  1/24, 1/12, 1/4 ; moindre diffusion 19/720), formule par Zernike, meilleur foyer −(a + s/2 + k), Strehl exact
+  (11 cas, écart à la pupille discrète < 1,4 × 10⁻⁴), taches publiées ; 6 tests dans `tests/test_anim_cours.py`.
+- Performance (conteneur, temps de processeur, 1 400 × 1 050) : ouverture 85 ms (premier calcul de la grille de la
+  pupille), pire opération 22 ms (champ, réglage d'un coefficient).
+- Fiches liées : `telescopes_aberration_spherical`, `telescopes_telescopes` ; module Télescopes ; manuels FR/EN
+  (section + 3 captures, PDF recompilés), NOTICE, CHANGELOG « Non publié » FR/EN, README (127, « trente animations
+  tirées des cours »), comptes 127, `recherche_cas.json`.

@@ -683,3 +683,34 @@ Hypothèses, signalées à l'écran / assumptions, shown on screen: unités réd
 c = 1, boîte périodique de longueur 1), pas fixe, double précision ; un schéma « part » quand la solution dépasse
 10⁶ (orbite) ou 10⁸ (advection) ; profils de départ choisis (gaussienne de largeur 0,06 centrée en 0,3, créneau
 de 0,2 à 0,4) ; coût rapporté à N = 100.
+
+Les aberrations optiques (Seidel) / Optical Aberrations (Seidel) (coupole/modules/anim/seidel.py,
+animations/seidel.py)
+-------------------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Formules et valeurs citées
+(vérifiées par SageMath : outils/verif_anim/seidel_verif.sage → tests/seidel_sage.json) / formulas and quoted values:
+  - J. C. Wyant et K. Creath, « Basic Wavefront Aberration Theory for Optical Metrology », Applied Optics and Optical
+    Engineering XI, Academic Press (1992), chap. 1 : développement W = W₀₄₀ ρ⁴ + W₁₃₁ H ρ³ cos θ + W₂₂₂ H² ρ² cos² θ
+    + W₂₂₀ H² ρ² + W₃₁₁ H³ ρ cos θ (éq. 33, tableau II ; x méridien, θ compté depuis x), rayons ε = −(R/h) ∇W
+    (éq. 29), taches géométriques (sphérique 8 W₀₄₀ au foyer paraxial, 2 W₀₄₀ au cercle de moindre diffusion à
+    W₀₂₀ = −1,5 W₀₄₀ ; coma 6 W₁₃₁ H et 2 W₁₃₁ H ; focales astigmates), surfaces focales et de Petzval (fig. 33),
+    distorsion en barillet pour W₃₁₁ > 0 (fig. 34), polynômes de Zernike et correspondances (tableaux III à V),
+    écarts types (éq. 62, tableau VI), rapport de Strehl ≈ exp(−(2πσ)²) et critère de Maréchal (éq. 64 à 67) ;
+    conventions de signe de Wyant et Creath, que l'on a suivies ; W. T. Welford, « Aberrations of Optical Systems »
+    (Adam Hilger, 1986) et M. Born et E. Wolf, « Principles of Optics » (chap. 5 et 9) sont cités comme références
+    générales (leurs conventions de signe diffèrent) ;
+  - variances exactes de chaque terme sur le disque unité, meilleur foyer W₀₂₀ = −(W₀₄₀ + W₂₂₂ H²/2 + W₂₂₀ H²),
+    Strehl exact (intégrale sur la pupille) : recalculés par SageMath ;
+  - combinaisons de miroirs : D. J. Schroeder, « Astronomical Optics », 2ᵉ éd., Academic Press (2000), chap. 5 et 6
+    (paraboloïde sans sphérique, coma tangentielle 3θ/(16 N²) ; Cassegrain classique : même coma qu'un paraboloïde
+    de même f/D ; Ritchey-Chrétien aplanétique, astigmatisme et courbure de champ restants) ; cours S06, transparents
+    II.38 à II.45 ; anastigmat à trois miroirs : D. Korsch, Applied Optics 11, 2986 (1972), « Closed form solution
+    for three-mirror telescopes, corrected for spherical aberration, coma, astigmatism, and field curvature » ; le
+    JWST : STScI, JDox, « JWST Telescope » (« 3-mirror anastigmat design »).
+Hypothèses, signalées à l'écran / assumptions, shown on screen: aberrations du troisième ordre seules, pupille pleine
+uniformément éclairée (sans obstruction), λ = 550 nm ; coefficients réglés pour un objectif ouvert à f/8 au bord du
+champ, diaphragmer à focale fixe les multiplie par (8/N)^l ; tache de diffraction par FFT (pupille de 128 cases,
+grille de 512, 4 cases par λ/D), calculée seulement si |∇W| ≤ 30 λ par rayon de pupille ; Strehl affiché au centre de
+la tache recentrée (basculement ôté) ; grille du champ carrée, distorsion agrandie pour être visible ; grille des
+combinaisons : 1 λ au bord du champ pour chaque aberration qui reste (illustration, pas un vrai télescope) ; la
+distorsion n'est pas visée par ces formes de miroirs (« non visée » à l'écran).

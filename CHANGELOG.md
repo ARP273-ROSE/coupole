@@ -2,6 +2,21 @@
 
 Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
+## Non publié
+
+- **Les aberrations optiques (Seidel)** (nouvelle animation `aberrations`, télescopes ; cours « Ondes et instruments »,
+  séance 6, transparents II.38-II.45) : les cinq aberrations du troisième ordre, W₀₄₀ ρ⁴ (sphérique), W₁₃₁ H ρ³ cos θ
+  (coma), W₂₂₂ H² ρ² cos² θ (astigmatisme), W₂₂₀ H² ρ² (courbure de champ), W₃₁₁ H³ ρ cos θ (distorsion), réglées en λ
+  à f/8 au bord du champ, avec leurs lois en ouverture et en champ ; image d'un point (front d'onde, tache de
+  diffraction par FFT, rayons ε = −2∇W), rapport de Strehl selon la défocalisation et meilleur foyer ; grille de
+  points vue à travers l'instrument, surfaces focales sagittale, tangentielle et de Petzval, distorsion en barillet
+  ou en coussinet ; ce que corrigent le paraboloïde, le Cassegrain classique, le Ritchey-Chrétien (aplanétique) et
+  l'anastigmat à trois miroirs (JWST), coma 3θ/(16 N²) du paraboloïde. Renvoie à « Foyers et trains de miroirs » et à
+  « Lentilles, chromatisme et rapport f/D » sans les refaire. Conventions de Wyant et Creath (1992).
+- SageMath : `outils/verif_anim/seidel_verif.sage` → `tests/seidel_sage.json` (formes des fronts d'onde et des
+  rayons, variances exactes et formule par les polynômes de Zernike, meilleur foyer, Strehl exact face à
+  exp(−(2πσ)²), tailles des taches géométriques publiées) ; tests dans `tests/test_anim_cours.py` ; 127 animations.
+
 ## 0.14.0 — 9 décembre 2026 — Dix animations des cours d’optique et d’instruments (126 animations), Gaia DR4
 
 - **Télescopes X : l'incidence rasante** (nouvelle animation `xraymirrors`, télescopes ; cours « Ondes et
