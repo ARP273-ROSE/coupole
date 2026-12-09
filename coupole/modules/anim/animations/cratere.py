@@ -98,6 +98,12 @@ class Cratere(Animation):
                (tr('anim_impactcrater_v_genre'), tr('anim_impactcrater_g_' + c['genre'])),
                (tr('anim_impactcrater_v_rapport'), nombre(c['final'] / L, 1)),
                (tr('anim_impactcrater_v_frequence'), tr('anim_impactcrater_tous', n=scientifique(cr.recurrence_ans(emt))))]
+        reel = cr.exemple_reel(L, self.v.value(), th, self.impacteur.currentData(), self.cible.currentData())
+        if reel:
+            ecart = 100.0 * (c['final'] / cr.DIAMETRES_REELS[reel] - 1.0)
+            out.append((tr('anim_impactcrater_v_reel'),
+                        tr('anim_impactcrater_reel_' + reel, d=longueur(c['final']),
+                           p=('+' if ecart >= 0 else '−') + nombre(abs(ecart), 0))))
         if L < 200.0:
             out.append((tr('anim_impactcrater_v_attention'), tr('anim_impactcrater_atmosphere')))
         return out

@@ -29,7 +29,7 @@ class Mutuels(Animation):
         self.genre = self.choix('genre', [('anim_mutualevents_g_occultation', 'occultation'),
                                           ('anim_mutualevents_g_eclipse', 'eclipse')], 'occultation')
         self.B = self.curseur('B', 0.0, 1.5, 0.1, dec=3, unite='°')
-        self.phase = self.curseur('phase', 0.0, 11.0, 8.0, dec=1, unite='°')
+        self.phase = self.curseur('phase', 0.0, 12.0, 8.0, dec=1, unite='°')
         self.fx = self.curseur('fx', -0.95, 0.95, 0.5, dec=2)
         self.t = 0.0
         self._cache = None

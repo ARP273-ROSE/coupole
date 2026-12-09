@@ -85,11 +85,13 @@ ANIM_FOYERS = {
     'anim_telescopefoci_pose': ('Durée de la pose', 'Exposure time'),
     'anim_telescopefoci_pose_aide': (
         'Pose centrée sur l’angle horaire choisi (bande colorée des graphiques) : rotation du champ pendant ce temps, '
-        'et arc décrit par une étoile au bord du champ si rien ne la compense. L’ESO demande au dérotateur du VLT moins '
-        'de 0,1″ d’erreur au bord du champ en une heure.',
+        'et arc décrit par une étoile au bord du champ si rien ne la compense. Au VLT, la correction de la rotation '
+        'garde l’erreur d’une étoile au bord du champ sous 0,1″ en une heure de pose (ESO, VLT-SPE-ESO-10000-2723, '
+        '§ 3.3.6, p. 16).',
         'Exposure centred on the chosen hour angle (coloured band on the graphs): field rotation during that time, and '
-        'the arc described by a star at the edge of the field if nothing compensates it. ESO requires the VLT '
-        'derotator to keep the error at the edge of the field below 0.1″ in one hour.'),
+        'the arc described by a star at the edge of the field if nothing compensates it. At the VLT, the field '
+        'rotation correction keeps the error of a star at the edge of the field below 0.1″ in a one-hour exposure '
+        '(ESO, VLT-SPE-ESO-10000-2723, § 3.3.6, p. 16).'),
     # ------------------------------------------------------------ valeurs : foyers
     'anim_telescopefoci_v_foyer': ('Foyer', 'Focus'),
     'anim_telescopefoci_desc_primaire': (
@@ -148,9 +150,11 @@ ANIM_FOYERS = {
         'fresh aluminium: “above 90 % at 670 nm” (ESO, 2005); 0.90 is the lower bound'),
     'anim_telescopefoci_src_ag_visible': (
         'argent protégé, visible : 0,94, déduit du Report 58 (M1 en aluminium, M2 et M3 en argent protégé : '
-        '« environ 75 % » au Nasmyth) ; valeur déduite, non mesurée',
+        '« environ 75 % » au Nasmyth) ; valeur déduite, non mesurée. Mesure publiée de l’argent protégé neuf de '
+        'Gemini : 90 à 93 % à 470 nm, contre 97,8 % pour l’argent nu (Boccas, Gemini Newsletter 29, 2004, p. 12)',
         'protected silver, visible: 0.94, deduced from Report 58 (M1 aluminium, M2 and M3 protected silver: “about '
-        '75 %” at Nasmyth); a deduced value, not a measurement'),
+        '75 %” at Nasmyth); a deduced value, not a measurement. Published measurement of Gemini’s fresh protected '
+        'silver: 90 to 93 % at 470 nm, against 97.8 % for bare silver (Boccas, Gemini Newsletter 29, 2004, p. 12)'),
     'anim_telescopefoci_src_al_10um': ('aluminium neuf à 10 µm : 98,7 % (Gemini, Boccas 2004)',
                                        'fresh aluminium at 10 µm: 98.7 % (Gemini, Boccas 2004)'),
     'anim_telescopefoci_src_ag_10um': ('argent protégé à 10 µm : 99,1 % en production (Gemini, Boccas 2004)',
@@ -184,11 +188,15 @@ ANIM_FOYERS = {
         'remains, that of an f/15.'),
     'anim_telescopefoci_comb_rc': (
         'Ritchey-Chrétien (1927) : deux hyperboloïdes (coniques publiées du VLT) ; ni aberration sphérique ni coma, '
-        'donc un grand champ. Restent l’astigmatisme et la courbure de champ (surface focale de 2,09 m de rayon au '
-        'Nasmyth).',
+        'donc un grand champ. Restent l’astigmatisme et la courbure de champ : au Nasmyth, surface focale de '
+        '2 089,6 mm de rayon, concave vers M2 (ESO, VLT-SPE-ESO-10000-2723, tab. 3, p. 10), soit la surface '
+        'médiane du 3ᵉ ordre, entre focales tangentielle et sagittale (≈ 2,07 m recalculé) ; les rayons méridiens '
+        'tracés ici se focalisent sur la surface tangentielle, plus courbe (≈ 1,85 m).',
         'Ritchey-Chrétien (1927): two hyperboloids (the VLT’s published conic constants); neither spherical aberration '
-        'nor coma, hence a wide field. Astigmatism and field curvature remain (focal surface of 2.09 m radius at '
-        'Nasmyth).'),
+        'nor coma, hence a wide field. Astigmatism and field curvature remain: at Nasmyth, a focal surface of '
+        '2,089.6 mm radius, concave towards M2 (ESO, VLT-SPE-ESO-10000-2723, table 3, p. 10), i.e. the third-order '
+        'medial surface, between the tangential and sagittal foci (≈ 2.07 m recomputed); the meridional rays traced '
+        'here focus on the tangential surface, more curved (≈ 1.85 m).'),
     'anim_telescopefoci_v_coniques': ('Coniques K₁, K₂', 'Conic constants K₁, K₂'),
     'anim_telescopefoci_coniques_newton': ('K₁ = −1 (paraboloïde) ; secondaire plan',
                                            'K₁ = −1 (paraboloid); flat secondary'),
@@ -206,8 +214,8 @@ ANIM_FOYERS = {
     'anim_telescopefoci_v_etalement': ('Étalement des rayons, plan focal nominal (paraxial)',
                                        'Ray spread, nominal (paraxial) focal plane'),
     'anim_telescopefoci_etalement': ('{u} µm = {s}″', '{u} µm = {s}″'),
-    'anim_telescopefoci_v_etalement_net': ('Étalement au meilleur plan pour ce champ', 'Ray spread at the best plane for '
-                                           'this field'),
+    'anim_telescopefoci_v_etalement_net': ('Étalement au meilleur plan pour ce champ (rayons méridiens)',
+                                           'Ray spread at the best plane for this field (meridional rays)'),
     'anim_telescopefoci_etalement_net': ('{u} µm = {s}″ (mise au point de {z} mm : le champ est courbe)',
                                          '{u} µm = {s}″ (refocused by {z} mm: the field is curved)'),
     'anim_telescopefoci_etalement_net_m2': ('{u} µm = {s}″ (mise au point de {z} mm : champ courbe et M2 déplacé)',
@@ -281,7 +289,8 @@ ANIM_FOYERS = {
     'anim_telescopefoci_legende_barres': ('revêtement choisi', 'chosen coating'),
     'anim_telescopefoci_legende_points': ('points : les autres revêtements', 'dots: the other coatings'),
     'anim_telescopefoci_legende_paraxial': ('plan focal nominal (paraxial)', 'nominal (paraxial) focal plane'),
-    'anim_telescopefoci_legende_meilleur': ('meilleur plan pour ce champ', 'best plane for this field'),
+    'anim_telescopefoci_legende_meilleur': ('meilleur plan pour ce champ (rayons méridiens)',
+                                            'best plane for this field (meridional rays)'),
     'anim_telescopefoci_legende_loupe': ('{t} (× {k})', '{t} (× {k})'),
     'anim_telescopefoci_n_axe': ('foyer sur l’axe', 'on-axis focus'),
     'anim_telescopefoci_n_detecteur': ('détecteur', 'detector'),

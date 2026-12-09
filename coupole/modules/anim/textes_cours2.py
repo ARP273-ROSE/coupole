@@ -233,7 +233,8 @@ ANIM_COURS_2 = {
     'anim_impactcrater_echelle': ('pointillé : cavité transitoire', 'dotted: transient cavity'),
     'anim_impactcrater_v_masse': ('Masse de l’impacteur', 'Impactor mass'),
     'anim_impactcrater_v_energie': ('Énergie ½ m v²', 'Energy ½ m v²'),
-    'anim_impactcrater_energie': ('{j} J = {mt} Mt de TNT', '{j} J = {mt} Mt of TNT'),
+    'anim_impactcrater_energie': ('{j} J = {mt} Mt de TNT (1 Mt pris à 4,18 × 10¹⁵ J ; définition : 4,184 × 10¹⁵ J)',
+                                  '{j} J = {mt} Mt of TNT (1 Mt taken as 4.18 × 10¹⁵ J; definition: 4.184 × 10¹⁵ J)'),
     'anim_impactcrater_v_transitoire': ('Cavité transitoire (diamètre × profondeur)', 'Transient cavity (diameter × '
                                         'depth)'),
     'anim_impactcrater_v_final': ('Diamètre du cratère final', 'Final crater diameter'),
@@ -248,9 +249,21 @@ ANIM_COURS_2 = {
     'anim_impactcrater_v_frequence': ('Un impact aussi énergique sur la Terre', 'An impact this energetic on Earth'),
     'anim_impactcrater_tous': ('tous les {n} ans en moyenne', 'every {n} years on average'),
     'anim_impactcrater_v_attention': ('Attention', 'Caution'),
-    'anim_impactcrater_atmosphere': ('sous 200 m, l’atmosphère freine et fragmente l’impacteur (non modélisé ici)',
-                                     'below 200 m, the atmosphere slows down and breaks up the impactor (not '
-                                     'modelled here)'),
+    'anim_impactcrater_atmosphere': ('impacteur de moins de 200 m environ (ordre de grandeur retenu par le modèle : '
+                                     'le seuil dépend de sa cohésion et de sa vitesse) : l’atmosphère peut le freiner '
+                                     'et le fragmenter (non modélisé ici)',
+                                     'impactor smaller than about 200 m (order of magnitude chosen by the model: the '
+                                     'threshold depends on its cohesion and speed): the atmosphere can slow it down '
+                                     'and break it up (not modelled here)'),
+    'anim_impactcrater_v_reel': ('Cratère réel', 'Real crater'),
+    'anim_impactcrater_reel_meteor_crater': (
+        'Meteor Crater : 1,18 km de diamètre (Earth Impact Database, PASSC) ; le modèle donne {d} ({p} %)',
+        'Meteor Crater: 1.18 km across (Earth Impact Database, PASSC); the model gives {d} ({p} %)'),
+    'anim_impactcrater_reel_chicxulub': (
+        'Chicxulub : 150 km (Earth Impact Database, PASSC) à 180 km (Hildebrand et al. 1991, Geology 19, 867) de '
+        'diamètre ; le modèle donne {d} ({p} % par rapport à 150 km)',
+        'Chicxulub: 150 km (Earth Impact Database, PASSC) to 180 km (Hildebrand et al. 1991, Geology 19, 867) '
+        'across; the model gives {d} ({p} % relative to 150 km)'),
     # ================================================================ Rotation synchrone et libration
     'anim_libration_e': ('Excentricité de l’orbite e', 'Orbital eccentricity e'),
     'anim_libration_e_aide': ('0,0549 pour la Lune ; on peut l’exagérer pour mieux voir l’effet : la Lune va plus vite '
@@ -438,10 +451,14 @@ ANIM_COURS_2 = {
     'anim_roche_d0_aide': ('Distance du satellite au centre de la planète, en rayons de la planète.',
                            'Distance of the satellite from the planet’s centre, in planet radii.'),
     'anim_roche_modele': ('Satellite', 'Satellite'),
-    'anim_roche_modele_aide': ('Fluide (il s’allonge sous la marée : limite 2,44 R ∛(ρₚ/ρₛ)) ou rigide, sans cohésion '
-                               '(sphère en rotation synchrone : 1,44 R ∛(ρₚ/ρₛ)).',
-                               'Fluid (the tide elongates it: limit 2.44 R ∛(ρₚ/ρₛ)) or rigid, without cohesion '
-                               '(sphere in synchronous rotation: 1.44 R ∛(ρₚ/ρₛ)).'),
+    'anim_roche_modele_aide': ('Fluide (il s’allonge sous la marée : limite 2,44 R ∛(ρₚ/ρₛ), valeur classique arrondie ; '
+                               'les ellipsoïdes de Roche donnent 2,455, 0,6 % plus loin : Chandrasekhar, « Ellipsoidal '
+                               'Figures of Equilibrium », 1969, chap. 8, recalculé) ou rigide, sans cohésion (sphère en '
+                               'rotation synchrone : 1,44 R ∛(ρₚ/ρₛ)).',
+                               'Fluid (the tide elongates it: limit 2.44 R ∛(ρₚ/ρₛ), the rounded classical value; '
+                               'Roche ellipsoids give 2.455, 0.6 % further out: Chandrasekhar, “Ellipsoidal Figures of '
+                               'Equilibrium”, 1969, chap. 8, recomputed) or rigid, without cohesion (sphere '
+                               'in synchronous rotation: 1.44 R ∛(ρₚ/ρₛ)).'),
     'anim_roche_m_fluide': ('fluide', 'fluid'),
     'anim_roche_m_rigide': ('rigide', 'rigid'),
     'anim_roche_descente': ('Le satellite descend', 'The satellite spirals in'),
@@ -465,8 +482,9 @@ ANIM_COURS_2 = {
     'anim_roche_rigide_court': ('rigide', 'rigid'),
     'anim_roche_fluide_court': ('fluide', 'fluid'),
     'anim_roche_r_km': ('{r} R ({km} km)', '{r} R ({km} km)'),
-    'anim_roche_v_fluide': ('Limite de Roche, satellite fluide 2,44 R ∛(ρₚ/ρₛ)', 'Roche limit, fluid satellite '
-                            '2.44 R ∛(ρₚ/ρₛ)'),
+    'anim_roche_v_fluide': ('Limite de Roche, satellite fluide 2,44 R ∛(ρₚ/ρₛ) (arrondi ; 2,455 selon Chandrasekhar)',
+                            'Roche limit, fluid satellite 2.44 R ∛(ρₚ/ρₛ) (rounded; 2.455 according to '
+                            'Chandrasekhar)'),
     'anim_roche_v_rigide': ('Limite, satellite rigide ∛3 R ∛(ρₚ/ρₛ)', 'Limit, rigid satellite ∛3 R ∛(ρₚ/ρₛ)'),
     'anim_roche_v_d': ('Distance du satellite', 'Distance of the satellite'),
     'anim_roche_v_etirement': ('Étirement de marée / gravité propre 3 (ρₚ/ρₛ)(R/d)³', 'Tidal stretching / '

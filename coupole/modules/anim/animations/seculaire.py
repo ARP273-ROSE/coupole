@@ -91,7 +91,8 @@ class Seculaire(Animation):
         else:
             prochain = tr('anim_secularprecession_jamais')
         return [(tr('anim_secularprecession_v_date'), tr('anim_secularprecession_an', an=an(int(round(sc.AN_DEPART + self.t))))),
-                (tr('anim_secularprecession_v_vitesse'), tr('anim_secularprecession_sec_an',
+                (tr('anim_secularprecession_v_vitesse'), tr('anim_secularprecession_sec_an' +
+                                                            ('_forte_e' if e > sc.E_LAPLACE_LAGRANGE else ''),
                                                             x=nombre(A * sc.SEC_PAR_RAD, 2))),
                 (tr('anim_secularprecession_v_tour'), tr('anim_secularprecession_ans', n=nombre(2.0 * math.pi / A, 0))),
                 (tr('anim_secularprecession_v_tour_w'), tr('anim_secularprecession_ans', n=nombre(math.pi / A, 0))),

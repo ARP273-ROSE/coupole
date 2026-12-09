@@ -839,7 +839,7 @@ def test_roche_dislocation(app_qt):
     a = Roche()
     a.resize(1000, 700)
     v = dict(a.valeurs())
-    assert v['Limite de Roche, satellite fluide 2,44 R ∛(ρₚ/ρₛ)'].startswith('2,21 R')    # anneaux à 2,27 R
+    assert v['Limite de Roche, satellite fluide 2,44 R ∛(ρₚ/ρₛ) (arrondi ; 2,455 selon Chandrasekhar)'].startswith('2,21 R')    # anneaux à 2,27 R
     assert v['État'] == 'entier'
     for _ in range(20):
         a.pas(0.25)
@@ -888,7 +888,7 @@ def test_seculaire_interface(app_qt):
     a.resize(1000, 700)
     v = dict(a.valeurs())
     assert v['Date'] == 'an 2026'
-    assert v['Précession A = (n/4) Σ (m/M☉) α² b(α)'] == '14,34″ par an'
+    assert v['Précession A = (n/4) Σ (m/M☉) α² b(α)'] == '14,34″ par an (ordre de grandeur aux fortes excentricités)'
     assert v['Prochain croisement'] == 'an 22494 (nœud ascendant)'
     a.suivant()
     assert a.t == pytest.approx(20467.80114, abs=1e-3)
@@ -1704,7 +1704,7 @@ def test_jwst_interface(app_qt):
     v = dict(a.valeurs())
     assert v['Rapport de Strehl (pic)'] == '1,000' and v['Erreur de front d’onde (rms)'] == '0 nm'
     assert v['λ / D (D = 6,5 m)'] == '63,5 mas'
-    assert v['Surface collectrice (modèle)'] == '26,28 m², 18 segments (publiée : 25,4 m²)'
+    assert v['Surface collectrice (modèle)'].startswith('26,28 m², 18 segments hexagonaux parfaits (publiée : 25,4 m²')
     assert not a.image(1100, 760).isNull()
     # clic sur le segment 9, piston de 500 nm : 1 µm de front d'onde, une demi-onde à 2 µm → (16/18)² ≈ 0,79
     ax = a._ax_pupille
@@ -1726,7 +1726,7 @@ def test_jwst_interface(app_qt):
     ax = a._ax_pupille
     assert a.double_clic(QPointF(ax.px(x), ax.py(y)))
     assert not a.presents[8] and not a.c_present.isChecked()
-    assert dict(a.valeurs())['Surface collectrice (modèle)'].endswith('17 segments (publiée : 25,4 m²)')
+    assert dict(a.valeurs())['Surface collectrice (modèle)'].startswith('24,77 m², 17 segments hexagonaux parfaits')
     a.phaser()
     assert all(a.presents) and not any(a.pistons) and a.piston.value() == 0.0
     a.sigma.setValue(40.0)
@@ -2043,7 +2043,7 @@ def test_foyers_interface(app_qt):
     assert dict(a.valeurs())['M2 déplacé'].startswith('à sa place')
     v = dict(a.valeurs())
     assert v['Coniques K₁, K₂'] == 'K₁ = −1,00469 ; K₂ = −1,66926 (publiées, VLT Report 58)'
-    assert v['Étalement au meilleur plan pour ce champ'].startswith('4,4 µm = 0,008″')
+    assert v['Étalement au meilleur plan pour ce champ (rayons méridiens)'].startswith('4,4 µm = 0,008″')
     for k in ('newton', 'cassegrain', 'rc'):
         a.combinaison.setCurrentIndex(a.combinaison.findData(k))
         for th in (0.0, 15.0):
@@ -2686,7 +2686,8 @@ def test_chirp_interface(app_qt):
     v = dict(a.valeurs())
     assert v['Masse de chirp ℳ, avec ℳ⁵ = (m₁ m₂)³/(m₁ + m₂)'].startswith('30,40 M☉ vue par le détecteur, 28,00 M☉')
     assert v['Dans la bande de LIGO et Virgo (30 Hz – 2 kHz)'] == '0,216 s, 8,5 cycles avant la dernière orbite stable'
-    assert v['Comparaison publiée'].endswith('(calcul : 8,5 cycles en 0,16 s)')
+    assert v['Comparaison publiée'].endswith('(calcul : 8,5 cycles en 0,16 s, formule prolongée au-delà de la dernière '
+                                            'orbite stable, 62,3 Hz)')
     assert v['Fin du modèle : dernière orbite stable'] == 'f = 62,3 Hz, séparation 625 km'
     assert a.m1.isHidden()
     a.systeme.setCurrentIndex(a.systeme.findData('gw170817'))

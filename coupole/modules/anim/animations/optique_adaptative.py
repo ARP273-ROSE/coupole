@@ -22,6 +22,13 @@ LAMS = [0.5 + 0.025 * k for k in range(81)]          # 0,5 … 2,5 µm (courbe d
 Z_HAUT = 100_000.0                                   # m : sommet du schéma de géométrie
 
 
+def marechal(strehl: float, variance: float) -> str:
+    """Strehl exp(−σ²) écrit, signalé comme approximation au-delà de σ² = 1 rad² (domaine de Maréchal étendu)."""
+    if variance > 1.0:
+        return tr('anim_adaptiveoptics_hors_marechal', e=nombre(strehl, 3))
+    return nombre(strehl, 3)
+
+
 def grille(rect: QRectF):
     """Huit panneaux : 2 lignes × 4 colonnes si la toile est large, sinon 4 lignes × 2 colonnes."""
     w, h = rect.width(), rect.height()
@@ -126,12 +133,13 @@ class OptiqueAdaptative(Animation):
                        u='cm' if s.d < 1 else 'm', t=nombre(s.theta_sec, 1))
         else:
             guide = tr('anim_adaptiveoptics_guide_naturelle', t=nombre(s.theta_sec, 1))
+        e_mo = marechal(mo['strehl'], mo['total'])
         if mo['aniso'] is None:
             bilan = tr('anim_adaptiveoptics_bilan_laser', f=nombre(mo['fitting'], 3), r=nombre(mo['temporel'], 3),
-                       s=nombre(mo['total'], 3), e=nombre(mo['strehl'], 3))
+                       s=nombre(mo['total'], 3), e=e_mo)
         else:
             bilan = tr('anim_adaptiveoptics_bilan', f=nombre(mo['fitting'], 3), r=nombre(mo['temporel'], 3),
-                       a=nombre(mo['aniso'], 3), s=nombre(mo['total'], 3), e=nombre(mo['strehl'], 3))
+                       a=nombre(mo['aniso'], 3), s=nombre(mo['total'], 3), e=e_mo)
         return [
             (tr('anim_adaptiveoptics_v_r0'), tr('anim_adaptiveoptics_r0_a', r=nombre(100.0 * s.r0l, 1),
                                                  s=sec_texte(seeing), l=sec_texte(ld))),
@@ -151,7 +159,7 @@ class OptiqueAdaptative(Animation):
                                                      v=nombre(v1, 3), w=nombre(v0, 1))),
             (tr('anim_adaptiveoptics_v_strehl'), tr('anim_adaptiveoptics_strehl_t', a=nombre(float(I0.max()), 3),
                                                      b=nombre(float(I1.max()), 3),
-                                                     m=nombre(math.exp(-v1), 3),
+                                                     m=marechal(math.exp(-v1), v1),
                                                      c=sec_texte(s.decalage_sec(I1)))),
             (tr('anim_adaptiveoptics_v_hypotheses'), tr('anim_adaptiveoptics_hypotheses_t')),
             (tr('anim_adaptiveoptics_v_echantillon'), tr('anim_adaptiveoptics_echantillon_t',

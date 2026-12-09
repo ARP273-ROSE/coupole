@@ -75,8 +75,9 @@ ANIM_COURS = {
     'anim_resolution_separees': ('séparées', 'resolved'),
     'anim_resolution_limite': ('à la limite de la séparation', 'at the resolution limit'),
     'anim_resolution_confondues': ('confondues', 'unresolved'),
-    'anim_resolution_v_dturb': ('Diamètre où la tache d’Airy égale le seeing',
-                                'Diameter at which the Airy spot equals the seeing'),
+    'anim_resolution_v_dturb': ('Diamètre où le rayon d’Airy 1,22 λ/D égale le seeing (largeur à mi-hauteur)',
+                                'Diameter at which the Airy radius 1.22 λ/D equals the seeing (full width at half '
+                                'maximum)'),
     # ================================================================ Les éléments d'une orbite
     'anim_orbitalelements_orbite': ('Orbite type', 'Typical orbit'),
     'anim_orbitalelements_orbite_aide': ('Choisir une orbite type règle les cinq éléments ; on peut ensuite les '

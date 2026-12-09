@@ -21,9 +21,13 @@ ANIM_COURS_3 = {
                                       'the closer the asteroid to Jupiter, the faster it is.'),
     'anim_secularprecession_e': ('Excentricité e', 'Eccentricity e'),
     'anim_secularprecession_e_aide': ('Constante dans ce modèle ; l’orbite coupe celle de la Terre si son périhélie '
-                                      'q = a(1 − e) est sous 1 ua et son aphélie Q = a(1 + e) au-dessus.',
+                                      'q = a(1 − e) est sous 1 ua et son aphélie Q = a(1 + e) au-dessus. La théorie de '
+                                      'Laplace-Lagrange suppose e et i petits : au-delà de e = 0,3 (seuil choisi ici), la '
+                                      'vitesse de précession n’est qu’un ordre de grandeur.',
                                       'Constant in this model; the orbit can cross the Earth’s if its perihelion '
-                                      'q = a(1 − e) is below 1 au and its aphelion Q = a(1 + e) above.'),
+                                      'q = a(1 − e) is below 1 au and its aphelion Q = a(1 + e) above. Laplace-Lagrange '
+                                      'theory assumes small e and i: beyond e = 0.3 (threshold chosen here), the '
+                                      'precession rate is only an order of magnitude.'),
     'anim_secularprecession_i': ('Inclinaison i', 'Inclination i'),
     'anim_secularprecession_i_aide': ('Angle entre le plan de l’orbite et l’écliptique (constant dans ce modèle) : '
                                       'l’orbite ne perce l’écliptique qu’aux deux nœuds.',
@@ -58,6 +62,8 @@ ANIM_COURS_3 = {
     'anim_secularprecession_an': ('an {an}', 'year {an}'),
     'anim_secularprecession_ans': ('{n} ans', '{n} years'),
     'anim_secularprecession_sec_an': ('{x}″ par an', '{x}″ per year'),
+    'anim_secularprecession_sec_an_forte_e': ('{x}″ par an (ordre de grandeur aux fortes excentricités)',
+                                              '{x}″ per year (order of magnitude at high eccentricities)'),
     'anim_secularprecession_n_asc': ('nœud ascendant', 'ascending node'),
     'anim_secularprecession_n_desc': ('nœud descendant', 'descending node'),
     'anim_secularprecession_prochain': ('an {an} ({noeud})', 'year {an} ({noeud})'),
@@ -103,10 +109,12 @@ ANIM_COURS_3 = {
                                  'varies by ± 3° in 12 years and goes through 0 every six years; mutual events '
                                  'only happen when it is small.'),
     'anim_mutualevents_phase': ('Angle de phase φ', 'Phase angle φ'),
-    'anim_mutualevents_phase_aide': ('Angle Soleil-Jupiter-Terre (11° au plus) : pour une éclipse, la Terre voit '
-                                     'l’ombre de côté, les deux satellites séparés.',
-                                     'Sun-Jupiter-Earth angle (11° at most): for an eclipse, the Earth sees the '
-                                     'shadow from the side, the two satellites apart.'),
+    'anim_mutualevents_phase_aide': ('Angle Soleil-Jupiter-Terre (12° au plus : 11,8° quand Jupiter est au périhélie '
+                                     'et la Terre à l’aphélie) : pour une éclipse, la Terre voit l’ombre de côté, les '
+                                     'deux satellites séparés.',
+                                     'Sun-Jupiter-Earth angle (12° at most: 11.8° with Jupiter at perihelion and the '
+                                     'Earth at aphelion): for an eclipse, the Earth sees the shadow from the side, the '
+                                     'two satellites apart.'),
     'anim_mutualevents_fx': ('Lieu de la rencontre x₀', 'Place of the encounter x₀'),
     'anim_mutualevents_fx_aide': ('Position de la rencontre à l’est ou à l’ouest de Jupiter, en fraction du rayon de '
                                   'l’orbite intérieure : loin de Jupiter les deux vont presque dans le même sens, la '

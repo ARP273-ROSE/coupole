@@ -141,10 +141,10 @@ ANIM_JWST = {
         'coincide with those of the segments.'),
     'anim_jwstmirrors_largeur': ('Largeur des bras', 'Strut width'),
     'anim_jwstmirrors_largeur_aide': (
-        'Largeur non publiée : 12,5 cm est déduit des 0,9 m² que les bras cachent (26,3 m² polis, 25,4 m² utiles). '
-        'Ordre de grandeur seulement.',
-        'Width not published: 12.5 cm is deduced from the 0.9 m² hidden by the struts (26.3 m² polished, 25.4 m² '
-        'useful). Order of magnitude only.'),
+        'Largeur non publiée (aucune source trouvée) : 12,5 cm est une estimation du modèle, déduite des 0,9 m² que '
+        'les bras cachent (26,3 m² polis, 25,4 m² utiles). Ordre de grandeur seulement.',
+        'Width not published (no source found): 12.5 cm is the model’s estimate, deduced from the 0.9 m² hidden by '
+        'the struts (26.3 m² polished, 25.4 m² useful). Order of magnitude only.'),
     'anim_jwstmirrors_etirer': ('Échelle logarithmique', 'Logarithmic scale'),
     'anim_jwstmirrors_etirer_aide': (
         'Montre cinq décades d’intensité : les anneaux et les aigrettes, mille à cent mille fois plus faibles que le '
@@ -168,7 +168,10 @@ ANIM_JWST = {
     'anim_jwstmirrors_v_marechal': ('Maréchal exp(−σ²)', 'Maréchal exp(−σ²)'),
     'anim_jwstmirrors_v_sigma': ('Erreur de front d’onde (rms)', 'Wavefront error (rms)'),
     'anim_jwstmirrors_v_aire': ('Surface collectrice (modèle)', 'Collecting area (model)'),
-    'anim_jwstmirrors_aire': ('{a} m², {n} segments (publiée : 25,4 m²)', '{a} m², {n} segments (published: 25.4 m²)'),
+    'anim_jwstmirrors_aire': ('{a} m², {n} segments hexagonaux parfaits (publiée : 25,4 m² ; les vrais segments, aux '
+                              'coins abattus, ont environ 3 % de surface en moins)',
+                              '{a} m², {n} perfect hexagonal segments (published: 25.4 m²; the real segments, with '
+                              'trimmed corners, have about 3 % less area)'),
     'anim_jwstmirrors_v_deq': ('Diamètre du disque de même surface', 'Diameter of the disc of equal area'),
     'anim_jwstmirrors_v_pic': ('Pic JWST / pic comparé', 'JWST peak / compared peak'),
     'anim_jwstmirrors_v_pixel': ('Case de l’image', 'Image pixel'),

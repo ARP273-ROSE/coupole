@@ -104,7 +104,7 @@ class Chirp(Animation):
         bande = tr('anim_gwchirp_bande', d=chiffres(duree, 3), n=nombre(n_bande, 1 if n_bande < 100 else 0))
         if k == 'gw150914':
             pub = tr('anim_gwchirp_pub_gw150914', n=nombre(C.cycles(35.0, 150.0, P['mc']), 1),
-                     d=nombre(C.tau_de_f(35.0, P['mc']) - C.tau_de_f(150.0, P['mc']), 2))
+                     d=nombre(C.tau_de_f(35.0, P['mc']) - C.tau_de_f(150.0, P['mc']), 2), f=chiffres(fi, 3))
         elif k == 'gw170817':
             pub = tr('anim_gwchirp_pub_gw170817', d=nombre(C.tau_de_f(24.0, P['mc']), 1),
                      n=nombre(C.cycles(24.0, fi, P['mc']), 0))

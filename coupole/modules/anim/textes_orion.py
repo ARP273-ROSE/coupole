@@ -136,10 +136,14 @@ ANIM_ORION = {
     'anim_orion3d_barres': ('Barres d’erreur', 'Error bars'),
     'anim_orion3d_barres_aide': ('Incertitude de chaque distance mesurée, le long de la ligne de visée (Alnilam, '
                                  'Mintaka, Meissa et Hatysa, placées à la distance de leur groupe, n’en ont pas : leur '
-                                 'mesure propre est dans les valeurs).',
+                                 'mesure propre est dans les valeurs). Alnitak : 387 ± 54 pc, distance photométrique '
+                                 'de Hummel et al. 2013 (A&A 554, A52, § 3), Hipparcos ne tenant pas compte de son '
+                                 'compagnon proche.',
                                  'Uncertainty of each measured distance, along the line of sight (Alnilam, Mintaka, '
                                  'Meissa and Hatysa, placed at the distance of their group, have none: their own '
-                                 'measurement is in the values).'),
+                                 'measurement is in the values). Alnitak: 387 ± 54 pc, photometric distance from '
+                                 'Hummel et al. 2013 (A&A 554, A52, § 3), Hipparcos not allowing for its close '
+                                 'companion.'),
     'anim_orion3d_accentuees': ('Couleurs accentuées', 'Enhanced colours'),
     'anim_orion3d_accentuees_aide': ('Renforce la saturation des couleurs vraies, pâles à l’œil (choix pédagogique, '
                                      'désactivé par défaut).',

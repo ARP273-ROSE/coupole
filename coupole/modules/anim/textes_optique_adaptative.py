@@ -107,6 +107,8 @@ ANIM_OPTIQUE_ADAPTATIVE = {
     'anim_adaptiveoptics_bilan_laser': (
         'fitting {f} + retard {r} = {s} ; Strehl exp(−σ²) = {e} (cône et tip-tilt : simulés seulement)',
         'fitting {f} + delay {r} = {s}; Strehl exp(−σ²) = {e} (cone and tip-tilt: simulated only)'),
+    'anim_adaptiveoptics_hors_marechal': ('{e} (approximation : σ² > 1 rad², hors du domaine de Maréchal)',
+                                          '{e} (approximation: σ² > 1 rad², outside Maréchal’s range)'),
     'anim_adaptiveoptics_v_residu': ('Résidu simulé', 'Simulated residual'),
     'anim_adaptiveoptics_residu_t': ('{n} nm rms, {v} rad² (sans OA : {w} rad²)',
                                      '{n} nm rms, {v} rad² (without AO: {w} rad²)'),

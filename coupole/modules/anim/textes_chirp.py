@@ -62,9 +62,9 @@ ANIM_CHIRP = {
     'anim_gwchirp_v_pub': ('Comparaison publiée', 'Published comparison'),
     'anim_gwchirp_pub_gw150914': (
         '35 → 250 Hz, déformation maximale 1,0 × 10⁻²¹ ; « environ 8 cycles en 0,2 s de 35 à 150 Hz » (calcul : {n} '
-        'cycles en {d} s)',
+        'cycles en {d} s, formule prolongée au-delà de la dernière orbite stable, {f} Hz)',
         '35 → 250 Hz, peak strain 1.0 × 10⁻²¹; “about 8 cycles over 0.2 s from 35 to 150 Hz” (computed: {n} cycles in '
-        '{d} s)'),
+        '{d} s, formula extended beyond the last stable orbit, {f} Hz)'),
     'anim_gwchirp_pub_gw170817': (
         '≈ 100 s dans la bande à partir de 24 Hz, ≈ 3 000 cycles (calcul : {d} s ; {n} cycles jusqu’à la dernière '
         'orbite stable : l’ordre le plus bas en compte trop)',

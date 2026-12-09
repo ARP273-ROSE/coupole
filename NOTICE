@@ -201,7 +201,12 @@ survols_impacts_verif.sage) / own code, drawings and texts; formulas and values 
     critère de Tisserand ;
   - assistance gravitationnelle : coniques raccordées ; GM et rayons des planètes (JPL) ;
   - cratère d'impact : lois d'échelle de G. S. Collins, H. J. Melosh et R. A. Marcus, « Earth Impact Effects
-    Program », Meteoritics & Planetary Science 40, 817 (2005), équations 3, 21 à 28 et 48.
+    Program », Meteoritics & Planetary Science 40, 817 (2005), équations 3, 21 à 28 et 48 ; 1 Mt pris à
+    4,18 × 10¹⁵ J (définition : 4,184 × 10¹⁵ J). Diamètres réels comparés aux exemples : Earth Impact Database
+    (PASSC, université du Nouveau-Brunswick), fiches Barringer (1,18 km) et Chicxulub (150 km) ; A. R. Hildebrand
+    et al., « Chicxulub Crater: a possible Cretaceous/Tertiary boundary impact crater on the Yucatán Peninsula,
+    Mexico », Geology 19, 867 (1991) : 180 km. Seuil de 200 m sous lequel l'atmosphère compte : ordre de grandeur
+    retenu par le modèle, non sourcé (il dépend de la cohésion et de la vitesse de l'impacteur).
   - libration (coupole/modules/anim/libration.py, animations/libration.py ; libration_verif.sage) : inclinaison de
     l'équateur lunaire sur l'orbite 6,68° (loi de Cassini) ; coordonnées sélénographiques arrondies de la mer des
     Crises, de Tycho, Copernic, Grimaldi et de la mer Orientale (nomenclature planétaire de l'UAI).
@@ -213,7 +218,8 @@ survols_impacts_verif.sage) / own code, drawings and texts; formulas and values 
     problème restreint circulaire (C. D. Murray et S. F. Dermott, Solar System Dynamics, 1999) ; période sidérale
     de Jupiter 11,862 ans.
   - limite de Roche (coupole/modules/anim/roche.py, animations/roche.py ; roche_verif.sage) : coefficient 2,44 du
-    satellite fluide (É. Roche, 1849), allongement d'équilibre d'un corps fluide homogène (nombre de Love h₂ = 5/2) ;
+    satellite fluide (É. Roche, 1849 ; 2,455 pour les ellipsoïdes de Roche, S. Chandrasekhar, « Ellipsoidal Figures
+    of Equilibrium », 1969, chap. 8 : maximum μ = 0,0901, recalculé sous SageMath), allongement d'équilibre d'un corps fluide homogène (nombre de Love h₂ = 5/2) ;
     densités : Terre 5 514, Lune 3 344, Mars 3 933, Phobos 1 876, Jupiter 1 326, Saturne 687 kg·m⁻³ (NASA, fiches
     planétaires), glace 920 et noyau de comète ≈ 500 kg·m⁻³ (valeurs typiques).
   - précession séculaire d'une orbite (coupole/modules/anim/seculaire.py, animations/seculaire.py ;
@@ -530,14 +536,17 @@ par SageMath : outils/verif_anim/foyers_verif.sage → tests/foyers_sage.json) /
     en argent protégé ;
   - ESO, « Requirements for VLT UT Instruments », VLT-SPE-ESO-10000-2723, éd. 1 (2005) : Nasmyth f/15, 120 000 mm,
     582 µm/″, champ 30′ ; Cassegrain f/13,4106 (pupille 8 115 mm), 108 827 mm, 528 µm/″, champ 15′ ; obstruction de
-    M2 1 116 mm ; réflectivité > 90 % à 670 nm à neuf, ≈ 85 % après 18 mois ; exigence de rotation de champ ;
+    M2 1 116 mm ; réflectivité > 90 % à 670 nm à neuf, ≈ 85 % après 18 mois ; tableau 3 (p. 10) : rayon de la
+    surface image au Nasmyth 2 089,6 mm, concave vers M2 (1 981,4 mm au Cassegrain, tableau 2) ; § 3.3.6 (p. 16) :
+    erreur de la correction de rotation de champ ≤ 0,1″ au bord du champ en une heure ;
   - Avila, Delabre, Enard et Merkle, VLT Report 61, ESO (1990) : train coudé M4–M8 (coordonnées du tableau 4,
     diamètres), F/49,9, 1 936 µm/″, focale 399 m, champ 2′, « high efficiency coatings are mandatory » ;
   - Avila et Wirenstrand, VLT Report 63, ESO (1991) : formules de rotation de champ aux foyers Cassegrain, Nasmyth
     et coudé d'une monture alt-azimutale (dérivées symboliquement par Sage ; tableau 1 refait : 26,04′/s pour 26,03,
     −23,21″/s pour −23,21) ;
   - Boccas et al., « Coating Gemini's mirrors with protected silver », Gemini Newsletter 29 (2004) : réflectivité à
-    10 µm, aluminium neuf 98,7 %, argent protégé 99,1 % ;
+    10 µm, aluminium neuf 98,7 %, argent protégé 99,1 % ; p. 12 : argent protégé neuf 90 à 93 % à 470 nm (argent nu
+    97,8 %), cité à côté de la valeur visible déduite ;
   - D. J. Schroeder, « Astronomical Optics », 2ᵉ éd., Academic Press (2000), chap. 5-6 : coniques du Cassegrain
     classique et du Ritchey-Chrétien au troisième ordre, coma d'un paraboloïde 3θ/(16 N²) ;
   - vitesse de rotation de la Terre ω = 7,292 115 × 10⁻⁵ rad·s⁻¹ : IERS Conventions (2010), tableau 1.1.

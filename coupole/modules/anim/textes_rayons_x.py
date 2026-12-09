@@ -52,9 +52,10 @@ ANIM_RAYONS_X = {
         'photons, much noise.'),
     # ------------------------------------------------------------ valeurs : réflexion
     'anim_xraymirrors_v_photon': ('Photon', 'Photon'),
-    'anim_xraymirrors_photon': ('E = {e} keV, λ = hc/E = {l} nm (de l’ordre de la distance entre atomes, 0,1 à 0,3 nm)',
+    'anim_xraymirrors_photon': ('E = {e} keV, λ = hc/E = {l} nm (comparable à la distance entre atomes, 0,1 à 0,3 nm, '
+                                'entre 4 et 12 keV ; plus grande à plus basse énergie)',
                                 'E = {e} keV, λ = hc/E = {l} nm (comparable to the distance between atoms, 0.1 to '
-                                '0.3 nm)'),
+                                '0.3 nm, between 4 and 12 keV; longer at lower energy)'),
     'anim_xraymirrors_v_indice': ('Indice n = 1 − δ − iβ', 'Index n = 1 − δ − iβ'),
     'anim_xraymirrors_indice': ('{rev} : δ = {d}, β = {b} — l’indice est un peu inférieur à 1',
                                 '{rev}: δ = {d}, β = {b} — the index is slightly below 1'),

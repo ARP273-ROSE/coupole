@@ -27,6 +27,7 @@ DEUX_PI = 2.0 * math.pi
 SEC_PAR_RAD = 180.0 / math.pi * 3600.0
 N_LAPLACE = 256                      # points de la quadrature (trapèzes, exacte à 10⁻¹⁵ pour α < 0,6)
 AN_DEPART = 2026.0                   # époque des éléments
+E_LAPLACE_LAGRANGE = 0.3             # au-delà : A « ordre de grandeur » (seuil choisi, non publié)
 
 # planètes géantes : clé, a (ua, éléments moyens J2000 de E. M. Standish, JPL, arrondis), M☉/m (UAI 2009)
 GEANTES = (('jupiter', 5.2029, 1047.348_644), ('saturne', 9.5367, 3497.9018), ('uranus', 19.1892, 22_902.98),

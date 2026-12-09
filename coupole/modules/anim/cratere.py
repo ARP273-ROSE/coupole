@@ -7,8 +7,8 @@ Unités SI (m, kg, s) sauf mention.  Cratère transitoire (éq. 21) :
 Cratère final : simple si D_tc ≤ 2,56 km : D_fr = 1,25 D_tc (éq. 22), lentille de brèche V_br = 0,032 D_fr³ (23),
 h_fr = 0,07 D_tc⁴/D_fr³ (48), t_br = 2,8 V_br (d_tc + h_fr)/(d_tc D_fr²) (24), d_fr = d_tc + h_fr − t_br (26) ;
 complexe sinon : D_fr = 1,17 D_tc^1,13 / D_c^0,13 (27, en km, D_c = 3,2 km), d_fr = 0,4 D_fr^0,3 (28, km).
-Énergie E = ½ m v², 1 Mt = 4,18 × 10¹⁵ J ; intervalle moyen entre deux impacts aussi énergiques sur la Terre
-T ≈ 109 E_Mt^0,78 ans (éq. 3).  L'entrée atmosphérique (freinage, fragmentation) n'est pas modélisée : valable
+Énergie E = ½ m v², 1 Mt = 4,18 × 10¹⁵ J (arrondi ; définition 4,184 × 10¹⁵ J) ; intervalle moyen entre deux impacts
+aussi énergiques sur la Terre T ≈ 109 E_Mt^0,78 ans (éq. 3).  L'entrée atmosphérique (freinage, fragmentation) n'est pas modélisée : valable
 pour un impacteur de plus de quelques centaines de mètres."""
 from __future__ import annotations
 
@@ -29,6 +29,19 @@ CIBLES = (('sedimentaire', 2500.0, K_ROCHE), ('cristalline', 2750.0, K_ROCHE))
 EXEMPLES = (('cours', 1500.0, 20.0, 45.0, 'rocheux', 'sedimentaire'),
             ('meteor_crater', 50.0, 12.0, 45.0, 'fer', 'sedimentaire'),
             ('chicxulub', 10000.0, 20.0, 45.0, 'rocheux', 'sedimentaire'))
+# diamètre mesuré (m) auquel comparer le modèle quand l'exemple est réglé tel quel : Earth Impact Database (PASSC,
+# université du Nouveau-Brunswick), fiches Barringer (1,18 km) et Chicxulub (150 km ; 180 km pour Hildebrand et al.
+# 1991, Geology 19, 867)
+DIAMETRES_REELS = {'meteor_crater': 1180.0, 'chicxulub': 150000.0}
+
+
+def exemple_reel(L: float, v_kms: float, theta: float, impacteur: str, cible: str) -> str | None:
+    """Clé de l'exemple dont les réglages sont exactement ceux-ci, s'il a un cratère réel à comparer."""
+    for cle, L0, v0, th0, imp, cib in EXEMPLES:
+        if (cle in DIAMETRES_REELS and abs(L - L0) < 1e-9 and abs(v_kms - v0) < 1e-9 and abs(theta - th0) < 1e-9
+                and impacteur == imp and cible == cib):
+            return cle
+    return None
 
 
 def masse(L: float, rho_i: float) -> float:
