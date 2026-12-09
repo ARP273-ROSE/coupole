@@ -529,9 +529,17 @@ class Anticythere(Animation):
         self.face = self.choix('face', [('anim_antikythera_f_avant', 'avant'), ('anim_antikythera_f_arriere', 'arriere'),
                                         ('anim_antikythera_f_trois_quarts', 'trois_quarts')], 'avant')
         self.face.currentIndexChanged.connect(self._vue_choisie)
+        self.eclatement.valueChanged.connect(self._eclater)
         self.bouton('anim_antikythera_lunaison', lambda: self.regler_jd(self.jd() + M.SYNODIC_MONTH))
         self.bouton('anim_antikythera_annee', lambda: self.regler_jd(self.jd() + M.TROPICAL_YEAR))
         self.etat_initial()
+
+    def _eclater(self, v):
+        """L'éclatement écarte les étages en profondeur : invisible de face ou de dos (vue non tournée) → vue de trois
+        quarts."""
+        f = self.face.currentData()
+        if v > 0 and f in ('avant', 'arriere') and self.q == VUES[f]:
+            self.face.setCurrentIndex(2)
 
     def _vue_choisie(self, *_):
         self.q = VUES.get(self.face.currentData(), VUES['avant'])
