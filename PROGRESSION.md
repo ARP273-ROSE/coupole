@@ -1879,3 +1879,31 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   confidentialité vert. SageMath 10.10.
 - Fiches `telescopes_resolution` et `telescopes_telescopes` liées ; manuels FR/EN (section, 2 captures, PDF recompilés).
 - **Reste** (chantier S06-S07) : foyers et trains de miroirs, seeing contre diffraction (Kolmogorov).
+
+## 09/12/2026 — « Seeing contre diffraction » (`seeing`, 118 animations, non publié)
+- `coupole/modules/anim/turbulence.py` (noyau), `animations/seeing.py`, `textes_seeing.py`. Écran de phase de
+  Kolmogorov par FFT 512² (McGlamery 1976) + 5 × 8 sous-harmoniques (Lane, Glindemann et Dainty 1992 ; Johansson et
+  Gavel 1994), base « réduite » tirée une fois par graine (Park-Miller + Box-Muller, mêmes nombres que le web) puis
+  mise à l'échelle par r₀ et le pas ; vent (une couche figée, Taylor), temps ralenti 50 fois. Pas de la pupille
+  max(min(r₀/4, D/32), D/256), image par FFT élaguée de `pupille.py`. Pose courte, pose longue cumulée, profils
+  simulé / théorique (FTM du télescope × exp(−3,44 (λf/r₀)^(5/3)), Hankel 600 points) / Airy.
+- SageMath `outils/verif_anim/seeing_verif.sage` → `tests/seeing_sage.json` : C = 0,022 896, 6,883 88 ; fonction de
+  structure moyenne exacte de l'écran échantillonné (89-94 % de 6,88 (r/r₀)^(5/3) jusqu'à 4 r₀, 81 % à L/4 : 3 niveaux
+  de sous-harmoniques n'en donnaient que 71 %, d'où 5) ; FWHM pose longue 0,975 86 λ/r₀ ; poses longues pour D/r₀ de
+  0,001 à 68 ; limite Airy (D ≪ r₀) ; tirages. 5 tests dans `tests/test_anim_cours.py` (dont 60 écrans à 8,2 m : FWHM
+  à 8 % de la théorie). Pour D < r₀, la simulation reste ~10 % plus étroite (basculement sous-représenté) : écrit
+  dans NOTICE et le manuel.
+- Performance (budget 100 ms) : premier essai 110-150 ms → base réduite en cache par graine, Airy analytique, anneaux
+  du profil en cache, théorie sur ≤ 120 rayons, phase gardée pour l'instant affiché, images (QImage) gardées tant que
+  rien ne change (un réglage fait peindre deux fois), et surtout produit de matrices des sous-harmoniques **par blocs
+  de 32 lignes** : d'un seul tenant, OpenBLAS réveillait tous ses fils (10-30 ms sur machine chargée au lieu de
+  0,2 ms). Pire opération isolée : 108 → 64-72 ms (réglage D à 8,2 m).
+- Fiche `telescopes_resolution` liée ; manuels FR/EN (section + 2 captures, PDF recompilés) ; NOTICE, CHANGELOG FR/EN,
+  README (118, « vingt et une animations tirées des cours »).
+- **Vérifié** : pytest complet (conteneur coupole-test 3.12, machine chargée, charge ~9) 1 929 réussis, 31 sautés,
+  1 échec = `test_animations_sans_gel_ni_exception` : dépassements d'animations non touchées (aperturesynthesis
+  montage 163 ms, occultation 100-135, spectrum010 103-110, resolution et meteoroidtrails Réinitialiser 109) ;
+  `seeing` n'y figure plus (avant l'optimisation : 104-108 ms sur D et r₀). Lancé seul, le test a vu en plus des
+  ouvertures lentes (seeing 246 ms, spectrum010 211, drivingthroughsnow 202 ; budget 200) : tirage de l'écran
+  (~35 ms à chaud) + premiers tableaux à froid, sur machine chargée. Garde-fou de confidentialité vert.
+- **Reste** : foyers et trains de miroirs (P16) ; ouverture de `seeing` à alléger si le budget se resserre.

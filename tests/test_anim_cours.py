@@ -1497,3 +1497,158 @@ def test_jwst_interface(app_qt):
     assert not a.image(640, 900).isNull()
     a.reinitialiser()
     assert all(a.presents) and not any(a.pistons) and a.montage.currentData() == 'trajet'
+
+
+# ---------------------------------------------------------------- seeing contre diffraction
+def test_seeing_constantes_et_tirages():
+    from coupole.modules.anim import pupille as P, turbulence as T
+    s = sage('seeing')
+    c = s['constantes']
+    assert T.COEF_D == pytest.approx(c['coef_D'], rel=1e-14)
+    assert T.C_SPECTRE == pytest.approx(c['C_spectre'], rel=1e-14)
+    assert c['coef_D_par_integrale'] == pytest.approx(c['coef_D'], rel=1e-6)        # 6,88 = 2 ∫∫ Φ (1 − cos)
+    assert T.COEF_FTM == pytest.approx(3.44, abs=0.005) and abs(c['C_spectre'] - 0.023) < 2e-4
+    assert T.FWHM_SEEING == pytest.approx(s['fwhm_seeing'], abs=1e-4)
+    assert T.normales(5, 20) == pytest.approx(s['normales_5'], abs=1e-12)
+    g = P.Aleatoire(9)
+    assert T.normales(9, 9000) == pytest.approx([g.gauss() for _ in range(9000)], abs=1e-12)
+
+
+def test_seeing_fonction_de_structure():
+    """Écran FFT + sous-harmoniques : moyenne sur 8 écrans de la fonction de structure, comparée à l'espérance exacte
+    calculée par Sage pour la même grille, elle-même proche de Fried 6,88 (r/r₀)^(5/3) (à 11 % jusqu'à 4 r₀)."""
+    import numpy as np
+    from coupole.modules.anim import turbulence as T
+    s = sage('seeing')['structure']
+    dec = s['decalages']
+    haut = np.zeros(len(dec))
+    for g in range(1, 9):
+        e = T.Ecran(g, s['r0'], s['dx'])
+        haut += T.structure(e.haut, dec)
+    haut /= 8
+    for k, d in enumerate(dec):
+        if d <= 16:
+            assert haut[k] == pytest.approx(s['sans_sous_harmoniques'][k], rel=0.06), d
+        if d <= 16:                                       # r ≤ 4 r₀
+            assert 0.88 < s['moyenne'][k] / s['fried'][k] < 0.95, d
+        assert s['moyenne'][k] / s['fried'][k] > 0.8, d
+    # sous-harmoniques seules : espérance exacte retrouvée sur 400 tirages (les grandes échelles varient beaucoup)
+    v = np.arange(T.N) * s['dx']
+    acc = np.zeros(len(dec))
+    for g in range(1, 401):
+        e = T.Ecran.__new__(T.Ecran)
+        e.n, e.dx = T.N, s['dx']
+        gg = T.normales(g, 2 * 8 * T.N_SOUS)
+        df = 1.0 / (T.N * s['dx'])
+        e.modes, o = [], 0
+        for p in range(1, T.N_SOUS + 1):
+            dfp = df / 3 ** p
+            for iy in (-1, 0, 1):
+                for ix in (-1, 0, 1):
+                    if ix or iy:
+                        fx, fy = ix * dfp, iy * dfp
+                        amp = math.sqrt(T.C_SPECTRE * s['r0'] ** (-5 / 3) * math.hypot(fx, fy) ** (-11 / 3)) * dfp
+                        e.modes.append((fx, fy, complex(gg[o], gg[o + 1]) * amp))
+                        o += 2
+        acc += T.structure(e.bas(v, v[:1]), dec)
+    acc /= 400
+    attendu = [a - b for a, b in zip(s['moyenne'], s['sans_sous_harmoniques'])]
+    for k, d in enumerate(dec):
+        if d >= 8:
+            assert acc[k] == pytest.approx(attendu[k], rel=0.15), d
+
+
+def test_seeing_pose_longue_theorique():
+    from coupole.modules.anim import diffraction as D, turbulence as T
+    s = sage('seeing')
+    for dr, c in s['pose_longue'].items():
+        dr = float(dr)
+        for t, v in c['points'].items():
+            assert T.pose_longue(float(t), dr) == pytest.approx(v, abs=2e-5 + 1e-3 * v), (dr, t)
+        assert T.fwhm_pose_longue(dr) == pytest.approx(c['fwhm_lambda_sur_D'], rel=2e-4), dr
+    # D ≫ r₀ : 0,976 λ/r₀ ; D ≪ r₀ : la tache d'Airy (FWHM 1,029 λ/D)
+    assert T.fwhm_pose_longue(68.0) / 68.0 == pytest.approx(0.9787, abs=5e-4)
+    assert T.fwhm_pose_longue(300.0) / 300.0 == pytest.approx(s['fwhm_seeing'], abs=2e-3)
+    assert s['fwhm_seeing'] == pytest.approx(0.98, abs=0.005)
+    for t, v in s['limite_airy'].items():
+        assert v['pose_longue_D_sur_r0_0.001'] == pytest.approx(v['airy'], abs=1e-4), t
+        assert T.pose_longue(float(t), 0.001) == pytest.approx(D.airy(math.pi * float(t)), abs=3e-5), t
+    assert T.fwhm_pose_longue(0.001) == pytest.approx(s['fwhm_airy'], rel=1e-4)
+    assert s['norme_ftm'] == pytest.approx(1.0, rel=1e-6)
+    n = s['nombres']
+    assert n['seeing_500_r0_12cm_sec'] == pytest.approx(0.84, abs=0.005)
+    assert n['r0_2200_m'] == pytest.approx(T.r0_lambda(0.12, 2.2), rel=1e-12) and n['r0_2200_m'] == pytest.approx(0.71, abs=0.005)
+    assert n['seeing_2200_sec'] == pytest.approx(0.62, abs=0.005)
+    assert n['rayleigh_82_2200_sec'] == pytest.approx(0.068, abs=0.001)
+    assert T.tau0_ms(0.12, 10.0) == pytest.approx(n['tau0_ms_r0_12cm_v10'], rel=1e-12)
+
+
+def test_seeing_poses_simulees():
+    """Pose longue simulée (écrans indépendants) contre la théorie ; D ≪ r₀ : tache d'Airy qui se déplace."""
+    import numpy as np
+    from coupole.modules.anim import turbulence as T
+    # D ≫ r₀ (un 8,2 m, r₀ = 12 cm) : 60 écrans indépendants, à 8 % de la théorie (le basculement du front d'onde,
+    # tiré au hasard, converge lentement : 0,93″ après 20 écrans, 0,83″ après 60)
+    acc = None
+    for g in range(1, 61):
+        s = T.Simulation(8.2, 0.12, 0.5, g)
+        I = s.pose_courte()
+        acc = I if acc is None else acc + I
+        assert I.max() < 0.05                              # tavelures : Strehl instantané faible
+    f = T.fwhm_mesuree(acc) * s.pixel_sec
+    th = T.fwhm_pose_longue(s.d / s.r0l) * s.lam * 1e-6 / s.d * T.SEC_PAR_RAD
+    assert f == pytest.approx(th, rel=0.08) and th == pytest.approx(0.84, abs=0.01)
+    assert T.champ_tronque(s.r0l, s.dx)
+    # D ≪ r₀ (5 cm, r₀ = 40 cm) : la pose courte est une tache d'Airy presque parfaite
+    s = T.Simulation(0.05, 0.40, 0.5, 3)
+    I = s.pose_courte()
+    assert I.max() > 0.85 and not T.champ_tronque(s.r0l, s.dx)
+    assert T.fwhm_mesuree(s.diffraction()) * s.pixel_sec == pytest.approx(
+        1.029 * 0.5e-6 / 0.05 * T.SEC_PAR_RAD, rel=0.03)
+    # le vent déplace l'écran : la phase au temps t est celle de t = 0 décalée de v t
+    s = T.Simulation(1.0, 0.12, 0.5, 4, vent=10.0)
+    a = s.phase(0.0)
+    b = s.phase(3 * s.dx / 10.0)
+    assert np.allclose(b[:, 3:], a[:, :-3], atol=1e-9)
+    # même écran, autre λ : phase × 500 nm / λ
+    assert np.allclose(T.Simulation(1.0, 0.12, 1.0, 4).ecran.haut, T.Simulation(1.0, 0.12, 1.0, 4).ecran.haut)
+    assert T.pas_pupille(1.0, 0.12) == pytest.approx(0.03) and T.pas_pupille(0.1, 0.12) == pytest.approx(0.1 / 32)
+    assert T.pas_pupille(8.2, 0.05) == pytest.approx(8.2 / 256)
+
+
+def test_seeing_interface(app_qt):
+    from coupole.modules.anim.animations.seeing import Seeing
+    a = Seeing()
+    a.arreter() if a.en_lecture else None
+    a.resize(1100, 820)
+    v = dict(a.valeurs())
+    assert v['r₀ à cette longueur d’onde'] == '12,0 cm à 0,50 µm'
+    assert v['Régime'] == 'D/r₀ = 8,33 > 1 : turbulence ; tavelures'
+    assert v['Turbulence λ/r₀'] == '0,86″ (seeing 0,98 λ/r₀ : 0,84″)'
+    assert v['Diffraction λ/D'] == '103 mas (Rayleigh 1,22 λ/D : 126 mas)'
+    assert v['Temps de cohérence τ₀ = 0,314 r₀/v'] == '3,8 ms'
+    assert v['Largeur de la pose longue (simulée)'].endswith('une seule pose courte')
+    assert not a.image(1100, 760).isNull()
+    for _ in range(5):
+        a.pas(0.1)
+    assert a._n == 6 and a.temps == pytest.approx(0.01)
+    assert dict(a.valeurs())['Temps simulé'] == '10,0 ms'
+    assert dict(a.valeurs())['Largeur de la pose longue (simulée)'].endswith(', 6 poses courtes')
+    a.effacer()
+    assert dict(a.valeurs())['Largeur de la pose longue (simulée)'].endswith('une seule pose courte')
+    a.d.setValue(0.1)
+    v = dict(a.valeurs())
+    assert v['Régime'].startswith('D/r₀ = 0,83 < 1') and v['Nombre de tavelures ≈ (D/r₀)²'] == 'une seule tache'
+    a.nouvel_ecran()
+    assert a.graine == 2
+    a.c_etirer.setChecked(True)
+    a.d.setValue(8.2)
+    a.r0.setValue(3.0)
+    assert 'champ de l’image réduit' in dict(a.valeurs())['Échantillonnage']
+    assert not a.image(640, 900).isNull()
+    a.lam.setValue(2.2)
+    assert 'champ' not in dict(a.valeurs())['Échantillonnage']
+    a.vent.setValue(0.0)
+    assert dict(a.valeurs())['Temps de cohérence τ₀ = 0,314 r₀/v'] == '—'
+    a.reinitialiser()
+    assert a.graine == 1 and a.d.value() == 1.0

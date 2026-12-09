@@ -4,6 +4,16 @@ French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
 ## Unreleased
 
+- **Seeing versus Diffraction** (new `seeing` animation, telescopes; “Waves and instruments” course, slides
+  II.43-II.49): a Kolmogorov phase screen (512 × 512 FFT and 5 × 8 subharmonics, the method of McGlamery 1976 and Lane
+  et al. 1992) is blown across the telescope (Taylor frozen turbulence); short exposure (an Airy spot that dances when
+  D < r₀, speckles when D > r₀), a long exposure that adds them up, simulated and theoretical profiles (MTF
+  exp(−3.44 (λf/r₀)^(5/3)), Fried 1966) and the Airy spot; λ/D versus λ/r₀, seeing 0.98 λ/r₀, instantaneous Strehl
+  ratio, number of speckles, coherence time. D from 5 cm to 8.2 m, r₀ from 3 to 40 cm at 500 nm, λ from 0.4 to
+  2.2 µm, wind.
+- SageMath: `outils/verif_anim/seeing_verif.sage` → `tests/seeing_sage.json` (spectrum constant and 6.88, exact mean
+  structure function of the screen, 0.976 λ/r₀, long exposure of a telescope, Airy limit); tests in
+  `tests/test_anim_cours.py`.
 - **JWST's Mirrors** (new animation `jwstmirrors`, telescopes; DU ECU “Waves and instruments” course, slides
   III.9-III.10): light path, segmented primary → secondary → tertiary → fine steering mirror → instruments, to scale
   (prescription of Table 2 of McElwain et al. 2023), a click on a mirror gives its role; paraxial focal lengths

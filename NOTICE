@@ -440,3 +440,30 @@ Animation propre à Coupole ; code, dessins et textes propres / Coupole's own an
     pupil.tab : obstruction 0,33, bras de 0,022 R, trois patins de 0,071 R.
 Non publié, déduit / not published, deduced: largeur des bras du secondaire, 0,125 m, déduite des 26,3 − 25,4 m²
 cachés (réglable dans l'animation) ; numérotation 1 à 18 des segments propre à Coupole.
+
+Seeing contre diffraction / Seeing versus Diffraction (coupole/modules/anim/turbulence.py, animations/seeing.py)
+--------------------------------------------------------------------------------------------------------------
+Animation propre à Coupole ; code, dessins et textes propres / Coupole's own animation. Méthodes et valeurs publiées
+(vérifiées par SageMath : outils/verif_anim/seeing_verif.sage → tests/seeing_sage.json) / published methods and values:
+  - D. L. Fried, « Optical resolution through a randomly inhomogeneous medium for very long and very short exposures »,
+    JOSA 56, 1372 (1966) : r₀, fonction de structure D(r) = 6,88 (r/r₀)^(5/3), FTM de pose longue
+    exp(−3,44 (λf/r₀)^(5/3)) ;
+  - R. J. Noll, « Zernike polynomials and atmospheric turbulence », JOSA 66, 207 (1976) : spectre de la phase
+    Φ(f) = 0,023 r₀^(−5/3) f^(−11/3) (constante exacte recalculée par Sage : 0,022 90) ;
+  - F. Roddier, « The effects of atmospheric turbulence in optical astronomy », Progress in Optics 19, 281 (1981) :
+    r₀ ∝ λ^(6/5), largeur de la pose longue ≈ 0,98 λ/r₀ (Sage : 0,975 9), temps de cohérence τ₀ = 0,314 r₀/v ;
+  - écran de phase par transformée de Fourier : B. L. McGlamery, Proc. SPIE 74, 225 (1976) ; sous-harmoniques :
+    R. G. Lane, A. Glindemann et J. C. Dainty, Waves in Random Media 2, 209 (1992), sous la forme de E. M. Johansson et
+    D. T. Gavel, Proc. SPIE 2200, 372 (1994) et de J. D. Schmidt, « Numerical Simulation of Optical Wave Propagation »,
+    SPIE Press (2010), § 9.3 ;
+  - nombre de tavelures ≈ (D/r₀)² : A. Labeyrie, A&A 6, 85 (1970) ;
+  - J₀ et J₁ : approximations rationnelles de Numerical Recipes (§ 6.5) ; Park-Miller (CACM 31, 1192, 1988).
+Valeurs du cours « Ondes et instruments » (transparents II.43 et suivants) : r₀ = 12 cm à 500 nm par défaut (seeing
+moyen de 0,85″ à Paranal), télescope du VLT de 8,2 m.
+Choix du modèle, non mesurés / modelling choices, not measured: une seule couche turbulente figée (hypothèse de Taylor),
+vent de 10 m·s⁻¹ par défaut (ordre de grandeur, réglable), échelle externe infinie (Kolmogorov pur), temps ralenti
+50 fois.  Limites de l'échantillonnage (calculées par Sage) : l'écran de 512 × 512 cases au pas de r₀/4, avec 5 × 8
+sous-harmoniques, donne en moyenne 89 à 94 % de 6,88 (r/r₀)^(5/3) jusqu'à 4 r₀ (la puissance au-delà de la fréquence
+de Nyquist manque) et 81 % au quart de l'écran ; au-delà de D/r₀ = 64, le champ de l'image est réduit (affiché).  Pour D < r₀, la pose longue simulée reste
+d'environ 10 % plus étroite que la théorie (le basculement d'ensemble, porté par les grandes échelles, est un peu
+sous-représenté).

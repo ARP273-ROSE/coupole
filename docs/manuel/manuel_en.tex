@@ -2171,6 +2171,32 @@ $\times$ array factor of the centres, to 2~\%), exact Strehl $|\sum e^{i\varphi_
 Maréchal, paraxial chain in exact rationals, strut width from the exact area of the strut--hexagon intersections.
 \capture{img/anim_jwstmirrors_pupille_en.png}{0.9}
 
+\paragraph{Seeing versus diffraction (unreleased).} \textbf{Seeing versus diffraction} (Telescopes), Coupole's own, for
+the “Waves and instruments” course (slides II.43 to II.49). A Kolmogorov phase screen is blown across the telescope (a
+single frozen layer: Taylor's hypothesis); time is slowed down 50 times (1~s of animation = 20~ms). The screen is made by
+the classic Fourier-transform method (McGlamery 1976): complex white noise weighted by $\sqrt{\Phi(f)}$,
+$\Phi(f)=0.0229\,r_0^{-5/3}f^{-11/3}$ (Noll 1976), on $512\times512$ cells with a step of $r_0/4$ (at least 32 and at
+most 256 cells across the diameter), plus $5\times8$ subharmonics for the large scales (Lane, Glindemann and Dainty
+1992). Four panels: the wavefront on the pupil (with the length $r_0$), the short exposure (an Airy spot that dances if
+$D<r_0$, speckles of size $\lambda/D$ if $D>r_0$; dotted circle: $1.22\,\lambda/D$), the long exposure that adds up the
+short ones (\emph{Clear the long exposure} button), and the mean profiles: simulated long exposure, theoretical long
+exposure (telescope MTF $\times\exp[-3.44(\lambda f/r_0)^{5/3}]$, Fried 1966) and diffraction alone. Settings: $D$ from
+5~cm to 8.2~m, $r_0$ at 500~nm from 3 to 40~cm (12~cm by default, the course value), $\lambda$ from 0.4 to 2.2~µm
+($r_0\propto\lambda^{6/5}$), wind, logarithmic scale, \emph{New turbulence screen}. Values: $r_0$ at $\lambda$, regime
+($D/r_0$), $\lambda/D$ and $1.22\,\lambda/D$, $\lambda/r_0$ and the seeing $0.98\,\lambda/r_0$, theoretical and
+simulated full widths at half maximum of the long exposure, instantaneous Strehl ratio, number of speckles
+$\approx(D/r_0)^2$, coherence time $\tau_0=0.314\,r_0/v$ (Roddier 1981), sampling (beyond $D/r_0=64$ the image field is
+reduced, and the animation says so).
+\capture{img/anim_seeing_en.png}{0.9}
+Checked with SageMath (\texttt{seeing\_verif.sage}): the constant $0.0229$ and the $6.88$ of $D(r)=6.88\,(r/r_0)^{5/3}$
+(integral of $\Phi$); the \emph{exact mean} structure function of the animation's screen, $89$ to $94$~\% of
+$6.88\,(r/r_0)^{5/3}$ up to $4\,r_0$ (what is missing lies beyond the Nyquist frequency) and $81$~\% at a quarter of the
+screen; the width of the long exposure for $D\gg r_0$, $0.976\,\lambda/r_0$; the long exposure of a telescope for $D/r_0$
+from $0.001$ to 68 and its Airy limit for $D\ll r_0$; the random draws. Simulated long exposures meet the theory within a
+few per cent when $D\gg r_0$ (after enough exposures: the overall tilt converges slowly); for $D<r_0$, where the width
+comes mostly from that tilt, carried by the large scales, the simulation stays about 10~\% narrower.
+\capture{img/anim_seeing_petit_en.png}{0.9}
+
 
 \paragraph{Sidereal time and hour angle: the southern hemisphere.} The hour angle arc is shown by default (a choice
 already made is kept). The “What to look for” card has an \emph{In the southern hemisphere} box:

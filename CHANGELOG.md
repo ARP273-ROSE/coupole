@@ -4,6 +4,16 @@ Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
 ## Non publié
 
+- **Seeing contre diffraction** (nouvelle animation `seeing`, télescopes ; cours DU ECU « Ondes et instruments »,
+  transparents II.43-II.49) : un écran de phase de Kolmogorov (FFT de 512 × 512 et 5 × 8 sous-harmoniques, méthode
+  de McGlamery 1976 et Lane et al. 1992) passe devant le télescope, poussé par le vent (turbulence figée de Taylor) ;
+  pose courte (tache d'Airy qui danse si D < r₀, tavelures si D > r₀), pose longue qui les accumule, profils simulé
+  et théorique (FTM exp(−3,44 (λf/r₀)^(5/3)), Fried 1966) et tache d'Airy ; λ/D contre λ/r₀, seeing 0,98 λ/r₀,
+  rapport de Strehl instantané, nombre de tavelures, temps de cohérence. D de 5 cm à 8,2 m, r₀ de 3 à 40 cm à
+  500 nm, λ de 0,4 à 2,2 µm, vent.
+- SageMath : `outils/verif_anim/seeing_verif.sage` → `tests/seeing_sage.json` (constante du spectre et 6,88, fonction
+  de structure moyenne exacte de l'écran, 0,976 λ/r₀, pose longue d'un télescope, limite d'Airy) ; tests dans
+  `tests/test_anim_cours.py`.
 - **Les miroirs du JWST** (nouvelle animation `jwstmirrors`, télescopes ; cours DU ECU « Ondes et instruments »,
   transparents III.9-III.10) : trajet de la lumière, primaire segmenté → secondaire → tertiaire → miroir de pointage
   fin → instruments, à l'échelle (prescription du tableau 2 de McElwain et al. 2023), un clic sur un miroir donne son

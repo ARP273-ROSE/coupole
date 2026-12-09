@@ -1097,6 +1097,8 @@ from .textes_synthese import ANIM_SYNTHESE  # noqa: E402  (synthèse d'ouverture
 TEXTES.update({k: _t(*v) for k, v in ANIM_SYNTHESE.items()})
 from .textes_jwst import ANIM_JWST  # noqa: E402  (les miroirs du JWST)
 TEXTES.update({k: _t(*v) for k, v in ANIM_JWST.items()})
+from .textes_seeing import ANIM_SEEING  # noqa: E402  (seeing contre diffraction)
+TEXTES.update({k: _t(*v) for k, v in ANIM_SEEING.items()})
 
 for _cle, _fr, _en in (('buenos_aires', 'Buenos Aires', 'Buenos Aires'), ('lima', 'Lima', 'Lima'),
                        ('casablanca', 'Casablanca', 'Casablanca'), ('monrovia', 'Monrovia', 'Monrovia'),

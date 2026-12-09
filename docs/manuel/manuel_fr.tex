@@ -2254,6 +2254,33 @@ $|\sum e^{i\varphi_k}|^2/18^2$ de segments en piston et Maréchal, chaîne parax
 bras par l'aire exacte des intersections bras--hexagones.
 \capture{img/anim_jwstmirrors_pupille_fr.png}{0.9}
 
+\paragraph{Seeing contre diffraction (non publié).} \textbf{Seeing contre diffraction} (Télescopes), propre à Coupole,
+pour le cours « Ondes et instruments » (transparents II.43 à II.49). Un écran de phase de Kolmogorov passe devant le
+télescope, poussé par le vent (une couche figée : hypothèse de Taylor) ; le temps est ralenti 50 fois (1~s d'animation
+= 20~ms). L'écran est fabriqué par la méthode classique de la transformée de Fourier (McGlamery 1976) : bruit blanc
+complexe pondéré par $\sqrt{\Phi(f)}$, $\Phi(f)=0{,}0229\,r_0^{-5/3}f^{-11/3}$ (Noll 1976), sur $512\times512$ cases
+au pas de $r_0/4$ (au moins 32 et au plus 256 cases sur le diamètre), plus $5\times8$ sous-harmoniques pour les grandes
+échelles (Lane, Glindemann et Dainty 1992). Quatre panneaux : le front d'onde sur la pupille (avec la longueur $r_0$),
+la pose courte (tache d'Airy qui danse si $D<r_0$, tavelures de taille $\lambda/D$ si $D>r_0$ ; cercle pointillé :
+$1{,}22\,\lambda/D$), la pose longue qui accumule les poses courtes (bouton \emph{Effacer la pose longue}), et les
+profils moyens : pose longue simulée, pose longue théorique (FTM du télescope $\times\exp[-3{,}44(\lambda f/r_0)^{5/3}]$,
+Fried 1966) et diffraction seule. Réglages : $D$ de 5~cm à 8,2~m, $r_0$ à 500~nm de 3 à 40~cm (12~cm par défaut, la
+valeur du cours), $\lambda$ de 0,4 à 2,2~µm ($r_0\propto\lambda^{6/5}$), vent, échelle logarithmique, \emph{Nouvel
+écran de turbulence}. Valeurs : $r_0$ à $\lambda$, régime ($D/r_0$), $\lambda/D$ et $1{,}22\,\lambda/D$, $\lambda/r_0$ et
+le seeing $0{,}98\,\lambda/r_0$, largeurs à mi-hauteur théorique et simulée de la pose longue, rapport de Strehl
+instantané, nombre de tavelures $\approx(D/r_0)^2$, temps de cohérence $\tau_0=0{,}314\,r_0/v$ (Roddier 1981),
+échantillonnage (au-delà de $D/r_0=64$, le champ de l'image est réduit et l'animation le dit).
+\capture{img/anim_seeing_fr.png}{0.9}
+Contrôlé sous SageMath (\texttt{seeing\_verif.sage}) : la constante $0{,}0229$ et le $6{,}88$ de $D(r)=6{,}88\,(r/r_0)^{5/3}$
+(intégrale de $\Phi$) ; la fonction de structure \emph{moyenne exacte} de l'écran de l'animation, $89$ à $94$~\% de
+$6{,}88\,(r/r_0)^{5/3}$ jusqu'à $4\,r_0$ (ce qui manque est au-delà de la fréquence de Nyquist) et $81$~\% au quart de
+l'écran ; la largeur de la pose longue pour $D\gg r_0$, $0{,}976\,\lambda/r_0$ ; la pose longue d'un télescope pour
+$D/r_0$ de $0{,}001$ à 68 et sa limite d'Airy pour $D\ll r_0$ ; les tirages. Les poses longues simulées rejoignent la
+théorie à quelques pour cent quand $D\gg r_0$ (après assez de poses : le basculement d'ensemble converge lentement) ;
+pour $D<r_0$, où la largeur vient surtout de ce basculement, porté par les grandes échelles, la simulation reste environ
+10~\% plus étroite.
+\capture{img/anim_seeing_petit_fr.png}{0.9}
+
 
 \paragraph{Temps sidéral et angle horaire : l'hémisphère Sud.} L'arc de l'angle horaire est affiché par défaut (un
 choix déjà fait est gardé). La fiche « Ce qu'il faut voir » porte un encadré \emph{Dans l'hémisphère Sud} :
