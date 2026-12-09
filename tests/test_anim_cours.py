@@ -2037,7 +2037,10 @@ def test_foyers_interface(app_qt):
     assert v['Focale équivalente'].startswith('399 m') and v['Transmission des miroirs Rⁿ'].startswith('60,6 %')
     assert not a.image(700, 900).isNull()
     a.montage.setCurrentIndex(a.montage.findData('combinaisons'))
-    assert not a.latitude.isEnabled() and a.champ.isEnabled()
+    # réglages sans effet : masqués (pas grisés) ; M2 masqué pour le Newton
+    assert a.latitude.isHidden() and not a.champ.isHidden() and a.foyer._boite.isHidden()
+    assert not a.ecart.isHidden() and not a.decentre.isHidden()
+    assert dict(a.valeurs())['M2 déplacé'].startswith('à sa place')
     v = dict(a.valeurs())
     assert v['Coniques K₁, K₂'] == 'K₁ = −1,00469 ; K₂ = −1,66926 (publiées, VLT Report 58)'
     assert v['Étalement au meilleur plan pour ce champ'].startswith('4,4 µm = 0,008″')
@@ -2049,8 +2052,11 @@ def test_foyers_interface(app_qt):
     a.combinaison.setCurrentIndex(a.combinaison.findData('newton'))
     a.champ.setValue(10.0)
     assert dict(a.valeurs())['Coma d’un paraboloïde 3θ/(16 N²)'] == '34,72″'
+    assert a.ecart.isHidden() and a.decentre.isHidden()
     a.montage.setCurrentIndex(a.montage.findData('rotation'))
     a.foyer.setCurrentIndex(a.foyer.findData('nasmyth'))
+    assert a.champ.isHidden() and a.combinaison._boite.isHidden() and a.revetement._boite.isHidden()
+    assert not a.latitude.isHidden() and not a.foyer._boite.isHidden()
     v = dict(a.valeurs())
     assert v['Vitesse en ce moment'] == '24,70″ par seconde, soit 24,70° par heure'
     assert v['Rotation pendant la pose'] == '25,45° en 60 min'
@@ -2068,6 +2074,78 @@ def test_foyers_interface(app_qt):
         assert time.perf_counter() - t0 < 0.1, m
     a.reinitialiser()
     assert a.montage.currentData() == 'foyers' and a.declinaison.value() == -40.0
+
+
+
+def test_foyers_m2_deplace_contre_sage():
+    """M2 écarté ou décentré : foyer paraxial (rationnels exacts), éventail au plan nominal et au meilleur plan,
+    déplacement de l'image (tracé en 100 bits, Sage)."""
+    from coupole.modules.anim import trains_miroirs as T
+    s = sage('foyers')['m2']
+    for ec, v in s['foyer_deplace_mm'].items():
+        assert 1000.0 * T.foyer_deplace('rc', float(ec)) == pytest.approx(v, abs=1e-9)
+    assert T.foyer_deplace('newton', 0.01) == 0.0
+    # 1 + m² ≈ 70 ; M2 écarté de 28,2 mm : le foyer arrive au Cassegrain du VLT (à 4 mm près)
+    assert 70.0 < s['un_plus_m2'] < 71.0 and abs(s['cass_par_m2_mm']) < 4.0
+    for c in s['cas']:
+        args = (c['comb'], c['champ'], c['ecart'], c['decentre'])
+        e = T.eventail(*args)
+        assert 1000.0 * e['image'] == pytest.approx(c['image_mm'], abs=1e-6)
+        assert 1e6 * e['etalement'] == pytest.approx(c['etalement_um'], abs=1e-5)
+        assert 1e6 * e['etalement_net'] == pytest.approx(c['etalement_net_um'], abs=1e-5)
+        assert 1000.0 * e['mise_au_point'] == pytest.approx(c['mise_au_point_mm'], abs=1e-6)
+        dx = T.image_paraxiale(*args) - T.image_paraxiale(c['comb'], c['champ'])
+        assert 1000.0 * dx == pytest.approx(c['deplacement_image_mm'], abs=1e-6)
+    # sans déplacement, rien ne change (mêmes valeurs qu'avant les réglages de M2)
+    assert T.eventail('rc', 10.0, 0.0, 0.0) == T.eventail('rc', 10.0)
+
+
+def test_foyers_image_de_l_etoile():
+    """Le point dessiné est l'image de l'étoile : les rayons de l'éventail y convergent (étalement minimal près de ce
+    plan), hors de l'axe à θ ≠ 0 ; il suit le foyer quand M2 est écarté."""
+    import math as m
+    from coupole.modules.anim import trains_miroirs as T
+    for comb, th, ec in (('rc', 10.0, 0.0), ('cassegrain', 15.0, 0.0), ('rc', 10.0, 0.0282), ('rc', 5.0, -0.02),
+                         ('newton', 10.0, 0.0)):
+        e = T.eventail(comb, th, ec)
+        x, y = T.image_etoile(comb, th, ec, 0.0, e)
+        t = th / 60.0 * m.pi / 180.0
+
+        def etalement(yp):
+            xs = []
+            for p in e['p']:
+                pts, _ = T.tracer(comb, p, t, ec)
+                (xa, ya), (xb, yb) = pts[-2], pts[-1]
+                xs.append(xb + (yp - yb) * (xb - xa) / (yb - ya))
+            return max(xs) - min(xs), sum(xs) / len(xs)
+        w0, xm = etalement(y)
+        assert xm == pytest.approx(x, abs=1e-12)
+        for dy in (-0.05, 0.05):                       # 5 cm de part et d'autre : plus étalé
+            assert etalement(y + dy)[0] > w0
+        assert x == pytest.approx(T.focale(comb, ec) * t, abs=0.003)   # f θ : hors de l'axe, pas au foyer sur l'axe
+    y0 = T.image_etoile('rc', 0.0)[1]
+    assert T.image_etoile('rc', 0.0, 0.0282)[1] - y0 == pytest.approx(T.foyer_deplace('rc', 0.0282), rel=0.03)
+
+
+def test_foyers_etiquettes_dans_leur_cadre(app_qt):
+    """Étiquettes des foyers (VLT) et de l'image de l'étoile : dans leur cadre, jamais sur le cadre voisin (le « foyer
+    Nasmyth » débordait sur le graphique des transmissions), à 1000 et 1366 px de large."""
+    from coupole.modules.anim import dessin
+    from coupole.modules.anim.animations.foyers import Foyers
+    a = Foyers()
+    for m, regl in (('foyers', {'foyer': 'nasmyth'}), ('foyers', {'foyer': 'coude'}), ('foyers', {'foyer': 'cassegrain'}),
+                    ('combinaisons', {'combinaison': 'rc'}), ('combinaisons', {'combinaison': 'newton'})):
+        a.montage.setCurrentIndex(a.montage.findData(m))
+        for k, v in regl.items():
+            w = getattr(a, k)
+            w.setCurrentIndex(w.findData(v))
+        for l, h in ((1000, 330), (1366, 640), (700, 900)):
+            assert not a.image(l, h).isNull()
+            panneaux = [t['panneau'] for t in dessin.titres_poses()]
+            assert len(panneaux) == 2
+            for bx, by, bw, bh in dessin.etiquettes_posees():
+                assert any(px - 1 <= bx and bx + bw <= px + pw + 1 and py - 1 <= by and by + bh <= py + ph + 1
+                           for px, py, pw, ph in panneaux), (m, regl, l, h, (bx, by, bw, bh), panneaux)
 
 
 # ---------------------------------------------------------------- optique adaptative et étoile laser

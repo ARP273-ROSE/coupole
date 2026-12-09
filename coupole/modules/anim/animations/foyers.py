@@ -49,6 +49,30 @@ def degres_texte(x: float) -> str:
     return '%s°' % nombre(x, 1)
 
 
+def signe_texte(x: float, dec: int) -> str:
+    """Nombre signé (« +1,5 », « −1,5 », « 0,0 »)."""
+    v = nombre(x, dec)
+    return v if v.startswith('−') or v.startswith('-') or float(round(x, dec)) == 0.0 else '+' + v
+
+
+def etiquette_cadre(p, r, x, y, s, cle, dessous=False, gauche=False):
+    """Étiquette d'un point (x, y) gardée dans le cadre r : au-dessus à droite (ou en dessous, ou à gauche, si demandé),
+    de l'autre côté si elle déborderait du cadre."""
+    fm = p.fontMetrics()
+    w, h = fm.horizontalAdvance(s) + 6, fm.height() + 2
+    a_droite, a_gauche = x + 8, x - 8 - w
+    if gauche:
+        xl = a_gauche if a_gauche >= r.left() + 2 else a_droite
+    else:
+        xl = a_droite if a_droite + w <= r.right() - 2 else a_gauche
+    dessus, sous = y - 8 - h, y + 8
+    if dessous:
+        yl = sous if sous + h <= r.bottom() - 2 else dessus
+    else:
+        yl = dessus if dessus >= r.top() + 2 else sous
+    dessin.texte(p, xl + 3, yl + 1 + fm.ascent(), s, cle, centre=False, fond=True)
+
+
 class Foyers(Animation):
     ID = 'telescopefoci'
     ANIMEE = False
@@ -61,25 +85,50 @@ class Foyers(Animation):
         self.combinaison = self.choix('combinaison', [('anim_telescopefoci_c_' + k, k) for k in T.COMBINAISONS],
                                       'rc')
         self.champ = self.curseur('champ', 0.0, 15.0, 10.0, dec=1, unite='′')
+        self.ecart = self.curseur('ecart', -1000.0 * T.ECART_MAX, 1000.0 * T.ECART_MAX, 0.0, dec=1, unite='mm')
+        self.decentre = self.curseur('decentre', -1000.0 * T.DECENTRE_MAX, 1000.0 * T.DECENTRE_MAX, 0.0, dec=1,
+                                     unite='mm')
         self.latitude = self.curseur('latitude', -89.0, 89.0, -24.62, dec=2, unite='°')
         self.declinaison = self.curseur('declinaison', -89.0, 89.0, -40.0, dec=1, unite='°')
         self.horaire = self.curseur('horaire', -6.0, 6.0, 1.0, dec=2, unite='h')
         self.pose = self.curseur('pose', 1.0, 180.0, 60.0, dec=0, unite='min')
         self.montage.currentIndexChanged.connect(self._reglages_utiles)
+        self.combinaison.currentIndexChanged.connect(self._reglages_utiles)
         self._reglages_utiles()
 
     def m(self) -> str:
         return self.montage.currentData()
 
+    def _m2(self) -> tuple:
+        """(écartement, décentrement) de M2 en m ; nuls pour le Newton (miroir plan : sans effet sur l'image)."""
+        if self.combinaison.currentData() == 'newton':
+            return 0.0, 0.0
+        return self.ecart.value() / 1000.0, self.decentre.value() / 1000.0
+
     def _reglages_utiles(self, *_):
-        """Réglages sans effet dans le montage choisi : grisés."""
+        """Réglages sans effet dans le montage choisi : masqués (comme dans le JWST), pas grisés (un réglage grisé ne
+        dit pas pourquoi).  Disposition suspendue pendant la bascule, puis une seule mise en place."""
         m = self.m()
-        self.foyer._boite.setEnabled(m != 'combinaisons')
-        self.revetement._boite.setEnabled(m == 'foyers')
-        self.combinaison._boite.setEnabled(m == 'combinaisons')
-        self.champ.setEnabled(m == 'combinaisons')
-        for w in (self.latitude, self.declinaison, self.horaire, self.pose):
-            w.setEnabled(m == 'rotation')
+        cle = (m, self.combinaison.currentData())
+        if getattr(self, '_montre', None) == cle:
+            return
+        self._montre = cle
+        lay = self.layout()
+        if lay is not None:
+            lay.setEnabled(False)
+        try:
+            self.foyer._boite.setVisible(m != 'combinaisons')
+            self.revetement._boite.setVisible(m == 'foyers')
+            self.combinaison._boite.setVisible(m == 'combinaisons')
+            self.champ.setVisible(m == 'combinaisons')
+            for w in (self.ecart, self.decentre):
+                w.setVisible(m == 'combinaisons' and self.combinaison.currentData() != 'newton')
+            for w in (self.latitude, self.declinaison, self.horaire, self.pose):
+                w.setVisible(m == 'rotation')
+        finally:
+            if lay is not None:
+                lay.setEnabled(True)
+                lay.activate()
 
     # ------------------------------------------------------------ valeurs
     def valeurs(self):
@@ -128,14 +177,15 @@ class Foyers(Animation):
 
     def _eventail(self):
         c = self.combinaison.currentData()
-        return T.eventail(c, self.champ.value())
+        return T.eventail(c, self.champ.value(), *self._m2())
 
     def _valeurs_combinaisons(self):
         c = self.combinaison.currentData()
         th = self.champ.value()
         k1, k2 = T.coniques(c)
         r1, r2 = T.rc_troisieme_ordre()
-        f = T.focale(c)
+        ec, de = self._m2()
+        f = T.focale(c, ec)
         fd = f / T.D_EFF
         e = self._eventail()
         sec = lambda x: x / f * T.SEC_PAR_RAD    # noqa: E731
@@ -145,8 +195,10 @@ class Foyers(Animation):
             con = tr('anim_telescopefoci_coniques_cassegrain', k2=nombre(k2, 5))
         else:
             con = tr('anim_telescopefoci_coniques_rc', k1=nombre(k1, 5), k2=nombre(k2, 5))
-        coma = (tr('anim_telescopefoci_coma_corrigee') if c == 'rc'
-                else '%s″' % nombre(T.coma_parabole_sec(th, fd), 2))
+        if c != 'rc':
+            coma = '%s″' % nombre(T.coma_parabole_sec(th, fd), 2)
+        else:
+            coma = tr('anim_telescopefoci_coma_corrigee' + ('_decentre' if de != 0.0 else ''))
         return [(tr('anim_telescopefoci_v_combinaison'), tr('anim_telescopefoci_comb_' + c)),
                 (tr('anim_telescopefoci_v_coniques'), con),
                 (tr('anim_telescopefoci_v_rc3'), tr('anim_telescopefoci_rc3', k1=nombre(r1, 5), k2=nombre(r2, 5))),
@@ -156,9 +208,21 @@ class Foyers(Animation):
                 (tr('anim_telescopefoci_v_etalement'),
                  tr('anim_telescopefoci_etalement', u=nombre(1e6 * e['etalement'], 1), s=nombre(sec(e['etalement']), 3))),
                 (tr('anim_telescopefoci_v_etalement_net'),
-                 tr('anim_telescopefoci_etalement_net', u=nombre(1e6 * e['etalement_net'], 1),
-                    s=nombre(sec(e['etalement_net']), 3), z=nombre(1000.0 * e['mise_au_point'], 1))),
-                (tr('anim_telescopefoci_v_coma'), coma)]
+                 tr('anim_telescopefoci_etalement_net' + ('_m2' if (ec, de) != (0.0, 0.0) else ''),
+                    u=nombre(1e6 * e['etalement_net'], 1), s=nombre(sec(e['etalement_net']), 3),
+                    z=nombre(1000.0 * e['mise_au_point'], 1))),
+                (tr('anim_telescopefoci_v_coma'), coma),
+                (tr('anim_telescopefoci_v_m2'), self._texte_m2(c, ec, de))]
+
+    def _texte_m2(self, c, ec, de):
+        if c == 'newton':
+            return tr('anim_telescopefoci_m2_newton')
+        if (ec, de) == (0.0, 0.0):
+            return tr('anim_telescopefoci_m2_place')
+        th = self.champ.value()
+        dx = T.image_paraxiale(c, th, ec, de) - T.image_paraxiale(c, th)
+        return tr('anim_telescopefoci_m2', e=signe_texte(1000.0 * ec, 1), d=signe_texte(1000.0 * de, 1),
+                  f=signe_texte(1000.0 * T.foyer_deplace(c, ec), 1), x=signe_texte(1000.0 * dx, 2))
 
     def _valeurs_rotation(self):
         k = self.foyer.currentData()
@@ -271,13 +335,17 @@ class Foyers(Animation):
         p.restore()
         for nom, x, y in etiquettes:
             dessin.texte(p, ax.px(x), ax.py(y), nom, 'texte', fond=True)
-        dessin.etiquette(p, ax.px(fx), ax.py(fy) - 8, tr('anim_telescopefoci_n_' + k), 'accent2')
+        etiquette_cadre(p, ax.r, ax.px(fx), ax.py(fy), tr('anim_telescopefoci_n_' + k), 'accent2')
 
     def _transmissions(self, p, r):
         if r.width() < 60 or r.height() < 60:
             return
         ax = Axes(r, 0.0, 4.0, 0.0, 1.22, marges=(46, 6, 10, 30)).avec(p)
-        ax.fond(p, tr('anim_telescopefoci_axe_foyers'), tr('anim_telescopefoci_axe_transmission'),
+        # noms des barres plus larges qu'une colonne (iPad, téléphone) : sur deux rangs, sans titre d'axe
+        fm = p.fontMetrics()
+        serre = max(fm.horizontalAdvance(tr('anim_telescopefoci_barre_' + k, n=T.N_MIROIRS[k])) for k in T.FOYERS) \
+            + 6 > ax.px(1.0) - ax.px(0.0)
+        ax.fond(p, '' if serre else tr('anim_telescopefoci_axe_foyers'), tr('anim_telescopefoci_axe_transmission'),
                 fmt_x=lambda v: '', fmt_y=lambda v: '%s %%' % nombre(100 * v, 0) if v <= 1.0001 else '', n_x=4)
         rv = self.revetement.currentData()
         sel = self.foyer.currentData()
@@ -292,7 +360,8 @@ class Foyers(Animation):
                 if k2 != rv:
                     dessin.disque(p, ax.px(i + 0.5), ax.py(T.transmission(r2, n)), 2.5, 'doux')
             dessin.texte(p, ax.px(i + 0.5), ax.py(t) - 8, '%s %%' % nombre(100.0 * t, 1), 'texte', fond=True)
-            dessin.texte(p, ax.px(i + 0.5), ax.r.bottom() + 11, tr('anim_telescopefoci_barre_' + k, n=n), 'doux')
+            dessin.texte(p, ax.px(i + 0.5), ax.r.bottom() + (24 if serre and i % 2 else 11),
+                         tr('anim_telescopefoci_barre_' + k, n=n), 'doux')
         xl = ax.r.left() + 8
         dessin.texte(p, xl, ax.r.top() + 12, tr('anim_telescopefoci_legende_barres'), 'accent1', centre=False,
                      fond=True)
@@ -302,24 +371,33 @@ class Foyers(Animation):
         if r.width() < 60 or r.height() < 60:
             return
         c = self.combinaison.currentData()
-        th = math.radians(self.champ.value() / 60.0)
+        champ = self.champ.value()
+        th = math.radians(champ / 60.0)
+        ec, de = self._m2()
+        e = self._eventail()
+        xi, yi = T.image_etoile(c, champ, ec, de, e)      # repère déplié : là où les rayons convergent
+        plan = T.R1 / 2.0 if c == 'newton' else T.chaine()['y_foyer']
         if c == 'newton':
             ax = axes_egales(r, -4.6, 6.2, -0.8, 15.2).avec(p)
         else:
-            ax = axes_egales(r, -4.6, 4.6, -5.2, 14.0).avec(p)
+            ax = axes_egales(r, -4.6, 4.6, min(-6.0, yi - 1.8), 14.0).avec(p)
         ax.fond(p, tr('anim_telescopefoci_axe_x'), tr('anim_telescopefoci_axe_y'), grille=False,
                 fmt_x=lambda v: nombre(v, 0), fmt_y=lambda v: nombre(v, 0))
         k1, k2 = T.coniques(c)
         yd = T.R1 / 2.0 - T.NEWTON_DIAGONAL
+        bas = min(plan, yi)                    # les rayons vont jusqu'au plus bas du plan nominal et de l'image
         p.save()
         p.setClipRect(ax.r)
         for i, hh in enumerate(HAUTEURS):
-            pts, _ = T.tracer(c, hh, th)
+            pts, _ = T.tracer(c, hh, th, ec, de)
             if c == 'newton':
                 (xa, ya), (xb, yb) = pts[1], pts[2]
                 t = (ya - xa - yd) / ((ya - xa - yd) - (yb - xb - yd))
                 xm, ym = xa + t * (xb - xa), ya + t * (yb - ya)
                 pts = [pts[0], pts[1], (xm, ym), (yb - yd, xb + yd)]
+            elif bas < plan:
+                (xa, ya), (xb, yb) = pts[-2], pts[-1]
+                pts = pts[:-1] + [(xa + (bas - ya) * (xb - xa) / (yb - ya), bas)]
             for j in range(len(pts) - 1):
                 p.setPen(dessin.stylo(COULEURS[min(j, len(COULEURS) - 1)], 1.1, 0.8))
                 self._ligne(p, ax, pts[j], pts[j + 1])
@@ -332,22 +410,46 @@ class Foyers(Animation):
         if c == 'newton':
             demi = 1.5                         # le faisceau fait ± 1,39 m à la hauteur du plan
             self._ligne(p, ax, (-demi, yd - demi), (demi, yd + demi))
-            fx, fy = T.NEWTON_DIAGONAL, yd
+            fx, fy = T.NEWTON_DIAGONAL, yd                  # foyer sur l'axe, replié
+            ix, iy = yi - yd, xi + yd                       # image de l'étoile, repliée par le plan diagonal
         else:
             xs = [-T.D_M2 / 2 + T.D_M2 * i / 20 for i in range(21)]
             for i in range(20):
-                self._ligne(p, ax, (xs[i], T.DISTANCE_M1_M2 + T.fleche(xs[i], T.R2, k2)),
-                            (xs[i + 1], T.DISTANCE_M1_M2 + T.fleche(xs[i + 1], T.R2, k2)))
-            fx, fy = 0.0, T.chaine()['y_foyer']
-        dessin.disque(p, ax.px(fx), ax.py(fy), 4.0, 'accent2')
+                self._ligne(p, ax, (de + xs[i], T.DISTANCE_M1_M2 + ec + T.fleche(xs[i], T.R2, k2)),
+                            (de + xs[i + 1], T.DISTANCE_M1_M2 + ec + T.fleche(xs[i + 1], T.R2, k2)))
+            # le plan focal nominal (le détecteur), qui ne bouge pas avec M2
+            p.setPen(dessin.stylo('doux', 1.2, 0.8, pointille=True))
+            self._ligne(p, ax, (-0.9, plan), (1.2, plan))
+            fx, fy = 0.0, plan
+            ix, iy = xi, yi
+        p.setPen(dessin.stylo('doux', 1.4, 0.9))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawEllipse(ax.pt(fx, fy), 4.0, 4.0)
+        dessin.disque(p, ax.px(ix), ax.py(iy), 4.0, 'accent2')
         p.restore()
-        dessin.etiquette(p, ax.px(fx), ax.py(fy) - 8, tr('anim_telescopefoci_le_foyer'), 'accent2')
+        # étiquettes : l'image de l'étoile au-dessus, le foyer sur l'axe en dessous à gauche, le détecteur au bout des
+        # tirets
+        etiquette_cadre(p, ax.r, ax.px(ix), ax.py(iy),
+                        tr('anim_telescopefoci_image_etoile', t=nombre(champ, 1)), 'accent2',
+                        dessous=c != 'newton' and iy < plan - 0.3)       # image passée sous le détecteur
+        etiquette_cadre(p, ax.r, ax.px(fx), ax.py(fy), tr('anim_telescopefoci_n_axe'), 'doux', dessous=True,
+                        gauche=True)
+        if c != 'newton':
+            fm = p.fontMetrics()
+            dessin.texte(p, ax.px(1.2) + 6, ax.py(plan) + fm.ascent() / 2 - 1, tr('anim_telescopefoci_n_detecteur'),
+                         'doux', centre=False, fond=True)
 
     def _eventail_graphe(self, p, r):
         if r.width() < 60 or r.height() < 60:
             return
         e = self._eventail()
-        mx = max(1.0, 1.15e6 * max(max(abs(v) for v in e['eps']), max(abs(v) for v in e['residus'])))
+        m_eps = max(abs(v) for v in e['eps'])
+        m_res = max(abs(v) for v in e['residus'])
+        # M2 déplacé : la défocalisation écrase le reste ; les résidus sont alors agrandis (× 10ⁿ, dit en légende)
+        loupe = 1.0
+        if self._m2() != (0.0, 0.0) and m_res > 0 and m_eps / m_res >= 10.0:
+            loupe = 10.0 ** math.floor(math.log10(m_eps / m_res))
+        mx = max(1.0, 1.15e6 * max(m_eps, loupe * m_res))
         ax = Axes(r, -T.PUPILLE_MAX, T.PUPILLE_MAX, -mx, mx, marges=(56, 6, 10, 30)).avec(p)
         ax.fond(p, tr('anim_telescopefoci_axe_pupille'), tr('anim_telescopefoci_axe_eps'),
                 fmt_x=lambda v: nombre(v, 0))
@@ -355,14 +457,16 @@ class Foyers(Animation):
         for s in (-1.0, 1.0):
             moitie = [(pp, 1e6 * v) for pp, v in zip(e['p'], e['eps']) if pp * s > 0]
             ax.courbe(moitie, 'accent2', 1.5, 0.9, pointille=True)
-            moitie = [(pp, 1e6 * v) for pp, v in zip(e['p'], e['residus']) if pp * s > 0]
+            moitie = [(pp, 1e6 * loupe * v) for pp, v in zip(e['p'], e['residus']) if pp * s > 0]
             ax.courbe(moitie, 'accent1', 2.2)
             ax.points(moitie, 'accent1', 1.8, 0.9)
         xl = ax.r.left() + 8
         dessin.texte(p, xl, ax.r.top() + 12, tr('anim_telescopefoci_legende_paraxial'), 'accent2', centre=False,
                      fond=True)
-        dessin.texte(p, xl, ax.r.top() + 30, tr('anim_telescopefoci_legende_meilleur'), 'accent1', centre=False,
-                     fond=True)
+        meilleur = tr('anim_telescopefoci_legende_meilleur')
+        if loupe > 1.0:
+            meilleur = tr('anim_telescopefoci_legende_loupe', t=meilleur, k=nombre(loupe, 0))
+        dessin.texte(p, xl, ax.r.top() + 30, meilleur, 'accent1', centre=False, fond=True)
 
     def _courbes_rotation(self, p, r, taux: bool):
         if r.width() < 60 or r.height() < 60:

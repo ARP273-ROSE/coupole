@@ -72,7 +72,11 @@ out['obstruction'] = float((R('1.116') / 8) ** 2)
 
 # ---------------------------------------------------------------- (4) tracé exact de rayons méridiens
 # surface : x² − 2 R w + (1 + K) w² = 0, w = y − sommet ; rayon x = px + t ux, y = py + t uy.
-def intersecte(px, py, ux, uy, sommet, Rc, K):
+def intersecte(px, py, ux, uy, sommet, Rc, K, decal=0):
+    """Axe de la conique à l'abscisse `decal` (M2 décentré)."""
+    if decal:
+        x, y, vx, vy = intersecte(px - decal, py, ux, uy, sommet, Rc, K)
+        return x + decal, y, vx, vy
     t = polygen(R, 't')
     w = (py - sommet) + t * uy
     pol = (px + t * ux) ** 2 - 2 * Rc * w + (1 + K) * w ** 2
@@ -95,8 +99,9 @@ K1_3, K2_3 = (-1 - 2 * (1 + beta) / (m_ ** 2 * (m_ - beta)),
               -((m_ + 1) / (m_ - 1)) ** 2 - 2 * m_ * (m_ + 1) / ((m_ - beta) * (m_ - 1) ** 3))
 K2_CLASS = -((m_ + 1) / (m_ - 1)) ** 2
 Y0 = R(D12) + 1
-def image_x(comb, p, theta, k1=None, k2=None):
-    """Abscisse au plan focal paraxial du rayon de hauteur p sur la pupille (angle de champ θ en radians)."""
+def image_x(comb, p, theta, k1=None, k2=None, ec=0, de=0):
+    """Abscisse au plan focal paraxial (nominal) du rayon de hauteur p sur la pupille (angle de champ θ en radians) ;
+    M2 écarté de ec et décentré de de (m)."""
     ux, uy = sin(theta), -cos(theta)
     px = p - Y0 * tan(theta)
     if comb == 'newton':
@@ -105,7 +110,7 @@ def image_x(comb, p, theta, k1=None, k2=None):
     else:
         a1, a2 = {'cassegrain': (-1, K2_CLASS), 'rc': (K1_PUB, K2_PUB)}.get(comb, (k1, k2))
         x, y, vx, vy = intersecte(px, Y0, ux, uy, 0, R(R1), a1)
-        x, y, vx, vy = intersecte(x, y, vx, vy, R(D12), R(R2), a2)
+        x, y, vx, vy = intersecte(x, y, vx, vy, R(D12) + R(ec), R(R2), a2, R(de))
         plan = R(n_['z_foyer'])
     return x + (plan - y) * vx / vy
 def eps(comb, p, theta, **k):
@@ -212,8 +217,35 @@ for foyer, phi, dec, h, pose in CAS:
                 'azimut_sud': float(A * 180 / PI), 'parallactique': float(q * 180 / PI), 'taux_sec': float(v),
                 'rotation_deg': float(rot)})
 out['rotation']['cas'] = cas
+
+# ---------------------------------------------------------------- (6) M2 déplacé (écartement, décentrement)
+# foyer paraxial sur l'axe en rationnels exacts ; éventail au plan nominal (le détecteur ne bouge pas) en 100 bits
+m2 = {'foyer_deplace_mm': {}, 'un_plus_m2': float(1 + n_['m'] ** 2), 'cas': []}
+for ec in (QQ(1) / 1000, -QQ(1) / 1000, DEP_CASS, -QQ(3) / 100):
+    m2['foyer_deplace_mm'][str(float(ec))] = float(1000 * (chaine(D12 + ec)['z_foyer'] - n_['z_foyer']))
+m2['cass_par_m2_mm'] = float(1000 * (chaine(D12 + DEP_CASS)['z_foyer'] - (z_m3 - M3_CASS)))
+for comb, th, ec, de in (('rc', 10, QQ(1) / 1000, 0), ('rc', 0, 0, QQ(1) / 1000), ('rc', 10, 0, -QQ(1) / 100),
+                         ('cassegrain', 0, DEP_CASS, 0), ('rc', 7.5, QQ(1) / 100, QQ(3) / 1000)):
+    k = {'ec': ec, 'de': de}
+    d = R('0.001')
+    th_r = R(th) * ARCMIN
+    ref = (image_x(comb, d, th_r, **k) + image_x(comb, -d, th_r, **k)) / 2
+    ref0 = (image_x(comb, d, th_r) + image_x(comb, -d, th_r)) / 2
+    g = [image_x(comb, p, th_r, **k) - ref for p in GRILLE]
+    M = matrix(R, [[1, p] for p in GRILLE])
+    c0, c1 = (M.transpose() * M).solve_right(M.transpose() * vector(R, g))
+    res = [v - c0 - c1 * p for p, v in zip(GRILLE, g)]
+    efl = R(chaine(D12 + ec)['efl'])
+    m2['cas'].append({'comb': comb, 'champ': float(th), 'ecart': float(ec), 'decentre': float(de),
+                      'image_mm': float(1000 * ref), 'deplacement_image_mm': float(1000 * (ref - ref0)),
+                      'etalement_um': float(1e6 * (max(g) - min(g))),
+                      'etalement_net_um': float(1e6 * (max(res) - min(res))),
+                      'etalement_net_sec': float((max(res) - min(res)) / efl * SEC),
+                      'mise_au_point_mm': float(-1000 * c1 * efl)})
+out['m2'] = m2
 with open(SORTIE, 'w', encoding='utf-8') as fo:
     json.dump(out, fo, ensure_ascii=False, indent=1, default=lambda o: int(o) if o in ZZ else float(o))
 print(json.dumps({k: out[k] for k in ('chaine', 'coude', 'rc', 'coma', 'report63', 'obstruction')}, indent=1, default=float))
 print(json.dumps(out['eventails']['cas']['rc'], indent=0)[:1500])
 print(out['rotation']['formules_ecart_max'], out['rotation']['omega_sec'])
+print(json.dumps(out['m2'], indent=0))

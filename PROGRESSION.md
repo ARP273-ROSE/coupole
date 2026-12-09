@@ -2119,3 +2119,30 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   meteoroidtrails 137, resolution 129, occultation 123, libration 113, seeing r0 110, secularprecession 100 ms
   (budget 100).
 - Reste avant le tag : rien côté code ; tag v0.15.0 et Release à poser.
+
+## 09/12/2026 — Foyers et trains de miroirs : retour d'usage (iPad), correctifs et M2 réglable (non publié)
+- Retour : « les rayons ne vont pas au foyer, des réglages non modifiables pas clairs, on ne peut pas bouger les
+  miroirs ». Constaté et corrigé (jumeau web identique) :
+  - montage « combinaisons » : le point « foyer » était dessiné sur l'axe (x = 0) alors que les rayons à θ = 10′
+    convergent à x = 349 mm (f θ). Nouveau `image_etoile()` : meilleur plan de l'éventail (mise au point comptée vers
+    la lumière qui arrive), abscisse moyenne des rayons sur ce plan ; point plein « image de l'étoile à θ », cercle
+    creux « foyer sur l'axe », tirets « détecteur » (plan nominal) ; Newton : image repliée par le plan diagonal ;
+  - réglages sans effet : masqués (setVisible, disposition suspendue pendant la bascule) au lieu de grisés ;
+  - « foyer Nasmyth » débordait du cadre du VLT sur le graphe des transmissions : `etiquette_cadre()` garde
+    l'étiquette dans son cadre (à gauche, ou dessous, si besoin) ;
+  - noms des barres de transmission qui se chevauchaient sous ~1000 px : deux rangs (titre d'axe ôté) ;
+  - valeurs « 2 189,1 µm = 3,762″ » prises pour une formule (µm non reconnu comme unité dans `est_formule`) :
+    corrigé dans `formule.py` (et `texte_riche.ts`).
+- Nouveaux réglages (Cassegrain et RC ; masqués pour le Newton, dont le plan ne fait que déplacer le foyer) :
+  « Écartement de M2 » ± 30 mm (pas 0,1) et « Décentrement de M2 » ± 10 mm (pas 0,1), défaut 0. Tracé exact
+  (`tracer(..., ecart, decentre)`, conique décalée), détecteur fixe au plan nominal, focale `chaine(ecart)`,
+  `foyer_deplace()` (paraxial exact), `image_paraxiale()` ; éventail : résidus agrandis × 10ⁿ (dit en légende) quand
+  la défocalisation écrase tout ; valeur « M2 déplacé ». Chiffres (RC) : +1 mm → foyer +70,2 mm (1 + m² = 70,46 au
+  1ᵉʳ ordre), étalement au plan nominal 7,8″ sur l'axe, 0,11″ de sphérique au meilleur plan ; +28,2 mm → le foyer
+  arrive au Cassegrain du VLT à 3,7 mm près ; décentrement 1 mm → image déplacée de −7,33 mm ((m − 1) δ), coma 0,79″
+  sur l'axe.
+- SageMath `foyers_verif.sage` § 6 (rationnels exacts, tracé en 100 bits) → `tests/foyers_sage.json` (« m2 ») ;
+  tests `test_foyers_m2_deplace_contre_sage`, `test_foyers_image_de_l_etoile`, `test_foyers_etiquettes_dans_leur_cadre`
+  et interface (réglages masqués). Pytest ciblé : 37 + 365 réussis.
+- Captures avant/après (bureau et web) gardées hors dépôt.
+- Manuel : captures `telescopefoci*` non refaites (à refaire avec `captures_anim.py` à la prochaine publication).

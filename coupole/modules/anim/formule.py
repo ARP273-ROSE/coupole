@@ -568,7 +568,7 @@ def est_formule(s: str) -> bool:
     if not _VALEUR_FORMULE.match(s) or not re.search(r'[=∝√]', s):
         return False
     sans = re.sub(r'log₁₀|log|sin|cos|tan', '', s)
-    if re.search(r'\d\s*(?:[A-Za-z]{2,}|[hs]\b|min\b)', sans):
+    if re.search(r'\d\s*(?:[A-Za-zµμ]{2,}|[hs]\b|min\b)', sans):
         return False
     if re.search(r'[\d⁰-⁹]\s*[A-Za-z]{1,3}(?:/[A-Za-z]+)?\s*$', s):
         return False

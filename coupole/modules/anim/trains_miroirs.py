@@ -203,14 +203,17 @@ def coniques(comb: str) -> tuple:
     return K1, K2
 
 
-def focale(comb: str) -> float:
-    return R1 / 2.0 if comb == 'newton' else chaine()['efl']
+def focale(comb: str, ecart: float = 0.0) -> float:
+    """Focale (m) ; M2 écarté de M1 de `ecart` (m) : focale de la chaîne paraxiale ainsi déréglée."""
+    return R1 / 2.0 if comb == 'newton' else chaine(ecart)['efl']
 
 
-def intersecte(px, py, ux, uy, sommet, R, K):
-    """Point d'une conique x² − 2 R w + (1 + K) w² = 0 (w = y − sommet) touché par le rayon (p, u), et direction
-    réfléchie.  Racines de a t² + 2 b t + c = 0 sous les formes stables q/a et c/q (q = −b − signe(b) √(b² − a c),
-    sans perte de chiffres) ; on garde, parmi les t > 0, le point le plus proche du sommet (la bonne nappe)."""
+def intersecte(px, py, ux, uy, sommet, R, K, decal=0.0):
+    """Point d'une conique x² − 2 R w + (1 + K) w² = 0 (x compté depuis l'axe du miroir, à l'abscisse `decal` ;
+    w = y − sommet) touché par le rayon (p, u), et direction réfléchie.  Racines de a t² + 2 b t + c = 0 sous les
+    formes stables q/a et c/q (q = −b − signe(b) √(b² − a c), sans perte de chiffres) ; on garde, parmi les t > 0, le
+    point le plus proche du sommet (la bonne nappe)."""
+    px = px - decal
     w0 = py - sommet
     a = ux * ux + (1.0 + K) * uy * uy
     b = px * ux - R * uy + (1.0 + K) * w0 * uy
@@ -226,12 +229,18 @@ def intersecte(px, py, ux, uy, sommet, R, K):
     nn = math.hypot(nx, ny)
     nx, ny = nx / nn, ny / nn
     s = ux * nx + uy * ny
-    return x, sommet + w, ux - 2.0 * s * nx, uy - 2.0 * s * ny
+    return x + decal, sommet + w, ux - 2.0 * s * nx, uy - 2.0 * s * ny
 
 
-def tracer(comb: str, p: float, theta: float) -> tuple:
+ECART_MAX = 0.030             # m : M2 écarté de M1 de ± 30 mm (le VLT avance M2 de 28,2 mm pour son Cassegrain)
+DECENTRE_MAX = 0.010          # m : M2 décentré de ± 10 mm dans le plan méridien
+
+
+def tracer(comb: str, p: float, theta: float, ecart: float = 0.0, decentre: float = 0.0) -> tuple:
     """Rayon méridien de hauteur p (m) sur la pupille, champ θ (rad) : (points du trajet, abscisse au plan focal
-    paraxial).  Newton : déplié pour le calcul (le plan diagonal ne change pas les aberrations)."""
+    paraxial nominal, celui du détecteur, qui ne bouge pas avec M2).  M2 écarté de M1 de `ecart` (m, le long de
+    l'axe) et décentré de `decentre` (m, dans le plan méridien) ; Newton : déplié pour le calcul (le plan diagonal ne
+    change pas les aberrations) et M2 ignoré (un miroir plan déplacé ne fait que déplacer le foyer)."""
     y0 = DISTANCE_M1_M2 + 1.0
     ux, uy = math.sin(theta), -math.cos(theta)
     px = p - y0 * math.tan(theta)
@@ -241,7 +250,7 @@ def tracer(comb: str, p: float, theta: float) -> tuple:
     if comb == 'newton':
         plan = R1 / 2.0
     else:
-        x2, y2, vx, vy = intersecte(x1, y1, vx, vy, DISTANCE_M1_M2, R2, k2)
+        x2, y2, vx, vy = intersecte(x1, y1, vx, vy, DISTANCE_M1_M2 + ecart, R2, k2, decentre)
         pts.append((x2, y2))
         x1, y1 = x2, y2
         plan = chaine()['y_foyer']
@@ -255,14 +264,22 @@ def grille_pupille() -> list:
             for k in range(N_EVENTAIL)]
 
 
-def eventail(comb: str, champ_arcmin: float) -> dict:
-    """Aberration transverse méridienne ε(p) (m) au plan focal paraxial, rapportée à l'image paraxiale (moyenne des
-    rayons à ± 1 mm) ; puis au meilleur plan pour ce champ (droite des moindres carrés ôtée : le champ est courbe).
-    Renvoie les hauteurs, ε, les résidus, l'étalement de chacun (m), la mise au point δy (m) et l'image paraxiale."""
+def image_paraxiale(comb: str, champ_arcmin: float, ecart: float = 0.0, decentre: float = 0.0) -> float:
+    """Abscisse (m) de l'image paraxiale au plan focal nominal : moyenne des rayons à ± 1 mm sur la pupille."""
     th = champ_arcmin / 60.0 * math.pi / 180.0
-    ref = 0.5 * (tracer(comb, 1e-3, th)[1] + tracer(comb, -1e-3, th)[1])
+    return 0.5 * (tracer(comb, 1e-3, th, ecart, decentre)[1] + tracer(comb, -1e-3, th, ecart, decentre)[1])
+
+
+def eventail(comb: str, champ_arcmin: float, ecart: float = 0.0, decentre: float = 0.0) -> dict:
+    """Aberration transverse méridienne ε(p) (m) au plan focal paraxial nominal, rapportée à l'image paraxiale
+    (moyenne des rayons à ± 1 mm) ; puis au meilleur plan pour ce champ (droite des moindres carrés ôtée : le champ est
+    courbe, et M2 déplacé défocalise).  Renvoie les hauteurs, ε, les résidus, l'étalement de chacun (m), la mise au
+    point δ (m, comptée vers la lumière qui arrive : le meilleur plan est avant le plan nominal si δ > 0) et l'image
+    paraxiale."""
+    th = champ_arcmin / 60.0 * math.pi / 180.0
+    ref = image_paraxiale(comb, champ_arcmin, ecart, decentre)
     ps = grille_pupille()
-    eps = [tracer(comb, p, th)[1] - ref for p in ps]
+    eps = [tracer(comb, p, th, ecart, decentre)[1] - ref for p in ps]
     n = float(len(ps))
     sp, se = sum(ps), sum(eps)
     spp = sum(p * p for p in ps)
@@ -270,9 +287,36 @@ def eventail(comb: str, champ_arcmin: float) -> dict:
     pente = (n * spe - sp * se) / (n * spp - sp * sp)
     origine = (se - pente * sp) / n
     res = [e - (origine + pente * p) for p, e in zip(ps, eps)]
-    f = focale(comb)
+    f = focale(comb, ecart)
     return {'p': ps, 'eps': eps, 'residus': res, 'etalement': max(eps) - min(eps),
             'etalement_net': max(res) - min(res), 'mise_au_point': -pente * f, 'image': ref}
+
+
+def image_etoile(comb: str, champ_arcmin: float, ecart: float = 0.0, decentre: float = 0.0, e: dict | None = None):
+    """Image de l'étoile au champ θ (repère déplié) : au meilleur plan de l'éventail (plan nominal décalé de la mise au
+    point, vers la lumière qui arrive), abscisse moyenne des rayons de l'éventail sur ce plan.  Renvoie (x, y) en m ;
+    c'est là que les rayons convergent (le foyer sur l'axe, x = 0, n'est l'image que pour θ = 0)."""
+    if e is None:
+        e = eventail(comb, champ_arcmin, ecart, decentre)
+    th = champ_arcmin / 60.0 * math.pi / 180.0
+    xs, ts, sens = [], [], 0.0
+    for p in e['p']:
+        pts, _ = tracer(comb, p, th, ecart, decentre)
+        (xa, ya), (xb, yb) = pts[-2], pts[-1]
+        xs.append(xb)
+        ts.append((xb - xa) / (yb - ya))
+        sens = 1.0 if yb > ya else -1.0
+    dy = -sens * e['mise_au_point']
+    plan = pts[-1][1]
+    return sum(x + dy * t for x, t in zip(xs, ts)) / len(xs), plan + dy
+
+
+def foyer_deplace(comb: str, ecart: float = 0.0) -> float:
+    """Déplacement (m, le long de y) du foyer paraxial sur l'axe quand M2 est écarté de M1 de `ecart` : chaîne
+    paraxiale (dy/d(écart) = 1 + m² au premier ordre) ; 0 pour le Newton."""
+    if comb == 'newton':
+        return 0.0
+    return chaine(ecart)['y_foyer'] - chaine()['y_foyer']
 
 
 def coma_parabole_sec(champ_arcmin: float, f_d: float) -> float:

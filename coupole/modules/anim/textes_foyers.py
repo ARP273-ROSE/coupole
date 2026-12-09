@@ -51,6 +51,22 @@ ANIM_FOYERS = {
         'total).',
         'Distance of the star from the axis, in arcminutes: 15′ is the edge of the VLT’s Nasmyth field (30′ total '
         'field).'),
+    'anim_telescopefoci_ecart': ('Écartement de M2', 'M2 spacing'),
+    'anim_telescopefoci_ecart_aide': (
+        'M2 éloigné de M1 (+) ou rapproché (−) le long de l’axe, en mm. Le foyer bouge environ 1 + m² ≈ 70 fois '
+        'plus (m = 8,33, grandissement de M2) : c’est ainsi qu’on met au point un Cassegrain. À +28,2 mm, le foyer '
+        'arrive au Cassegrain du VLT. Le détecteur reste au plan nominal : l’image s’y étale (défocalisation), et '
+        'les coniques, accordées pour la position nominale, laissent un peu d’aberration sphérique.',
+        'M2 moved away from M1 (+) or towards it (−) along the axis, in mm. The focus moves about 1 + m² ≈ 70 times '
+        'as much (m = 8.33, magnification of M2): that is how a Cassegrain is focused. At +28.2 mm, the focus reaches '
+        'the VLT’s Cassegrain focus. The detector stays at the nominal plane: the image spreads there (defocus), '
+        'and the conic constants, matched for the nominal position, leave some spherical aberration.'),
+    'anim_telescopefoci_decentre': ('Décentrement de M2', 'M2 decentre'),
+    'anim_telescopefoci_decentre_aide': (
+        'M2 déplacé de côté, dans le plan du schéma, en mm. L’image se déplace d’environ (m − 1) fois autant et '
+        'devient comète (coma) même au centre du champ : c’est pourquoi on règle le centrage de M2 (la collimation).',
+        'M2 shifted sideways, in the plane of the drawing, in mm. The image moves about (m − 1) times as much and '
+        'turns comet-shaped (coma) even at the centre of the field: that is why M2 is kept centred (collimation).'),
     'anim_telescopefoci_latitude': ('Latitude du site φ', 'Site latitude φ'),
     'anim_telescopefoci_latitude_aide': (
         'Par défaut Paranal, −24°37′ (VLT Report 63). Essayez aussi la latitude de chez vous.',
@@ -187,14 +203,28 @@ ANIM_FOYERS = {
     'anim_telescopefoci_focale_comb': ('{f} m, f/{n}', '{f} m, f/{n}'),
     'anim_telescopefoci_v_image': ('Image de l’étoile', 'Image of the star'),
     'anim_telescopefoci_image': ('à {h} mm de l’axe (image paraxiale)', '{h} mm from the axis (paraxial image)'),
-    'anim_telescopefoci_v_etalement': ('Étalement des rayons, plan focal paraxial', 'Ray spread, paraxial focal plane'),
+    'anim_telescopefoci_v_etalement': ('Étalement des rayons, plan focal nominal (paraxial)',
+                                       'Ray spread, nominal (paraxial) focal plane'),
     'anim_telescopefoci_etalement': ('{u} µm = {s}″', '{u} µm = {s}″'),
     'anim_telescopefoci_v_etalement_net': ('Étalement au meilleur plan pour ce champ', 'Ray spread at the best plane for '
                                            'this field'),
     'anim_telescopefoci_etalement_net': ('{u} µm = {s}″ (mise au point de {z} mm : le champ est courbe)',
                                          '{u} µm = {s}″ (refocused by {z} mm: the field is curved)'),
+    'anim_telescopefoci_etalement_net_m2': ('{u} µm = {s}″ (mise au point de {z} mm : champ courbe et M2 déplacé)',
+                                            '{u} µm = {s}″ (refocused by {z} mm: curved field and M2 displaced)'),
     'anim_telescopefoci_v_coma': ('Coma d’un paraboloïde 3θ/(16 N²)', 'Coma of a paraboloid 3θ/(16 N²)'),
     'anim_telescopefoci_coma_corrigee': ('corrigée (nulle au 3ᵉ ordre)', 'corrected (zero to third order)'),
+    'anim_telescopefoci_coma_corrigee_decentre': ('corrigée par construction, mais M2 décentré la fait revenir',
+                                                  'corrected by design, but the decentred M2 brings it back'),
+    'anim_telescopefoci_v_m2': ('M2 déplacé', 'M2 displaced'),
+    'anim_telescopefoci_m2_place': ('à sa place (réglages « Écartement » et « Décentrement de M2 »)',
+                                    'in place (“M2 spacing” and “M2 decentre” settings)'),
+    'anim_telescopefoci_m2_newton': ('miroir plan : le déplacer ne fait que déplacer le foyer, sans aberration',
+                                     'flat mirror: moving it only moves the focus, with no aberration'),
+    'anim_telescopefoci_m2': ('écarté de {e} mm, décentré de {d} mm : foyer sur l’axe déplacé de {f} mm (paraxial), '
+                              'image de l’étoile de {x} mm de côté',
+                              'spacing {e} mm, decentre {d} mm: on-axis focus moved by {f} mm (paraxial), image of '
+                              'the star by {x} mm sideways'),
     # ------------------------------------------------------------ valeurs : rotation
     'anim_telescopefoci_v_position': ('Position (azimut compté du sud vers l’ouest)',
                                       'Position (azimuth from south towards west)'),
@@ -243,15 +273,18 @@ ANIM_FOYERS = {
     'anim_telescopefoci_n_cassegrain': ('foyer Cassegrain', 'Cassegrain focus'),
     'anim_telescopefoci_n_nasmyth': ('foyer Nasmyth', 'Nasmyth focus'),
     'anim_telescopefoci_n_coude': ('foyer coudé', 'coudé focus'),
-    'anim_telescopefoci_le_foyer': ('foyer', 'focus'),
+    'anim_telescopefoci_image_etoile': ('image de l’étoile à {t}′', 'image of the star at {t}′'),
     'anim_telescopefoci_barre_primaire': ('primaire ({n})', 'prime ({n})'),
     'anim_telescopefoci_barre_cassegrain': ('Cassegrain ({n})', 'Cassegrain ({n})'),
     'anim_telescopefoci_barre_nasmyth': ('Nasmyth ({n})', 'Nasmyth ({n})'),
     'anim_telescopefoci_barre_coude': ('coudé ({n})', 'coudé ({n})'),
     'anim_telescopefoci_legende_barres': ('revêtement choisi', 'chosen coating'),
     'anim_telescopefoci_legende_points': ('points : les autres revêtements', 'dots: the other coatings'),
-    'anim_telescopefoci_legende_paraxial': ('plan focal paraxial', 'paraxial focal plane'),
+    'anim_telescopefoci_legende_paraxial': ('plan focal nominal (paraxial)', 'nominal (paraxial) focal plane'),
     'anim_telescopefoci_legende_meilleur': ('meilleur plan pour ce champ', 'best plane for this field'),
+    'anim_telescopefoci_legende_loupe': ('{t} (× {k})', '{t} (× {k})'),
+    'anim_telescopefoci_n_axe': ('foyer sur l’axe', 'on-axis focus'),
+    'anim_telescopefoci_n_detecteur': ('détecteur', 'detector'),
     'anim_telescopefoci_legende_autres': ('pointillés : les autres foyers', 'dotted: the other foci'),
     'anim_telescopefoci_adapte': ('Propre à Coupole (pas dans ClassAction) : code, figures et textes originaux ; '
                                   'valeurs des VLT Reports 58, 61 et 63 de l’ESO',
