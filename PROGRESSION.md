@@ -2021,3 +2021,13 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   PDF recompilés), NOTICE, CHANGELOG FR/EN, README (126, « vingt-neuf animations tirées des cours »), comptes 126,
   `recherche_cas.json`.
 
+
+## 09/12/2026 — publication 0.14.0
+- Publiée sur demande (« publie ») : **Coupole 0.14.0** (tag v0.14.0, Release construite par la CI, « Latest ») et **Coupole Web 0.14.0** (Pages).
+- Contenu : dix animations des cours « Ondes et instruments » (séances 6-7) — jwstmirrors, seeing, telescopefoci,
+  adaptiveoptics, lenses, spectrograph, microlensing, gwchirp, xraymirrors, numericalsim (126 animations) ; Gaia DR4
+  (étoiles réelles d'Orion, fiche « Parallaxe et distance », Proxima).
+- Vérifié avant publication : pytest complet 1 995 réussis / 31 sautés (bureau) ; vitest 1 560, tsc, build (web).
+- Reste proposé : aberrations de Seidel / anastigmat (partiellement couvert par telescopefoci). Test de durée
+  `test_animations_sans_gel_ni_exception` instable sur machine chargée (anciennes animations : aperturesynthesis,
+  occultation, spectrum010, resolution, meteoroidtrails).
