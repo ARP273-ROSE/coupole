@@ -47,6 +47,10 @@ class BinaireEclipses(Animation):
         self.e = self.curseur('e', 0.0, 0.7, 0.0, dec=3)
         self.i = self.curseur('i', 0.0, 90.0, 90.0, dec=2, unite='°')
         self.w = self.curseur('omega', 0.0, 360.0, 0.0, dec=1, unite='°')
+        # orbite circulaire : le périastre n'existe pas, ω est sans effet ; le libellé le dit
+        t_w = self.w.texte
+        self.e.valueChanged.connect(lambda v: self.w.setLibelle(tr('anim_c_omega_e0', t=t_w) if v == 0.0 else t_w))
+        self.w.setLibelle(tr('anim_c_omega_e0', t=t_w) if self.e.value() == 0.0 else t_w)
         self.decalage = self.curseur('decalage', -0.5, 0.5, 0.0, dec=3)
         self.unite = self.choix('unite', [('anim_eclipsingbinarysim_u_flux', 'flux'),
                                           ('anim_eclipsingbinarysim_u_mag', 'mag')], 'flux')

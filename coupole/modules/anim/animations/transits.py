@@ -35,6 +35,10 @@ class Transits(Animation):
         self.e = self.curseur('e', 0.0, 0.6, 0.0, dec=3)
         self.i = self.curseur('i', 75.0, 90.0, 86.71, dec=2, unite='°')
         self.w = self.curseur('omega', 0.0, 360.0, 90.0, dec=1, unite='°')
+        # orbite circulaire : le périastre n'existe pas, ω est sans effet ; le libellé le dit
+        t_w = self.w.texte
+        self.e.valueChanged.connect(lambda v: self.w.setLibelle(tr('anim_c_omega_e0', t=t_w) if v == 0.0 else t_w))
+        self.w.setLibelle(tr('anim_c_omega_e0', t=t_w) if self.e.value() == 0.0 else t_w)
         self.bruit = self.curseur('bruit', 0.0, 0.01, 0.002, dec=4)
         self.n_mesures = self.curseur('mesures', 0.0, 1000.0, 200.0, dec=0)
         self.c_courbe = self.coche('courbe', True)

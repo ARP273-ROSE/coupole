@@ -49,6 +49,7 @@ ANIM_SEIDEL = {
         'Distortion at the edge of the field, at f/8: W₃₁₁ H³ ρ cos θ, a tilt that moves the image as H³ without '
         'blurring it (barrel if W₃₁₁ > 0).'),
     'anim_aberrations_champ': ('Position dans le champ H', 'Position in the field H'),
+    'anim_aberrations_sans_effet_h0': ('{t} (sans effet à H = 0)', '{t} (no effect at H = 0)'),
     'anim_aberrations_champ_aide': (
         'Hauteur du point dans le champ : 0 sur l’axe, 1 au bord.',
         'Height of the point in the field: 0 on axis, 1 at the edge.'),

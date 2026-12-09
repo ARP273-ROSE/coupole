@@ -113,17 +113,16 @@ class Jwst(Animation):
         return self.montage.currentData() == 'trajet'
 
     def _reglages_utiles(self, *_):
-        """Réglages sans effet dans le montage choisi : grisés (pas masqués : réafficher 17 réglages coûte 30 à 50 ms
-        de mise en page, griser est immédiat)."""
+        """Réglages sans effet dans le montage choisi : masqués, comme sur le web (disposition suspendue pendant la
+        bascule : une seule mise en page au lieu d'une par réglage)."""
         t = self.trajet()
         if getattr(self, '_montre', None) == t:
             return
         self._montre = t
-        self.miroir._boite.setEnabled(t)
-        for w in (self.comparer._boite, self.champ._boite, self.lam, self.segment, self.c_present, self.piston, self.tip,
-                  self.tilt, self.b_phaser, self.sigma, self.b_hasard, self.c_secondaire, self.decal_x, self.decal_y,
-                  self.rotation, self.largeur, self.c_etirer):
-            w.setEnabled(not t)
+        self.montrer([(self.miroir, t)] + [(w, not t) for w in (
+            self.comparer, self.champ, self.lam, self.segment, self.c_present, self.piston, self.tip, self.tilt,
+            self.b_phaser, self.sigma, self.b_hasard, self.c_secondaire, self.decal_x, self.decal_y, self.rotation,
+            self.largeur, self.c_etirer)])
 
     # ------------------------------------------------------------ état des segments
     def _ecrire_segment(self):

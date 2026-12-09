@@ -59,6 +59,10 @@ class Configurations(Animation):
                                             ('anim_configurationssimulator_arreter', 'arreter'),
                                             ('anim_configurationssimulator_pause', 'pause')], 'continuer')
         self.duree_pause = self.curseur('duree_pause', 1.0, 15.0, 5.0, dec=0, unite='s')
+        # la durée de la pause ne sert qu'à l'action « pause » : masquée sinon
+        self.action.currentIndexChanged.connect(
+            lambda *_: self.montrer([(self.duree_pause, self.action.currentData() == 'pause')]))
+        self.montrer([(self.duree_pause, self.action.currentData() == 'pause')])
         self.c_elong = self.coche('elongation', True)
         self._reprise = QTimer(self)
         self._reprise.setSingleShot(True)

@@ -50,8 +50,11 @@ class ModuleDistance(Animation):
             self.m.borner(M_ABS[0] + mu, M_ABS[1] + mu)
             self.M.borner(*M_ABS)
             self.d.borner(D_MIN, D_MAX)
-        for w in (self.m, self.M, self.d):
-            w.setEnabled(w is not {'M': self.M, 'm': self.m, 'd': self.d}[v])
+        # la grandeur verrouillée reste visible (sa valeur compte) mais bloquée, et son libellé dit pourquoi
+        verrouille = {'M': self.M, 'm': self.m, 'd': self.d}[v]
+        for w, cle in ((self.m, 'anim_stellarmag_m'), (self.M, 'anim_stellarmag_M'), (self.d, 'anim_stellarmag_d')):
+            w.setEnabled(w is not verrouille)
+            w.setLibelle(tr('anim_stellarmag_verrouillee', g=tr(cle)) if w is verrouille else tr(cle))
         self._occupe = False
 
     def reglage_change(self):

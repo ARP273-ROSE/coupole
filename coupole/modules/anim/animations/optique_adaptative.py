@@ -60,7 +60,7 @@ class OptiqueAdaptative(Animation):
         self.etat_initial()
 
     def _utiles(self):
-        self.c_tt.setEnabled(self.guide.currentData() == 'laser')
+        self.montrer([(self.c_tt, self.guide.currentData() == 'laser')])
 
     def etat_initial(self):
         self.graine = 1

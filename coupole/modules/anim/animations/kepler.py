@@ -37,6 +37,9 @@ class OrbiteKepler(Animation):
         self.c_systeme = self.coche('systeme', False)
         self.balayage = self.curseur('balayage', 0.02, 0.5, 0.125, dec=3, cle_texte='anim_kepler_balayage')
         self.c_balayer = self.coche('balayer', False)
+        # la durée d'un secteur ne sert que si l'on balaie les aires : masquée sinon
+        self.c_balayer.toggled.connect(lambda *_: self.montrer([(self.balayage, self.c_balayer.isChecked())]))
+        self.montrer([(self.balayage, self.c_balayer.isChecked())])
         self.bouton('anim_kepler_effacer', self._effacer)
         self.f = 0.0
         self.aires = []                  # [(f0, f1)] balayées

@@ -31,6 +31,9 @@ class CourbeLumiere(Animation):
     def construire(self):
         self.c_auto = self.coche('auto', False)
         self.pas_mesure = self.curseur('intervalle', 0.05, 2.0, 0.37, dec=2, unite=tr('anim_c_jours'))
+        # l'intervalle ne sert qu'aux mesures automatiques : masqué sinon
+        self.c_auto.toggled.connect(lambda *_: self.montrer([(self.pas_mesure, self.c_auto.isChecked())]))
+        self.montrer([(self.pas_mesure, self.c_auto.isChecked())])
         self.bruit = self.curseur('bruit', 0.0, 0.05, 0.01, dec=3)
         self.bouton('anim_lightcurve_mesurer', self.mesurer)
         self.bouton('anim_lightcurve_effacer', self.effacer)

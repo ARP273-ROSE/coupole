@@ -51,20 +51,29 @@ class Seidel(Animation):
         self.b_foyer = self.bouton('anim_aberrations_meilleur', self.meilleur_foyer)
         self._caches = {}
         self.montage.currentIndexChanged.connect(self._reglages_utiles)
+        self.champ.valueChanged.connect(self._libelles_h0)
         self._reglages_utiles()
 
     def m(self) -> str:
         return self.montage.currentData()
 
     def _reglages_utiles(self, *_):
-        """Réglages sans effet dans le montage choisi : grisés."""
+        """Réglages sans effet dans le montage choisi : masqués.  « Combinaison » ne sert qu'au montage « télescopes » :
+        ses coefficients d'illustration (1 λ par terme non corrigé) ne sont pas des valeurs à reporter dans les W."""
         t = self.m() == 'telescopes'
-        self.telescope._boite.setEnabled(t)
-        for w in (self.w040, self.w131, self.w222, self.w220, self.w311, self.defocus, self.b_foyer):
-            w.setEnabled(not t)
-        self.champ.setEnabled(not t)
-        for w in (self.c_rayons, self.c_log):
-            w.setEnabled(self.m() == 'point')
+        self.montrer([(self.telescope, t)]
+                     + [(w, not t) for w in (self.w040, self.w131, self.w222, self.w220, self.w311, self.defocus,
+                                             self.b_foyer, self.champ)]
+                     + [(w, self.m() == 'point') for w in (self.c_rayons, self.c_log)])
+        self._libelles_h0()
+
+    def _libelles_h0(self, *_):
+        """Image d'un point au centre du champ (H = 0) : les termes en H n'agissent pas ; leur libellé le dit (sinon le
+        réglage semble cassé)."""
+        h0 = self.m() == 'point' and self.champ.value() == 0.0
+        for k in ('w131', 'w222', 'w220', 'w311'):
+            t = tr('anim_aberrations_' + k)
+            getattr(self, k).setLibelle(tr('anim_aberrations_sans_effet_h0', t=t) if h0 else t)
 
     # ------------------------------------------------------------ état
     def w(self) -> dict:

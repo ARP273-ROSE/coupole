@@ -38,13 +38,11 @@ class Filtres(Animation):
         self._etat()
 
     def _etat(self):
+        """Réglages sans effet pour la source ou le filtre choisis : masqués."""
         s = self.source.currentData()
-        self.t.setEnabled(s == 'corps_noir')
-        self.lc.setEnabled(s == 'gauss')
-        self.largeur.setEnabled(s == 'gauss')
         g = self.cases['gauss'].isChecked()
-        self.fc.setEnabled(g)
-        self.fl.setEnabled(g)
+        self.montrer([(self.t, s == 'corps_noir'), (self.lc, s == 'gauss'), (self.largeur, s == 'gauss'),
+                      (self.fc, g), (self.fl, g)])
 
     def reglage_change(self):
         self._etat()

@@ -60,24 +60,24 @@ class Interferometrie(Animation):
         self._blanc = None
         self.t = 0.0
         self.montage.currentIndexChanged.connect(self._reglages_utiles)
+        self.objet.currentIndexChanged.connect(self._reglages_utiles)
         self._reglages_utiles()
 
     def anneaux(self) -> bool:
         return self.montage.currentData() == 'anneaux'
 
     def _reglages_utiles(self, *_):
-        """Chaque montage n'active que ses réglages (la longueur d'onde sert aux deux)."""
-        a = self.anneaux()
-        if getattr(self, '_montre', None) == a:
+        """Chaque montage ne montre que ses réglages (la longueur d'onde sert aux deux) ; la taille ne sert pas à un
+        point, l'écart d'éclat Δm qu'à un couple."""
+        a, g = self.anneaux(), self.genre()
+        if getattr(self, '_montre', None) == (a, g):
             return
-        self._montre = a
-        # réglages des anneaux masqués pour l'interféromètre ; ceux de l'interféromètre seulement grisés pour les
-        # anneaux (masquer coûte une mise en page par réglage : trop lent pour douze)
-        for w in (self.instrument, self.base, self.diametre, self.objet, self.taille, self.dmag, self.c_balayer,
-                  self.c_enveloppe):
-            w.setEnabled(not a)
-        for w in (self.rayon, self.indice, self.cote._boite, self.c_blanche):
-            w.setVisible(a)
+        self._montre = (a, g)
+        # disposition suspendue pendant la bascule : une seule mise en page
+        self.montrer([(w, not a) for w in (self.instrument, self.base, self.diametre, self.objet, self.c_balayer,
+                                           self.c_enveloppe)]
+                     + [(self.taille, not a and g != 'point'), (self.dmag, not a and g == 'couple')]
+                     + [(w, a) for w in (self.rayon, self.indice, self.cote, self.c_blanche)])
 
     def reglage_change(self):
         k = self.instrument.currentData()

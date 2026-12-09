@@ -60,8 +60,7 @@ class Microlentille(Animation):
 
     def _reglages_utiles(self):
         on = self.c_planete.isChecked()
-        for w in (self.logq, self.s, self.alpha):
-            w.setEnabled(on)
+        self.montrer([(w, on) for w in (self.logq, self.s, self.alpha)])
 
     def reglage_change(self):
         k = self.evenement.currentData()

@@ -93,8 +93,7 @@ class ExplorateurSpectres(Animation):
 
     def _etat(self):
         mode = self.mode.currentData()
-        for c in self.cases.values():
-            c.setEnabled(mode != 'continu')
+        self.montrer([(c, mode != 'continu') for c in self.cases.values()])
 
     def reglage_change(self):
         self._etat()

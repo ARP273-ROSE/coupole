@@ -2146,3 +2146,32 @@ lieux sont dégagés), au bureau et dans Coupole Web, et à la nuit des pluies d
   et interface (réglages masqués). Pytest ciblé : 37 + 365 réussis.
 - Captures avant/après (bureau et web) gardées hors dépôt.
 - Manuel : captures `telescopefoci*` non refaites (à refaire avec `captures_anim.py` à la prochaine publication).
+
+## 09/12/2026 — réglages sans effet : masqués, ou signalés quand ils restent pertinents (non publié)
+- Règle appliquée partout : un réglage sans effet dans le montage courant est **masqué** (`Animation.montrer()`,
+  disposition suspendue pendant la bascule), comme dans le JWST ; un réglage bloqué mais pertinent reste visible et
+  son libellé dit pourquoi (`Reglage.setLibelle()`, formules enrichies comme à la construction).
+- Grisés → masqués : chirp (masses, distance hors « libre »), filtres, explorateur de spectres, interférométrie (et
+  taille sans objet ponctuel, Δm seulement pour un couple), rayons X, microlentille, JWST, optique adaptative
+  (tip-tilt), lentilles, Seidel (« Combinaison » seulement en « télescopes » : ses coefficients d'illustration à 1 λ
+  ne sont pas des W à reporter ; rayons et échelle log seulement en « image d'un point »), simulation numérique,
+  synthèse d'ouverture (R robuste seulement en pondération robuste, itérations seulement avec CLEAN, image B
+  seulement avec l'échange module/phase).
+- Signalés : module de distance « … (verrouillée) » ; Seidel « … (sans effet à H = 0) » pour les quatre termes en H ;
+  ω « (sans effet si e = 0) » (binaires à éclipses, transits, vitesses radiales).
+- Masqués selon une case : heure du lever héliaque (si l'on suit l'aube), durée d'un secteur de Kepler (sans
+  balayage), intervalle de la courbe de lumière (sans mesures automatiques), durée de la pause des configurations
+  (action ≠ pause).
+- Vue d'ensemble du Soleil (« seulement le sol et la sphère, l'heure ne fait rien ») : pas une panne, les quatre
+  étapes sont décochées au départ ; indication sur la toile (`dessin.indice`, coupée en deux lignes si étroit) et
+  heure masquée tant que ni l'étape 3 ni la 4 n'est cochée.
+- Anticythère : l'éclatement écarte les étages en profondeur, invisible de face ou de dos → bascule en vue de trois
+  quarts dès qu'on éclate depuis une vue non tournée.
+- Légitimes, laissés : bruit de la courbe de lumière et σ du JWST (agissent sur les prochaines mesures / le prochain
+  tirage), période de la lunaison et vitesse du regard dans le passé (lecture seulement), échelle verticale du corps
+  noir (sensible à plusieurs courbes), pinceau de la synthèse (souris), boutons ajouter/retirer du corps noir.
+- Tests : `test_vue_ensemble_soleil_etapes_et_heure`, `test_reglages_sans_effet_masques_ou_signales`, tests
+  d'interface passés de `isEnabled` à `isHidden`.
+- Réinitialiser : valeurs recalculées une seule fois, à la fin (`_en_reinit`) ; la simulation numérique
+  réintégrait ses orbites pour chaque défaut reposé (78 ms → 3 ms ; le test de fluidité dépassait le budget sur
+  machine chargée).

@@ -96,11 +96,8 @@ class Reglage(QWidget):
         self.mini, self.maxi, self.log = mini, maxi, log
         h = QHBoxLayout(self)
         h.setContentsMargins(0, 0, 8, 0)
-        self.libelle = QLabel(texte)
-        if any(g == 'formule' for g, _ in formule.morceaux(texte)):
-            px, col, _ = formule.contexte_widget(self.libelle)
-            self.libelle.setTextFormat(Qt.TextFormat.RichText)
-            self.libelle.setText(formule.enrichir(texte, px, col))
+        self.libelle = QLabel()
+        self.setLibelle(texte)
         h.addWidget(self.libelle)
         self.curseur = QSlider(Qt.Orientation.Horizontal)
         self.curseur.setRange(0, self.PAS)
@@ -128,6 +125,17 @@ class Reglage(QWidget):
         self.curseur.valueChanged.connect(self._curseur_bouge)
         self.champ.valueChanged.connect(self._champ_change)
 
+
+    def setLibelle(self, texte: str):
+        """Change le libellé affiché (formules enrichies comme à la construction)."""
+        self.texte = texte
+        if any(g == 'formule' for g, _ in formule.morceaux(texte)):
+            px, col, _ = formule.contexte_widget(self.libelle)
+            self.libelle.setTextFormat(Qt.TextFormat.RichText)
+            self.libelle.setText(formule.enrichir(texte, px, col))
+        else:
+            self.libelle.setTextFormat(Qt.TextFormat.PlainText)
+            self.libelle.setText(texte)
     def sizeHint(self):
         s = super().sizeHint()
         return QSize(max(s.width(), 300), s.height())
@@ -873,17 +881,41 @@ class Animation(QWidget):
         q = urlencode(parametres)
         return '#/a/%s%s' % (quote(self.ID, safe=''), '?' + q if q else '')
 
+    def montrer(self, paires):
+        """Montre ou masque des réglages [(widget, visible)] (une liste de choix() avec son libellé) : un réglage sans
+        effet dans le montage courant est masqué, pas grisé (un réglage grisé ne dit pas pourquoi).  La disposition est
+        suspendue pendant la bascule puis refaite une fois (Qt la refait sinon à chaque widget montré, ~20 ms)."""
+        a_faire = [(w, bool(v)) for w, v in ((getattr(w, '_boite', w), v) for w, v in paires) if w.isHidden() == bool(v)]
+        if not a_faire:
+            return
+        lay = self.layout()
+        if lay is not None:
+            lay.setEnabled(False)
+        try:
+            for w, v in a_faire:
+                w.setVisible(v)
+        finally:
+            if lay is not None:
+                lay.setEnabled(True)
+                lay.activate()
+
     def reglage_change(self):
         self.rafraichir()
 
     def reinitialiser(self):
-        for cle, (w, defaut) in self._defauts.items():
-            if isinstance(w, Reglage):
-                w.setValue(defaut)
-            elif isinstance(w, QCheckBox):
-                w.setChecked(defaut)
-            elif isinstance(w, QComboBox):
-                w.setCurrentIndex(max(0, w.findData(defaut)))
+        # valeurs recalculées une seule fois, à la fin : sinon chaque défaut reposé les recalcule pour un état
+        # intermédiaire (simulation numérique : une intégration complète par réglage)
+        self._en_reinit = True
+        try:
+            for cle, (w, defaut) in self._defauts.items():
+                if isinstance(w, Reglage):
+                    w.setValue(defaut)
+                elif isinstance(w, QCheckBox):
+                    w.setChecked(defaut)
+                elif isinstance(w, QComboBox):
+                    w.setCurrentIndex(max(0, w.findData(defaut)))
+        finally:
+            self._en_reinit = False
         for v in self.__dict__.values():
             if isinstance(v, dessin.Vue3D):
                 v.reinitialiser()
@@ -967,6 +999,8 @@ class Animation(QWidget):
     # ------------------------------------------------------------ affichage
     def rafraichir(self):
         self.toile.update()
+        if getattr(self, '_en_reinit', False):
+            return
         lignes = self.valeurs()
         texte = ''
         if lignes:

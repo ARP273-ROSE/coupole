@@ -45,9 +45,9 @@ class Chirp(Animation):
         self._reglages_utiles()
 
     def _reglages_utiles(self):
+        """Masses et distance réglables seulement pour un système libre (sinon celles de l'événement publié)."""
         libre = self.systeme.currentData() == 'libre'
-        for w in (self.m1, self.m2, self.distance):
-            w.setEnabled(libre)
+        self.montrer([(w, libre) for w in (self.m1, self.m2, self.distance)])
 
     def reglage_change(self):
         if hasattr(self, 'f0'):

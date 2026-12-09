@@ -74,15 +74,11 @@ class SimulationNum(Animation):
         return self.montage.currentData()
 
     def _reglages_utiles(self, *_):
+        """Réglages sans effet dans le montage choisi : masqués."""
         o = self.m() == 'orbite'
-        self.systeme._boite.setEnabled(o)
-        self.excentricite.setEnabled(o and self.systeme.currentData() == 'kepler')
-        self.pas_n.setEnabled(o)
-        self.periodes.setEnabled(o)
-        for w in (self.schema._boite, self.profil._boite):
-            w.setEnabled(not o)
-        self.cases.setEnabled(not o)
-        self.courant.setEnabled(not o)
+        self.montrer([(self.systeme, o), (self.excentricite, o and self.systeme.currentData() == 'kepler'),
+                      (self.pas_n, o), (self.periodes, o)]
+                     + [(w, not o) for w in (self.schema, self.profil, self.cases, self.courant)])
 
     def reglage_change(self):
         if hasattr(self, 'courant') and self.m() == 'advection':

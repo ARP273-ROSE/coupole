@@ -85,6 +85,9 @@ class LeverHeliaque(Animation):
         self.jour = self.curseur('jour', 0.0, 364.0, 78.0, dec=0, cle_texte='anim_c_jour')
         self.heure = self.curseur('heure', 0.0, 24.0, 5.0, dec=2, unite='h', cle_texte='anim_c_heure')
         self.c_aube = self.coche('aube', True)
+        # l'heure ne sert que si l'on ne suit pas l'aube : masquée sinon
+        self.c_aube.toggled.connect(lambda *_: self.montrer([(self.heure, not self.c_aube.isChecked())]))
+        self.montrer([(self.heure, not self.c_aube.isChecked())])
         self._graphe = None
 
     def _etoile(self, *_):

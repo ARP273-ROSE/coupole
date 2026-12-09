@@ -33,6 +33,10 @@ class VitessesRadiales(Animation):
         self.e = self.curseur('e', 0.0, 0.9, 0.0, dec=3)
         self.i = self.curseur('i', 0.0, 90.0, 90.0, dec=1, unite='°')
         self.w = self.curseur('omega', 0.0, 360.0, 0.0, dec=1, unite='°')
+        # orbite circulaire : le périastre n'existe pas, ω est sans effet ; le libellé le dit
+        t_w = self.w.texte
+        self.e.valueChanged.connect(lambda v: self.w.setLibelle(tr('anim_c_omega_e0', t=t_w) if v == 0.0 else t_w))
+        self.w.setLibelle(tr('anim_c_omega_e0', t=t_w) if self.e.value() == 0.0 else t_w)
         self.bruit = self.curseur('bruit', 0.0, 50.0, 3.0, dec=1, unite='m·s⁻¹')
         self.n_mesures = self.curseur('mesures', 0.0, 200.0, 40.0, dec=0)
         self.phase = 0.0

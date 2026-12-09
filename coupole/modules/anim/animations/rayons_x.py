@@ -54,13 +54,11 @@ class RayonsX(Animation):
             self.revetement.setCurrentIndex(i)
 
     def _reglages_utiles(self, *_):
+        """Réglages sans effet dans le montage choisi : masqués."""
         m = self.m()
-        self.revetement._boite.setEnabled(m != 'masque')
-        self.energie.setEnabled(m != 'masque')
-        self.angle.setEnabled(m == 'reflexion')
-        self.telescope._boite.setEnabled(m == 'wolter')
-        for w in (self.scene._boite, self.decalage, self.coups):
-            w.setEnabled(m == 'masque')
+        self.montrer([(self.revetement, m != 'masque'), (self.energie, m != 'masque'), (self.angle, m == 'reflexion'),
+                      (self.telescope, m == 'wolter')] + [(w, m == 'masque') for w in (self.scene, self.decalage,
+                                                                                         self.coups)])
 
     def e_ev(self) -> float:
         return 1000.0 * self.energie.value()

@@ -47,13 +47,10 @@ class Lentilles(Animation):
         return self.montage.currentData()
 
     def _reglages_utiles(self, *_):
-        """Réglages sans effet dans le montage choisi : grisés."""
+        """Réglages sans effet dans le montage choisi : masqués."""
         c = self.m() == 'chromatisme'
-        self.lentille._boite.setEnabled(c)
-        for w in (self.focale, self.diametre):
-            w.setEnabled(c)
-        for w in (self.diametre_fd, self.rapport, self.pixel, self.seeing, self.lam):
-            w.setEnabled(not c)
+        self.montrer([(w, c) for w in (self.lentille, self.focale, self.diametre)]
+                     + [(w, not c) for w in (self.diametre_fd, self.rapport, self.pixel, self.seeing, self.lam)])
 
     # ------------------------------------------------------------ valeurs
     def valeurs(self):

@@ -186,6 +186,9 @@ class Synthese(Animation):
         self._ax_module = None
         self.etat_initial()
         self.montage.currentIndexChanged.connect(self._reglages_utiles)
+        self.ponderation.currentIndexChanged.connect(self._reglages_utiles)
+        self.c_clean.toggled.connect(self._reglages_utiles)
+        self.c_echange.toggled.connect(self._reglages_utiles)
         self._reglages_utiles()
 
     def etat_initial(self):
@@ -207,33 +210,24 @@ class Synthese(Animation):
         return self.montage.currentData() == 'bricoler'
 
     def _reglages_utiles(self, *_):
-        """Chaque montage n'active que ses réglages : ceux de la synthèse sont grisés hors de la synthèse, ceux de
-        l'optique de Fourier et du bricolage masqués hors de leur montage ; le modèle et le champ servent aux deux
-        premiers."""
+        """Chaque montage ne montre que ses réglages (masqués, pas grisés) : le modèle et le champ servent aux deux
+        premiers ; le paramètre robuste seulement en pondération robuste, les itérations seulement avec CLEAN, l'image B
+        seulement pour l'échange module/phase."""
         m = self.montage.currentData()
-        if getattr(self, '_montre', None) == m:
+        cle = (m, self.ponderation.currentData(), self.c_clean.isChecked(), self.c_echange.isChecked())
+        if getattr(self, '_montre', None) == cle:
             return
-        self._montre = m
-        for w in (self.reseau, self.lat, self.dec, self.h0, self.h1, self.lam, self.diametre, self.ponderation,
-                  self.robuste, self.c_primaire, self.c_clean, self.niter, self.b_ajouter, self.b_retirer):
-            w.setEnabled(m == 'synthese')
-        for w in (self.modele, self.champ):
-            w.setEnabled(m != 'bricoler')
-        # Qt réactive la disposition du parent à chaque widget montré (~20 ms chacun dans la fenêtre complète) :
-        # disposition suspendue pendant les bascules, puis une seule mise en place
-        lay = self.layout()
-        if lay is not None:
-            lay.setEnabled(False)
-        try:
-            for w in (self.masque._boite, self.rayon, self.fu, self.fv):
-                w.setVisible(m == 'fourier')
-            for w in (self.forme._boite, self.taille, self.periode, self.angle, self.outil._boite, self.pinceau,
-                      self.b_charger, self.b_zero, self.c_echange, self.image_b._boite):
-                w.setVisible(m == 'bricoler')
-        finally:
-            if lay is not None:
-                lay.setEnabled(True)
-                lay.activate()
+        self._montre = cle
+        s, b = m == 'synthese', m == 'bricoler'
+        self.montrer([(w, s) for w in (self.reseau, self.lat, self.dec, self.h0, self.h1, self.lam, self.diametre,
+                                       self.ponderation, self.c_primaire, self.c_clean, self.b_ajouter, self.b_retirer)]
+                     + [(self.robuste, s and self.ponderation.currentData() == 'robuste'),
+                        (self.niter, s and self.c_clean.isChecked())]
+                     + [(w, not b) for w in (self.modele, self.champ)]
+                     + [(w, m == 'fourier') for w in (self.masque, self.rayon, self.fu, self.fv)]
+                     + [(w, b) for w in (self.forme, self.taille, self.periode, self.angle, self.outil, self.pinceau,
+                                         self.b_charger, self.b_zero, self.c_echange)]
+                     + [(self.image_b, b and self.c_echange.isChecked())])
 
     def reinitialiser(self):
         """Réglages remis un à un sans recalcul intermédiaire (CLEAN, FFT) : un seul calcul à la fin."""

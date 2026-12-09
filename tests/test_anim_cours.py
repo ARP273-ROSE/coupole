@@ -1515,7 +1515,7 @@ def test_bricolage_interface(app_qt):
     a = Synthese()
     a.resize(1100, 760)
     a.montage.setCurrentIndex(a.montage.findData('bricoler'))
-    assert not a.forme._boite.isHidden() and a.masque._boite.isHidden() and not a.modele.isEnabled()
+    assert not a.forme._boite.isHidden() and a.masque._boite.isHidden() and a.modele._boite.isHidden()
     v = dict(a.valeurs())
     assert v['L’image'] == 'double fente (largeur a, écart d = p)'
     assert v['La théorie annonce'] == 'des franges tous les n / d = 6,4 cycles par champ, sous l’enveloppe de la fente'
@@ -2259,14 +2259,14 @@ def test_oa_interface(app_qt):
                                                'Strehl exp(−σ²) = 0,889')
     assert v['Strehl simulé (pic)'].endswith('pic à 0,0 mas du centre')
     assert v['Angle isoplanétique θ₀ = 0,314 r₀/h'] == '15,3″ (couche à 3,0 km) ; empreintes communes : 100 %'
-    assert not a.c_tt.isEnabled()
+    assert a.c_tt.isHidden()
     assert not a.image(1100, 760).isNull()
     for _ in range(3):
         a.pas(0.1)
     assert a.temps == pytest.approx(0.006)
     assert dict(a.valeurs())['Échantillonnage, temps simulé'] == '6,41 cm par case, 130 cases sur la pupille ; 6,0 ms'
     a.guide.setCurrentIndex(1)
-    assert a.c_tt.isEnabled()
+    assert not a.c_tt.isHidden()
     assert 'cône et tip-tilt : simulés seulement' in dict(a.valeurs())['Bilan du modèle (rad² à λ)']
     a.c_tt.setChecked(False)
     assert dict(a.valeurs())['Étoile guide'].endswith('tip-tilt non corrigé')
@@ -2280,7 +2280,7 @@ def test_oa_interface(app_qt):
     a.vent.setValue(0.0)
     assert dict(a.valeurs())['Boucle'].endswith('= ∞ ms')
     a.reinitialiser()
-    assert a.graine == 1 and a.d.value() == 8.2 and a.guide.currentData() == 'naturelle' and not a.c_tt.isEnabled()
+    assert a.graine == 1 and a.d.value() == 8.2 and a.guide.currentData() == 'naturelle' and a.c_tt.isHidden()
 
 
 # ---------------------------------------------------------------- lentilles, chromatisme et rapport f/D
@@ -2372,7 +2372,7 @@ def test_lentilles_interface(app_qt):
     v = dict(a.valeurs())
     assert v['Constringence ν = (n(d) − 1)/(n(F) − n(C))'] == '64,17 (catalogue : ν = 64,17, n(d) = 1,5168)'
     assert v['Écart des foyers du rouge et du bleu'] == 'f(C) − f(F) = 15,49 mm, presque f/ν = 15,6 mm'
-    assert not a.diametre_fd.isEnabled() and a.focale.isEnabled()
+    assert a.diametre_fd.isHidden() and not a.focale.isHidden()
     a.lentille.setCurrentIndex(a.lentille.findData('doublet'))
     v = dict(a.valeurs())
     assert v['Spectre secondaire'] == 'f(F) − f(d) = 0,500 mm, soit f/2 002 ; focale la plus courte à 557 nm'
@@ -2383,7 +2383,7 @@ def test_lentilles_interface(app_qt):
             a.focale.setValue(f)
             assert not a.image(900, 700).isNull()
     a.montage.setCurrentIndex(a.montage.findData('fd'))
-    assert a.diametre_fd.isEnabled() and not a.focale.isEnabled()
+    assert not a.diametre_fd.isHidden() and a.focale.isHidden()
     v = dict(a.valeurs())
     assert v['Échantillonnage 206 265 p/f'] == '0,388″ par pixel'
     assert v['Pixels sur la largeur de l’étoile'].startswith('6,6 : suréchantillonné')
@@ -2605,9 +2605,9 @@ def test_microlentille_interface(app_qt):
     assert v['Rayon d’Einstein θE = √(4GM/c² · (Dₛ − Dₗ)/(Dₗ Dₛ))'] == '0,553 mas, soit 2,21 ua à la distance de la lentille'
     assert v['Au plus près : A(u₀) = (u₀² + 2)/(u₀ √(u₀² + 4))'].startswith('6,72 pour u₀ = 0,150')
     assert v['Pic de la planète'] == '—'
-    assert not a.logq.isEnabled() and not a.s.isEnabled()
+    assert a.logq.isHidden() and a.s.isHidden()
     a.evenement.setCurrentIndex(a.evenement.findData('ogle390'))
-    assert a.c_planete.isChecked() and a.logq.isEnabled()
+    assert a.c_planete.isChecked() and not a.logq.isHidden()
     assert a.te.value() == pytest.approx(11.03) and a.u0.value() == pytest.approx(0.359)
     v = dict(a.valeurs())
     assert v['Planète'].startswith('q = 7,6 × 10⁻⁵ : 5,6 M⊕ ; s = 1,610 θE')
@@ -2688,13 +2688,13 @@ def test_chirp_interface(app_qt):
     assert v['Dans la bande de LIGO et Virgo (30 Hz – 2 kHz)'] == '0,216 s, 8,5 cycles avant la dernière orbite stable'
     assert v['Comparaison publiée'].endswith('(calcul : 8,5 cycles en 0,16 s)')
     assert v['Fin du modèle : dernière orbite stable'] == 'f = 62,3 Hz, séparation 625 km'
-    assert not a.m1.isEnabled()
+    assert a.m1.isHidden()
     a.systeme.setCurrentIndex(a.systeme.findData('gw170817'))
     v = dict(a.valeurs())
     assert v['Comparaison publiée'].startswith('≈ 100 s dans la bande à partir de 24 Hz') and '(calcul : 99,9 s' in v['Comparaison publiée']
     assert v['Dans la bande de LIGO et Virgo (30 Hz – 2 kHz)'].startswith('55,1 s, 2\u202f642 cycles')
     a.systeme.setCurrentIndex(a.systeme.findData('libre'))
-    assert a.m1.isEnabled() and a.distance.isEnabled()
+    assert not a.m1.isHidden() and not a.distance.isHidden()
     a.m1.setValue(100.0)
     a.m2.setValue(100.0)
     a.f0.setValue(50.0)
@@ -2805,7 +2805,7 @@ def test_rayons_x_interface(app_qt):
     v = dict(a.valeurs())
     assert v['Télescope'].startswith('XMM-Newton : 58 miroirs')
     assert v['Angles rasants à la jonction'].startswith('de 17,4′ (coquille intérieure) à 39,7′')
-    assert not a.angle.isEnabled() and a.telescope.isEnabled()
+    assert a.angle.isHidden() and not a.telescope._boite.isHidden()
     a.telescope.setCurrentIndex(a.telescope.findData('chandra'))
     assert a.revetement.currentData() == 'ir'
     v = dict(a.valeurs())
@@ -2909,10 +2909,10 @@ def test_simulation_num_interface(app_qt):
     assert v['Stabilité d’un pas'].startswith('choisissez l’oscillateur')
     a.systeme.setCurrentIndex(a.systeme.findData('oscillateur'))
     a.pas_n.setValue(3.0)
-    assert not a.excentricite.isEnabled()
+    assert a.excentricite.isHidden()
     assert '|λ| = 1,844271' in dict(a.valeurs())['Stabilité d’un pas']
     a.montage.setCurrentIndex(a.montage.findData('advection'))
-    assert a.courant.isEnabled() and not a.pas_n.isEnabled()
+    assert not a.courant.isHidden() and a.pas_n.isHidden()
     a.courant.setValue(1.2)
     assert dict(a.valeurs())['Amplification maximale |g| (von Neumann)'].endswith('à chaque pas')
     a.courant.setValue(1.0)
@@ -3112,7 +3112,7 @@ def test_seidel_interface(app_qt):
             t0 = time.perf_counter()
             assert not a.image(1100, 760).isNull()
             assert time.perf_counter() - t0 < 0.1, (m, o)
-    assert not a.w040.isEnabled() and a.telescope.isEnabled()
+    assert a.w040.isHidden() and not a.telescope._boite.isHidden()
     a.telescope.setCurrentIndex(a.telescope.findData('newton'))
     a.ouverture.setValue(8.0)
     v = dict(a.valeurs())
@@ -3122,3 +3122,56 @@ def test_seidel_interface(app_qt):
     assert dict(a.valeurs())['Restent'] == 'aucune des quatre'
     a.reinitialiser()
     assert a.montage.currentData() == 'point' and a.w040.value() == 0.5 and a.defocus.value() == 0.0
+
+
+def test_vue_ensemble_soleil_etapes_et_heure(app_qt):
+    """Non-régression (« seulement le sol et la sphère, l'heure ne fait rien ») : sans étape cochée la sphère est vide,
+    c'est voulu ; l'heure reste masquée et ne change rien ; dès l'étape 3 elle apparaît et fait tourner le Soleil."""
+    from coupole.modules.anim.animations.trajectoires_soleil import VueEnsembleSoleil
+    a = VueEnsembleSoleil()
+    a.resize(1000, 700)
+    assert a.heure.isHidden() and not any(c.isChecked() for c in a.etapes)
+    a.heure.setValue(9.0)
+    i9 = a.image(900, 600)
+    a.heure.setValue(15.0)
+    assert a.image(900, 600) == i9
+    a.etapes[2].setChecked(True)
+    assert not a.heure.isHidden()
+    i15 = a.image(900, 600)
+    a.heure.setValue(9.0)
+    assert a.image(900, 600) != i15
+    a.etapes[2].setChecked(False)
+    a.etapes[3].setChecked(True)
+    assert not a.heure.isHidden()
+    a.etapes[3].setChecked(False)
+    assert a.heure.isHidden()
+
+
+def test_reglages_sans_effet_masques_ou_signales(app_qt):
+    """Un réglage sans effet est masqué ; s'il reste pertinent (verrou, ω à e = 0, termes en H à H = 0), son libellé dit
+    pourquoi."""
+    from coupole.modules.anim.animations.binaire_eclipses import BinaireEclipses
+    from coupole.modules.anim.animations.configurations import Configurations
+    from coupole.modules.anim.animations.interferometrie import Interferometrie
+    from coupole.modules.anim.animations.module_distance import ModuleDistance
+    from coupole.modules.anim.animations.seidel import Seidel
+    s = Seidel()
+    assert s.w131.texte.endswith('(sans effet à H = 0)')
+    s.champ.setValue(0.5)
+    assert s.w131.texte == 'Coma W₁₃₁'
+    b = BinaireEclipses()
+    assert b.w.texte.endswith('(sans effet si e = 0)')
+    b.e.setValue(0.2)
+    assert not b.w.texte.endswith(')')
+    m = ModuleDistance()
+    verrou = [w for w in (m.m, m.M, m.d) if not w.isEnabled()]
+    assert len(verrou) == 1 and verrou[0].texte.endswith('(verrouillée)')
+    c = Configurations()
+    assert c.duree_pause.isHidden()
+    c.action.setCurrentIndex(c.action.findData('pause'))
+    assert not c.duree_pause.isHidden()
+    i = Interferometrie()
+    i.objet.setCurrentIndex(i.objet.findData('point'))
+    assert i.taille.isHidden() and i.dmag.isHidden()
+    i.objet.setCurrentIndex(i.objet.findData('capella'))
+    assert not i.taille.isHidden() and not i.dmag.isHidden()
