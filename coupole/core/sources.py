@@ -188,7 +188,8 @@ def rafraichir_distant(delai=8) -> bool:
     try:
         from .. import __version__
         req = urllib.request.Request(url, headers={'User-Agent': 'Coupole/%s' % __version__})
-        with urllib.request.urlopen(req, timeout=delai) as r:
+        from .reseau import ouvrir
+        with ouvrir(req, delai) as r:
             brut = r.read(TAILLE_MAX_DISTANT + 1)
         if len(brut) > TAILLE_MAX_DISTANT:
             log.warning('remote sources rejected: too large')

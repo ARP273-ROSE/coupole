@@ -216,7 +216,12 @@ def cmd_rapports(a):
 def cmd_maj(a):
     from .core import maj
     print(tr('maj_verification', depot=maj.depot()))
-    m = maj.verifier(__version__)
+    try:
+        m = maj.verifier(__version__)
+    except maj.VerificationImpossible as e:
+        print(tr('maj_non_verifiee', version=__version__) + '\n' + maj.page_telechargement(), file=sys.stderr)
+        print(str(e), file=sys.stderr)
+        return 1
     if not m:
         print(tr('maj_aucune', version=__version__))
         return 0

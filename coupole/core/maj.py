@@ -127,9 +127,18 @@ def plateforme() -> str:
     return _u().plateforme()
 
 
+class VerificationImpossible(RuntimeError):
+    """GitHub n'a pas pu être interrogé (réseau, certificat, quota) : ce n'est pas « aucune version plus récente »."""
+
+
+def page_telechargement() -> str:
+    return 'https://github.com/%s/releases/latest' % depot()
+
+
 def verifier(version_courante: str):
     """{'version', 'url', 'taille', 'notes', 'page', 'deb', 'deb_nom', 'kit'} si une version plus récente est publiée,
-    sinon None.  `kit` : la description du module commun, que `appliquer` lui rend telle quelle."""
+    sinon None.  `kit` : la description du module commun, que `appliquer` lui rend telle quelle.  Lève
+    VerificationImpossible quand la réponse de GitHub n'a pas pu être lue."""
     if not version_courante or not depot():
         return None
     u = _u()
@@ -138,6 +147,8 @@ def verifier(version_courante: str):
         u.API_LATEST = 'https://api.github.com/repos/%s/releases/latest' % u.REPO
     m = u.check(version_courante)
     if not m:
+        if u.DERNIERE_ERREUR:
+            raise VerificationImpossible(u.DERNIERE_ERREUR)
         return None
     # Le paquet Debian/Ubuntu de cette architecture : le nom stable (coupole-linux-amd64.deb) d'abord, sinon le nom
     # versionné (coupole_0.1.1_amd64.deb) ; une installation .deb s'en sert pour dire quoi télécharger.

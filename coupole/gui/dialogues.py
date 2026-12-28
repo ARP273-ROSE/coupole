@@ -579,9 +579,17 @@ def verifier_maj(parent, silencieux=False):
         parent._tache_maj2 = t2
         t2.start()
 
-    def erreur(e):
-        if not silencieux:
-            QMessageBox.warning(parent, tr('maj_titre'), tr('maj_echec', erreur=e))
+    def erreur(e):                              # « impossible de vérifier » n'est pas « à jour »
+        if silencieux:
+            return
+        b = QMessageBox(QMessageBox.Icon.Warning, tr('maj_titre'), tr('maj_non_verifiee', version=__version__),
+                        parent=parent)
+        b.setDetailedText(str(e))
+        page = b.addButton(tr('maj_page'), QMessageBox.ButtonRole.AcceptRole)
+        b.addButton(QMessageBox.StandardButton.Close)
+        b.exec()
+        if b.clickedButton() is page:
+            QDesktopServices.openUrl(QUrl(maj.page_telechargement()))
     t.quand_fini(fini)
     t.quand_erreur(erreur)
     parent._tache_maj = t

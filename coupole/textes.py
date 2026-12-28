@@ -372,6 +372,11 @@ TEXTES = {
     # ------------------------------------------------------------ mise à jour
     'maj_verification': {'fr': 'Recherche de mise à jour ({depot})...', 'en': 'Checking for updates ({depot})...'},
     'maj_aucune': {'fr': 'Aucune version plus récente que {version}.', 'en': 'No version newer than {version}.'},
+    'maj_non_verifiee': {'fr': 'Impossible de vérifier s\'il existe une version plus récente que {version}.\n\n'
+                               'Vérifiez votre connexion, ou ouvrez la page de téléchargement.',
+                         'en': 'Could not check for a version newer than {version}.\n\n'
+                               'Check your connection, or open the download page.'},
+    'maj_page': {'fr': 'Ouvrir la page de téléchargement', 'en': 'Open the download page'},
     'maj_disponible': {'fr': 'Version {version} disponible.', 'en': 'Version {version} available.'},
     'maj_pip': {'fr': 'Installation par pip/pipx : mettre à jour avec\n  {commande}',
                 'en': 'pip/pipx installation: update with\n  {commande}'},

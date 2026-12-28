@@ -121,7 +121,7 @@ def test_sources_distant_https_obligatoire_et_taille(monkeypatch):
 
         def __exit__(self, *a):
             return False
-    monkeypatch.setattr(urllib.request, 'urlopen', lambda req, timeout=0: Rep(sources.TAILLE_MAX_DISTANT + 10))
+    monkeypatch.setattr(urllib.request, 'urlopen', lambda req, timeout=0, context=None: Rep(sources.TAILLE_MAX_DISTANT + 10))
     assert sources.rafraichir_distant() is False                               # trop gros : refusé sans planter
 
 

@@ -151,7 +151,14 @@ def requete(url, data=None, en_tetes=None, delai=60):
     h = {'User-Agent': user_agent()}
     h.update(en_tetes or {})
     req = urllib.request.Request(url, data=data, headers=h)
-    return urllib.request.urlopen(req, timeout=delai)
+    return ouvrir(req, delai)
+
+
+def ouvrir(req, delai):
+    """`urlopen` avec la cascade de certificats du kit (magasin du système sans ses certificats périmés, puis racines
+    livrées avec l'application).  Jamais sans vérification."""
+    from .maj import kit
+    return kit('reporting').ouvrir_url(req, timeout=delai)
 
 
 class ServiceInjoignable(IOError):
