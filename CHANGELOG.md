@@ -2,6 +2,10 @@
 
 Version anglaise : [CHANGELOG.en.md](CHANGELOG.en.md).
 
+## 0.15.1 — 28 décembre 2026 — Mises à jour bloquées sur certains Windows
+
+- Mises à jour bloquées sur certains Windows : un vieux certificat périmé du magasin de Windows faisait échouer la recherche, et l'application se disait « à jour ». Les certificats périmés sont écartés, des racines de secours sont livrées avec l'application (la vérification reste toujours active), et un échec s'affiche « Impossible de vérifier », avec un bouton vers la page de téléchargement. Si ton ancienne version ne propose rien, installe celle-ci une fois à la main.
+
 ## 0.15.0 — 9 décembre 2026 — Planificateur de nuit des météores, aberrations optiques (127 animations), optique de Fourier à bricoler
 
 - **Les aberrations optiques (Seidel)** (nouvelle animation `aberrations`, télescopes ; cours « Ondes et

@@ -2,6 +2,10 @@
 
 French version (reference): [CHANGELOG.md](CHANGELOG.md).
 
+## 0.15.1 — 28 December 2026 — Updates blocked on some Windows PCs
+
+- Updates blocked on some Windows PCs: an old expired certificate in the Windows store made the check fail, and the application reported it was “up to date”. Expired certificates are now set aside, backup roots ship with the application (verification always stays on), and a failure says “Could not check”, with a button to the download page. If your old version offers nothing, install this one once by hand.
+
 ## 0.15.0 — 9 December 2026 — Meteor night planner, optical aberrations (127 animations), Fourier optics to tinker with
 
 - **Optical Aberrations (Seidel)** (new animation `aberrations`, telescopes; “Waves and instruments” course, session 6,
